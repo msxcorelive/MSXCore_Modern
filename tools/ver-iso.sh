@@ -78,7 +78,21 @@ for f in \
     usr/share/applications/msxcore-openmsx.desktop \
     usr/share/applications/msxcore-install.desktop \
     usr/share/backgrounds/msxcore-wallpaper.png \
+    usr/share/icons/Papirus/index.theme \
+    usr/share/icons/hicolor/16x16/apps/msxcore-live.png \
+    usr/share/icons/hicolor/32x32/apps/msxcore-live.png \
+    usr/share/icons/hicolor/48x48/apps/msxcore-live.png \
+    usr/share/icons/hicolor/64x64/apps/msxcore-live.png \
+    usr/share/icons/hicolor/128x128/apps/msxcore-live.png \
+    usr/share/icons/hicolor/256x256/apps/msxcore-live.png \
+    usr/share/icons/hicolor/512x512/apps/msxcore-live.png \
+    usr/share/lxde/images/msxcore-menu.png \
+    etc/xdg/libfm/libfm.conf \
     etc/xdg/mimeapps.list \
+    home/msx/.config/libfm/libfm.conf \
+    home/msx/.config/gtk-3.0/settings.ini \
+    home/msx/.gtkrc-2.0 \
+    etc/skel/.config/libfm/libfm.conf \
     home/msx/.config/lxpanel/LXDE/panels/panel \
     home/msx/.config/pcmanfm/LXDE/pcmanfm.conf \
     home/msx/.config/pcmanfm/LXDE/desktop-items-0.conf \
@@ -90,6 +104,25 @@ for f in \
     etc/skel/.config/lxsession/LXDE/autostart \
     etc/skel/Desktop/MSXMEDIA.desktop; do
     check_file "$f"
+done
+
+echo "===== ICONO APROBADO Y EJECUCION DIRECTA ====="
+for spec in \
+    "usr/share/applications/msxcore-openmsx.desktop|Icon=msxcore-live" \
+    "home/msx/Desktop/openMSX.desktop|Icon=msxcore-live" \
+    "home/msx/.config/lxpanel/LXDE/panels/panel|image=/usr/share/lxde/images/msxcore-menu.png" \
+    "home/msx/.config/gtk-3.0/settings.ini|gtk-icon-theme-name=Papirus" \
+    "home/msx/.config/libfm/libfm.conf|quick_exec=1" \
+    "etc/xdg/libfm/libfm.conf|quick_exec=1" \
+    "etc/skel/.config/libfm/libfm.conf|quick_exec=1"; do
+    f="${spec%%|*}"
+    needle="${spec#*|}"
+    if unsquashfs -cat "$SQ_SRC" "$f" 2>/dev/null | grep -qF -- "$needle"; then
+        echo "OK    $f contiene $needle"
+    else
+        echo "FALTA $f no contiene $needle"
+        MISSING="$MISSING contenido:$f"
+    fi
 done
 
 echo "===== FIRMWARE LIBRE Y PERFILES DE MAQUINA ====="

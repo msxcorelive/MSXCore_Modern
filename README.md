@@ -73,6 +73,14 @@ session). The desktop uses the MSXCore Modern wallpaper and includes:
 
 - Panel launchers: `MSXMEDIA`, `openMSX 22`, `Instalar MSXCore`, `pcmanfm`.
 - Desktop icons: `MSXMEDIA`, `openMSX`, `Instalar MSXCore`.
+- Icon theme: general application and folder icons use **Papirus**; the
+  approved *MSX Pixel + Live Cursor* icon (`msxcore-live`, installed in the
+  `hicolor` theme) is used on the openMSX desktop shortcut, openMSX launchers
+  and Calamares, and a lower horizontal variant (`msxcore-menu.png`) is used
+  by the LXDE start menu button. The web manager uses the same icon as favicon.
+- Desktop launchers run directly on double click (no execute/terminal dialog):
+  `quick_exec=1` is set in `libfm.conf` for the live user, new users and the
+  system-wide `/etc/xdg/libfm/libfm.conf`.
 - Multi-monitor: at session start all connected displays are duplicated
   (mirrored, same image) at the best common resolution; with a single
   display nothing is changed. `lxrandr` can adjust it afterwards.
@@ -87,7 +95,8 @@ session). The desktop uses the MSXCore Modern wallpaper and includes:
   `OPENMSX_SYSTEM_DATA=/opt/openmsx22/share`.
 - User data: `/home/msx/.openMSX/share` (openMSX default on Linux).
 - The desktop *openMSX 22* shortcut runs
-  `/home/msx/.local/bin/start-openmsx.sh`: it raises the ALSA volume to 100%
+  `/home/msx/.local/bin/start-openmsx.sh` directly on double click (no
+  confirmation dialog): it raises the ALSA volume to 100%
   (openMSX then keeps its own level), synchronises `MSXMEDIA/SYSBIOS`, and
   starts `MSX1_MSXCore` with the F8 menu, switching automatically to
   fullscreen after 5 seconds (F11/Alt+Enter toggles it). It uses software GL
@@ -279,6 +288,7 @@ assets/
   associations/              MIME XML and msx-open.desktop
   bootloaders/               syslinux/grub menu entries
   branding/                  desktop wallpaper
+  icons/                     MSXCore Live icon (full set + LXPanel menu variant)
   calamares/                 Calamares settings, branding and module configs
   extensions/                C-BIOS_Disk.xml
   licenses/                  firmware licenses and provenance

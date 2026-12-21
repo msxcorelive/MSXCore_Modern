@@ -85,6 +85,9 @@ rm -rf "$PROJ"/config/hooks/live/0051-openmsx19.hook.chroot \
        "$INC"/usr/share/applications/msxcore-openmsx.desktop \
        "$INC"/usr/share/applications/msxcore-install.desktop \
        "$INC"/usr/share/backgrounds/msxcore-wallpaper.png \
+       "$INC"/usr/share/icons/hicolor \
+       "$INC"/usr/share/lxde/images/msxcore-menu.png \
+       "$INC"/etc/xdg/libfm/libfm.conf \
        "$INC"/usr/share/mime/packages/msxcore-msx.xml \
        "$INC"/etc/xdg/mimeapps.list \
        "$PROJ"/vendor/openmsx19
@@ -155,6 +158,7 @@ alsa-topology-conf
 lxde-core
 lxde-common
 lxde-icon-theme
+papirus-icon-theme
 lxpanel
 lxmenu-data
 libfm-modules
@@ -433,13 +437,30 @@ cp "$PROJ"/assets/applications/msxcore-media.desktop \
 cp "$PROJ"/assets/lxde/config/mimeapps.list "$INC"/etc/xdg/mimeapps.list
 cp "$PROJ"/assets/branding/msxcore-wallpaper.png "$INC"/usr/share/backgrounds/msxcore-wallpaper.png
 
+# Icono aprobado de MSXCore Live (MSX Pixel + cursor Live) en el tema
+# hicolor, que sirve de respaldo de Papirus para los iconos propios.
+for size in 16 32 48 64 128 256 512; do
+    mkdir -p "$INC"/usr/share/icons/hicolor/${size}x${size}/apps
+    cp "$PROJ"/assets/icons/msxcore-live/msxcore-live-"$size".png \
+       "$INC"/usr/share/icons/hicolor/${size}x${size}/apps/msxcore-live.png
+done
+# Variante horizontal baja para el boton del menu de LXPanel (barra de 30 px)
+mkdir -p "$INC"/usr/share/lxde/images
+cp "$PROJ"/assets/icons/msxcore-live/msxcore-live-menu.png \
+   "$INC"/usr/share/lxde/images/msxcore-menu.png
+# libfm lee quick_exec de libfm.conf, no de desktop-items-0.conf
+mkdir -p "$INC"/etc/xdg/libfm
+cp "$PROJ"/assets/lxde/config/libfm/libfm.conf "$INC"/etc/xdg/libfm/libfm.conf
+
 # Escritorio LXDE: configuracion de msx y plantilla para usuarios nuevos (skel)
 for dest in /home/msx /etc/skel; do
-    rm -rf "$INC$dest/.config" "$INC$dest/Desktop" "$INC$dest/.gtk-bookmarks"
+    rm -rf "$INC$dest/.config" "$INC$dest/Desktop" "$INC$dest/.gtk-bookmarks" \
+           "$INC$dest/.gtkrc-2.0"
     mkdir -p "$INC$dest"
     cp -a "$PROJ"/assets/lxde/config "$INC$dest/.config"
     cp -a "$PROJ"/assets/lxde/Desktop "$INC$dest/Desktop"
     cp "$PROJ"/assets/lxde/gtk-bookmarks "$INC$dest/.gtk-bookmarks"
+    cp "$PROJ"/assets/lxde/gtkrc-2.0 "$INC$dest/.gtkrc-2.0"
     chmod +x "$INC$dest"/Desktop/*.desktop
 done
 
@@ -658,6 +679,7 @@ sed -i '/MSXMEDIA/d' /etc/fstab 2>/dev/null || true
 # Asociaciones MIME (ROM/CAS/DSK) y lanzadores del escritorio
 update-mime-database /usr/share/mime
 update-desktop-database /usr/share/applications || true
+gtk-update-icon-cache -f -t /usr/share/icons/hicolor >/dev/null 2>&1 || true
 fc-cache -f >/dev/null 2>&1 || true
 
 # Propiedad y permisos del home

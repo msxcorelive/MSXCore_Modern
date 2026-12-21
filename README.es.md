@@ -75,6 +75,16 @@ La imagen live entra automaticamente como `msx` en una sesion LXDE (sesion
 
 - Botones del panel: `MSXMEDIA`, `openMSX 22`, `Instalar MSXCore`, `pcmanfm`.
 - Iconos del escritorio: `MSXMEDIA`, `openMSX`, `Instalar MSXCore`.
+- Tema de iconos: los iconos generales de aplicaciones y carpetas usan
+  **Papirus**; el icono aprobado *MSX Pixel + Live Cursor* (`msxcore-live`,
+  instalado en el tema `hicolor`) se usa en el acceso directo de escritorio de
+  openMSX, en los lanzadores de openMSX y en Calamares, y una variante
+  horizontal mas baja (`msxcore-menu.png`) se usa en el boton del menu inicio
+  de LXDE. El gestor web usa el mismo icono como favicon.
+- Los lanzadores del escritorio se ejecutan directamente con doble clic (sin
+  dialogo de ejecutar/terminal): `quick_exec=1` esta en `libfm.conf` para el
+  usuario live, los usuarios nuevos y el fichero global
+  `/etc/xdg/libfm/libfm.conf`.
 - Multimonitor: al iniciar sesion todos los monitores conectados se duplican
   (muestran la misma imagen) en la mejor resolucion comun; con un solo
   monitor no se cambia nada. `lxrandr` permite ajustarlo despues.
@@ -89,7 +99,8 @@ La imagen live entra automaticamente como `msx` en una sesion LXDE (sesion
   exporta `OPENMSX_SYSTEM_DATA=/opt/openmsx22/share`.
 - Datos de usuario: `/home/msx/.openMSX/share` (valor por defecto en Linux).
 - El acceso directo *openMSX 22* del escritorio ejecuta
-  `/home/msx/.local/bin/start-openmsx.sh`: sube el volumen ALSA al 100%
+  `/home/msx/.local/bin/start-openmsx.sh` directamente con doble clic (sin
+  dialogo de confirmacion): sube el volumen ALSA al 100%
   (openMSX mantiene luego su propio nivel), sincroniza `MSXMEDIA/SYSBIOS` y
   arranca `MSX1_MSXCore` con el menu F8, pasando automaticamente a pantalla
   completa a los 5 s (F11/Alt+Enter lo alterna). Usa GL por software si el
@@ -289,6 +300,7 @@ assets/
   associations/              XML de tipos MIME y msx-open.desktop
   bootloaders/               entradas de menu syslinux/grub
   branding/                  fondo de escritorio
+  icons/                     icono MSXCore Live (juego completo + variante menu LXPanel)
   calamares/                 ajustes, branding y modulos de Calamares
   extensions/                C-BIOS_Disk.xml
   licenses/                  licencias y procedencia del firmware

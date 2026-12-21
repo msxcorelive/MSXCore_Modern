@@ -23,7 +23,7 @@ Global {
 Plugin {
     type = menu
     Config {
-        image=/usr/share/lxde/images/lxde-icon.png
+        image=/usr/share/lxde/images/msxcore-menu.png
         system {
         }
         separator {

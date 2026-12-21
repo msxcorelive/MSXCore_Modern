@@ -45,6 +45,7 @@ alsa-topology-conf
 lxde-core
 lxde-common
 lxde-icon-theme
+papirus-icon-theme
 lxpanel
 lxmenu-data
 libfm-modules

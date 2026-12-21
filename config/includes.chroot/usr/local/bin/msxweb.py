@@ -103,6 +103,7 @@ TEMPLATE = r"""<!doctype html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>MSXCore Modern - Archivos MSXMEDIA</title>
+<link rel="icon" type="image/png" href="{{ url_for('favicon') }}">
 <style>
 :root { color-scheme: dark; }
 * { box-sizing: border-box; }
@@ -111,6 +112,7 @@ body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
 header { background: #1f2a44; border-bottom: 1px solid #30425f; padding: 14px 20px;
          display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
 header h1 { margin: 0; font-size: 1.15rem; letter-spacing: .2px; }
+header h1 img { width: 28px; height: 28px; vertical-align: middle; margin-right: 8px; border-radius: 6px; }
 header h1 span { color: #8ec7ff; }
 header .meta { color: #a8b8d0; font-size: .85rem; }
 main { max-width: 1100px; margin: 0 auto; padding: 18px 16px 50px; }
@@ -155,7 +157,7 @@ input[type=text] { background: #101621; color: #e7edf7; border: 1px solid #33455
 </head>
 <body>
 <header>
-  <h1>MSXCore <span>Modern</span> · Archivos MSXMEDIA</h1>
+  <h1><img src="{{ url_for('favicon') }}" alt="">MSXCore <span>Modern</span> · Archivos MSXMEDIA</h1>
   <div class="meta">Servidor web local · <strong>MSXMEDIA</strong></div>
 </header>
 <main>
@@ -269,6 +271,15 @@ def render_page(**kwargs):
     kwargs.setdefault("error", None)
     kwargs.setdefault("message", None)
     return render_template_string(TEMPLATE, **kwargs)
+
+
+FAVICON_PATH = Path("/usr/share/icons/hicolor/32x32/apps/msxcore-live.png")
+
+
+@app.route("/favicon.png")
+@app.route("/favicon.ico")
+def favicon():
+    return send_file(FAVICON_PATH, mimetype="image/png", max_age=86400)
 
 
 @app.route("/")

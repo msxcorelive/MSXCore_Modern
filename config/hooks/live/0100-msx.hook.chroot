@@ -60,6 +60,7 @@ sed -i '/MSXMEDIA/d' /etc/fstab 2>/dev/null || true
 # Asociaciones MIME (ROM/CAS/DSK) y lanzadores del escritorio
 update-mime-database /usr/share/mime
 update-desktop-database /usr/share/applications || true
+gtk-update-icon-cache -f -t /usr/share/icons/hicolor >/dev/null 2>&1 || true
 fc-cache -f >/dev/null 2>&1 || true
 
 # Propiedad y permisos del home
