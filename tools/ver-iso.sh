@@ -78,7 +78,6 @@ for f in \
     usr/share/applications/msxcore-openmsx.desktop \
     usr/share/applications/msxcore-install.desktop \
     usr/share/backgrounds/msxcore-wallpaper.png \
-    usr/share/icons/Papirus/index.theme \
     usr/share/icons/hicolor/16x16/apps/msxcore-live.png \
     usr/share/icons/hicolor/32x32/apps/msxcore-live.png \
     usr/share/icons/hicolor/48x48/apps/msxcore-live.png \
@@ -90,8 +89,6 @@ for f in \
     etc/xdg/libfm/libfm.conf \
     etc/xdg/mimeapps.list \
     home/msx/.config/libfm/libfm.conf \
-    home/msx/.config/gtk-3.0/settings.ini \
-    home/msx/.gtkrc-2.0 \
     etc/skel/.config/libfm/libfm.conf \
     home/msx/.config/lxpanel/LXDE/panels/panel \
     home/msx/.config/pcmanfm/LXDE/pcmanfm.conf \
@@ -111,7 +108,6 @@ for spec in \
     "usr/share/applications/msxcore-openmsx.desktop|Icon=msxcore-live" \
     "home/msx/Desktop/openMSX.desktop|Icon=msxcore-live" \
     "home/msx/.config/lxpanel/LXDE/panels/panel|image=/usr/share/lxde/images/msxcore-menu.png" \
-    "home/msx/.config/gtk-3.0/settings.ini|gtk-icon-theme-name=Papirus" \
     "home/msx/.config/libfm/libfm.conf|quick_exec=1" \
     "etc/xdg/libfm/libfm.conf|quick_exec=1" \
     "etc/skel/.config/libfm/libfm.conf|quick_exec=1"; do

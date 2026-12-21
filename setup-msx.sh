@@ -158,7 +158,6 @@ alsa-topology-conf
 lxde-core
 lxde-common
 lxde-icon-theme
-papirus-icon-theme
 lxpanel
 lxmenu-data
 libfm-modules
@@ -438,7 +437,7 @@ cp "$PROJ"/assets/lxde/config/mimeapps.list "$INC"/etc/xdg/mimeapps.list
 cp "$PROJ"/assets/branding/msxcore-wallpaper.png "$INC"/usr/share/backgrounds/msxcore-wallpaper.png
 
 # Icono aprobado de MSXCore Live (MSX Pixel + cursor Live) en el tema
-# hicolor, que sirve de respaldo de Papirus para los iconos propios.
+# hicolor para los iconos propios de MSXCore.
 for size in 16 32 48 64 128 256 512; do
     mkdir -p "$INC"/usr/share/icons/hicolor/${size}x${size}/apps
     cp "$PROJ"/assets/icons/msxcore-live/msxcore-live-"$size".png \
@@ -460,7 +459,6 @@ for dest in /home/msx /etc/skel; do
     cp -a "$PROJ"/assets/lxde/config "$INC$dest/.config"
     cp -a "$PROJ"/assets/lxde/Desktop "$INC$dest/Desktop"
     cp "$PROJ"/assets/lxde/gtk-bookmarks "$INC$dest/.gtk-bookmarks"
-    cp "$PROJ"/assets/lxde/gtkrc-2.0 "$INC$dest/.gtkrc-2.0"
     chmod +x "$INC$dest"/Desktop/*.desktop
 done
 

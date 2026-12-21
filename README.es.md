@@ -75,12 +75,11 @@ La imagen live entra automaticamente como `msx` en una sesion LXDE (sesion
 
 - Botones del panel: `MSXMEDIA`, `openMSX 22`, `Instalar MSXCore`, `pcmanfm`.
 - Iconos del escritorio: `MSXMEDIA`, `openMSX`, `Instalar MSXCore`.
-- Tema de iconos: los iconos generales de aplicaciones y carpetas usan
-  **Papirus**; el icono aprobado *MSX Pixel + Live Cursor* (`msxcore-live`,
-  instalado en el tema `hicolor`) se usa en el acceso directo de escritorio de
-  openMSX, en los lanzadores de openMSX y en Calamares, y una variante
-  horizontal mas baja (`msxcore-menu.png`) se usa en el boton del menu inicio
-  de LXDE. El gestor web usa el mismo icono como favicon.
+- Icono de MSXCore: el icono aprobado *MSX Pixel + Live Cursor*
+  (`msxcore-live`, instalado en el tema `hicolor`) se usa en el acceso directo
+  de escritorio de openMSX, en los lanzadores de openMSX y en Calamares, y una
+  variante horizontal mas baja (`msxcore-menu.png`) se usa en el boton del
+  menu inicio de LXDE. El gestor web usa el mismo icono como favicon.
 - Los lanzadores del escritorio se ejecutan directamente con doble clic (sin
   dialogo de ejecutar/terminal): `quick_exec=1` esta en `libfm.conf` para el
   usuario live, los usuarios nuevos y el fichero global

@@ -73,11 +73,11 @@ session). The desktop uses the MSXCore Modern wallpaper and includes:
 
 - Panel launchers: `MSXMEDIA`, `openMSX 22`, `Instalar MSXCore`, `pcmanfm`.
 - Desktop icons: `MSXMEDIA`, `openMSX`, `Instalar MSXCore`.
-- Icon theme: general application and folder icons use **Papirus**; the
-  approved *MSX Pixel + Live Cursor* icon (`msxcore-live`, installed in the
-  `hicolor` theme) is used on the openMSX desktop shortcut, openMSX launchers
-  and Calamares, and a lower horizontal variant (`msxcore-menu.png`) is used
-  by the LXDE start menu button. The web manager uses the same icon as favicon.
+- MSXCore icon: the approved *MSX Pixel + Live Cursor* icon
+  (`msxcore-live`, installed in the `hicolor` theme) is used on the openMSX
+  desktop shortcut, openMSX launchers and Calamares, and a lower horizontal
+  variant (`msxcore-menu.png`) is used by the LXDE start menu button. The web
+  manager uses the same icon as favicon.
 - Desktop launchers run directly on double click (no execute/terminal dialog):
   `quick_exec=1` is set in `libfm.conf` for the live user, new users and the
   system-wide `/etc/xdg/libfm/libfm.conf`.
