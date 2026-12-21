@@ -2,12 +2,19 @@
 set -euo pipefail
 export DEBIAN_FRONTEND=noninteractive
 
-# Usuario del kiosco
-if ! id -u msx >/dev/null 2>&1; then
-    useradd -m -s /bin/bash msx
+# Usuario del escritorio y de los servicios (uid 1000)
+if ! getent group msx >/dev/null; then
+    groupadd msx
 fi
-for g in audio video input plugdev netdev cdrom dialout; do
-    getent group "$g" >/dev/null 2>&1 && usermod -aG "$g" msx || true
+if ! id -u msx >/dev/null 2>&1; then
+    useradd -m -g msx -s /bin/bash msx
+fi
+# Grupos que usan Calamares (users.conf), openMSX y el escritorio
+for g in autologin cdrom floppy sudo audio dip video plugdev netdev lpadmin scanner bluetooth input render users; do
+    groupadd -f "$g"
+done
+for g in audio video input plugdev netdev cdrom dialout sudo users autologin; do
+    usermod -aG "$g" msx || true
 done
 mkdir -p /etc/sudoers.d
 echo 'msx ALL=(ALL) NOPASSWD:ALL' > /etc/sudoers.d/msx
@@ -18,25 +25,21 @@ ln -sf /usr/share/zoneinfo/America/Caracas /etc/localtime
 locale-gen || true
 setupcon || true
 
-# Servicios: kiosco en tty1 y consola de mantenimiento en tty2
+# Servicios: escritorio grafico por LightDM (autologin msx) y consola de
+# mantenimiento en tty2
 systemctl disable getty@tty1.service 2>/dev/null || true
 rm -f /etc/systemd/system/getty.target.wants/getty@tty1.service
-systemctl enable msx-kiosk.service || true
+systemctl enable lightdm.service || true
+systemctl set-default graphical.target || true
 systemctl enable getty@tty2.service || true
-systemctl set-default multi-user.target || true
+systemctl enable NetworkManager.service || true
+systemctl enable msxweb.service || true
+systemctl enable msx-media-cleanup.service || true
+systemctl enable smbd.service nmbd.service || true
+systemctl enable avahi-daemon.service || true
 systemctl disable bluetooth.service 2>/dev/null || true
 systemctl disable apt-daily.timer apt-daily-upgrade.timer 2>/dev/null || true
 systemctl mask sleep.target suspend.target hibernate.target hybrid-sleep.target 2>/dev/null || true
-
-# Alt+F4 desactivado: copia del rc.xml de openbox sin el atajo de cierre
-mkdir -p /home/msx/.config/openbox
-if [ -f /etc/xdg/openbox/rc.xml ]; then
-    perl -0pe 's{<keybind key="A-F4">\s*<action name="Close"/>\s*</keybind>}{}s' \
-        /etc/xdg/openbox/rc.xml > /home/msx/.config/openbox/rc.xml
-    if grep -q 'A-F4' /home/msx/.config/openbox/rc.xml; then
-        echo "AVISO: no se pudo quitar Alt+F4 de openbox" >&2
-    fi
-fi
 
 # Cartuchos que no funcionan: no deben quedar restos de builds anteriores
 rm -f /home/msx/.openMSX/share/systemroms/FMPAC.ROM \
@@ -54,14 +57,28 @@ rm -f /home/msx/.openMSX/share/systemroms/MSX.ROM \
 # El montaje de MSXMEDIA lo gestiona udev, no fstab
 sed -i '/MSXMEDIA/d' /etc/fstab 2>/dev/null || true
 
-# Propiedad y permisos del home (y .Xauthority ya creado)
-touch /home/msx/.Xauthority
+# Asociaciones MIME (ROM/CAS/DSK) y lanzadores del escritorio
+update-mime-database /usr/share/mime
+update-desktop-database /usr/share/applications || true
+fc-cache -f >/dev/null 2>&1 || true
+
+# Propiedad y permisos del home
+mkdir -p /home/msx/msx-media
 chown -R msx:msx /home/msx
 chmod 755 /home/msx
-chmod +x /home/msx/.local/bin/start-openmsx.sh /home/msx/.xinitrc
+chmod 755 /usr/local/bin/msx-open /usr/local/bin/msx-sysbios \
+          /usr/local/bin/msx-open-media /usr/local/bin/msxcore-postinstall.sh \
+          /usr/local/bin/msx-volume-100.sh \
+          /usr/local/bin/msx-usb-mount /usr/local/bin/msx-usb-umount \
+          /usr/local/bin/msx-usb-clean /usr/local/bin/msx-media-cleanup
+chmod 755 /home/msx/.local/bin/start-openmsx.sh
+chmod 755 /home/msx/Desktop/*.desktop /etc/skel/Desktop/*.desktop 2>/dev/null || true
 
-# Contrasena fija del kiosco (Debian 13 exige una contrasena robusta)
+# Contrasena fija de la cuenta msx (Debian 13 exige una contrasena robusta)
 echo 'msx:msxcore' | chpasswd
+
+# Samba: la comparticion es publica en la red local (guest) con force user msx
+mkdir -p /var/lib/samba/usershares /var/log/samba
 
 # La imagen final usa los mirrors reales; el proxy local es solo para el build
 cat > /etc/apt/sources.list <<'EOS'

@@ -1,0 +1,33 @@
+---
+componentName:   msxcore
+welcomeStyleCalamares: true
+welcomeExpandingLogo: true
+windowExpanding: normal
+windowSize: 820px,560px
+windowPlacement: center
+
+strings:
+    productName:         MSXCore Modern
+    shortProductName:    MSXCore
+    version:             1.0
+    shortVersion:        "1.0"
+    versionedName:       MSXCore Modern 1.0
+    shortVersionedName:  MSXCore Modern
+    bootloaderEntryName: MSXCore Modern
+    productUrl:          https://github.com/msxcorelive/MSXCore_Modern
+    supportUrl:          https://github.com/msxcorelive/MSXCore_Modern/issues
+    knownIssuesUrl:      https://github.com/msxcorelive/MSXCore_Modern/issues
+    releaseNotesUrl:     https://github.com/msxcorelive/MSXCore_Modern/releases
+
+sidebar: widget
+navigation: widget
+
+images:
+    productLogo:         "msxcore-logo.png"
+    productWelcome:      "msxcore-welcome.png"
+
+style:
+   SidebarBackground:    "#26475b"
+   SidebarText:          "#FFFFFF"
+   SidebarTextCurrent:   "#fbfbfb"
+   SidebarBackgroundCurrent: "#265370"

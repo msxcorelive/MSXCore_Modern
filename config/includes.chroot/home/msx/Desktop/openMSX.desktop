@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=openMSX 22
+Comment=Arranca openMSX 22 (MSX1 zerobas por defecto, menu F8)
+Exec=/home/msx/.local/bin/start-openmsx.sh
+Icon=applications-games
+Terminal=false

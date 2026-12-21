@@ -9,8 +9,8 @@ MODE="${1:-plug}"
 # FSTYPE=ntfs crea la memoria de prueba con NTFS en vez de FAT.
 FSTYPE="${FSTYPE:-vfat}"
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-# La imagen puede estar en otra ruta: IMG=/ruta/msxcore-live-amd64.img
-IMG="${IMG:-$ROOT/msxcore-live-amd64.img}"
+# La imagen puede estar en otra ruta: IMG=/ruta/msxcore-modern-amd64.img
+IMG="${IMG:-$ROOT/msxcore-modern-amd64.img}"
 BASE="${MSX_TEST_DIR:-$ROOT/.test}"
 if [ "$FSTYPE" = "vfat" ]; then
     USB="$BASE/juegos.img"
@@ -32,7 +32,11 @@ if [ ! -f "$USB" ]; then
         mkfs.vfat -n JUEGOS "$USB" >/dev/null
     fi
     printf 'prueba de automontaje\n' > "$OUT/TEST.TXT"
-    mcopy -i "$USB" "$OUT/TEST.TXT" ::/TEST.TXT
+    if [ "$FSTYPE" = "ntfs" ]; then
+        ntfscp -f "$USB" "$OUT/TEST.TXT" /TEST.TXT
+    else
+        mcopy -i "$USB" "$OUT/TEST.TXT" ::/TEST.TXT
+    fi
     echo "creada $USB (etiqueta JUEGOS)"
 fi
 
@@ -57,7 +61,7 @@ say() { echo "$*" | socat - UNIX-CONNECT:"$OUT/monitor.sock" >/dev/null 2>&1; }
 echo "--- esperando el arranque ---"
 for i in $(seq 1 100); do
     timeout 1 cat "$PTS" >> "$OUT/serial.txt" 2>/dev/null
-    grep -q 'iniciando startx' "$OUT/serial.txt" && { echo "kiosco arrancado [$(date +%H:%M:%S)]"; break; }
+    grep -q 'MSXCORE_LXDE_READY' "$OUT/serial.txt" && { echo "escritorio LXDE arrancado [$(date +%H:%M:%S)]"; break; }
     sleep 3
 done
 sleep 15
@@ -90,7 +94,15 @@ sleep 2
 kill -9 "$QPID" 2>/dev/null
 
 echo "--- contenido de MSXMEDIA en la imagen ---"
-OFF=$((1220608 * 512))
+# Offset de la particion MSXMEDIA (entrada 3 del MBR, campo LBA en +8)
+START=$(python3 - "$IMG" <<'PY'
+import struct, sys
+with open(sys.argv[1], "rb") as f:
+    f.seek(446 + 2 * 16 + 8)
+    print(struct.unpack("<I", f.read(4))[0])
+PY
+)
+OFF=$((START * 512))
 export MTOOLS_SKIP_CHECK=1
 mdir -i "$IMG@@$OFF" ::/ 2>&1 | sed '/^$/d'
 echo "=== fin $MODE [$(date +%H:%M:%S)] ==="

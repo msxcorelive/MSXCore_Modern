@@ -1,12 +1,12 @@
 label live-@FLAVOUR@
-	menu label ^MSXCore Live
+	menu label ^MSXCore Modern
 	menu default
 	linux @LINUX@
 	initrd @INITRD@
 	append @APPEND_LIVE@
 
 label live-@FLAVOUR@-failsafe
-	menu label MSXCore Live (safe mode)
+	menu label MSXCore Modern (safe mode)
 	linux @LINUX@
 	initrd @INITRD@
 	append @APPEND_LIVE_FAILSAFE@

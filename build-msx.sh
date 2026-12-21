@@ -94,7 +94,7 @@ echo "FIN $(date -Is) EXIT=$RC" >> "$LOG"
 # live-build siempre deja live-image-amd64.hybrid.iso; lo publicamos con
 # el nombre del producto.
 if [ -f "$PROJ"/live-image-amd64.hybrid.iso ]; then
-    mv -f "$PROJ"/live-image-amd64.hybrid.iso "$PROJ"/msxcore-live-amd64.iso
+    mv -f "$PROJ"/live-image-amd64.hybrid.iso "$PROJ"/msxcore-modern-amd64.iso
 fi
-ls -lh "$PROJ"/msxcore-live-amd64.iso >> "$LOG" 2>&1 || true
+ls -lh "$PROJ"/msxcore-modern-amd64.iso >> "$LOG" 2>&1 || true
 exit $RC

@@ -1,9 +1,12 @@
 #!/bin/bash
-# Genera el proyecto live-build "MSXCore Live" (idempotente)
+# Genera el proyecto live-build "MSXCore Modern" (idempotente)
 set -euo pipefail
 export DEBIAN_FRONTEND=noninteractive
 
 PROJ="$(cd "$(dirname "$0")" && pwd)"
+
+# Directorios que se regeneran por completo en cada ejecucion
+INC="$PROJ/config/includes.chroot"
 
 # apt-cacher-ng en 127.0.0.1:3142 es opcional: si no esta escuchando (CI,
 # contenedor, otra maquina) se usan los mirrors directos de Debian.
@@ -16,6 +19,9 @@ else
     APT_PROXY=""
 fi
 
+SKIP_LB="${MSXCORE_SKIP_LB:-0}"
+
+if [ "$SKIP_LB" != "1" ]; then
 echo "[1/6] Dependencias de compilacion..."
 apt-get update -qq
 # NOTA: live-build se instala aparte desde Debian (paquete 1:20250505+deb13u1);
@@ -35,6 +41,7 @@ if ! lb --version 2>/dev/null | grep -q deb13; then
     apt-get remove -y -qq live-build 2>/dev/null || true
     dpkg -i /tmp/live-build.deb
 fi
+fi
 
 echo "[2/6] Estructura del proyecto..."
 mkdir -p "$PROJ"/config/package-lists
@@ -50,14 +57,53 @@ Acquire::Languages "none";
 Acquire::Retries "5";
 Acquire::http::Timeout "30";
 EOF
-mkdir -p "$PROJ"/config/includes.chroot/etc/systemd/system/getty@tty1.service.d
-mkdir -p "$PROJ"/config/includes.chroot/etc/X11
-mkdir -p "$PROJ"/config/includes.chroot/etc/default
-mkdir -p "$PROJ"/config/includes.chroot/home/msx/.config/openbox
-mkdir -p "$PROJ"/config/includes.chroot/home/msx/.local/bin
+
+# (los restos de builds anteriores se limpian al inicio de este script)
+rm -rf "$PROJ"/config/hooks/live/0051-openmsx19.hook.chroot \
+       "$PROJ"/config/hooks/live/0051-openmsx22.hook.chroot \
+       "$PROJ"/config/hooks/live/0100-msx.hook.chroot \
+       "$INC"/etc/systemd/system/getty@tty1.service.d \
+       "$INC"/etc/systemd/system/msx-kiosk.service \
+       "$INC"/etc/systemd/system/multi-user.target.wants \
+       "$INC"/usr/local/bin/msx-kiosk-start \
+       "$INC"/home/msx/.xinitrc \
+       "$INC"/home/msx/.bash_profile \
+       "$INC"/home/msx/.config/openbox \
+       "$INC"/etc/calamares \
+       "$INC"/etc/lightdm \
+       "$INC"/etc/samba \
+       "$INC"/opt/openmsx19 \
+       "$INC"/opt/openmsx22 \
+       "$INC"/usr/local/bin/msx-open \
+       "$INC"/usr/local/bin/msx-sysbios \
+       "$INC"/usr/local/bin/msx-open-media \
+       "$INC"/usr/local/bin/msxweb.py \
+       "$INC"/usr/local/bin/msxcore-postinstall.sh \
+       "$INC"/usr/share/applications/msx-open.desktop \
+       "$INC"/usr/share/applications/msxcore-media.desktop \
+       "$INC"/usr/share/applications/msxcore-openmsx.desktop \
+       "$INC"/usr/share/applications/msxcore-install.desktop \
+       "$INC"/usr/share/backgrounds/msxcore-wallpaper.png \
+       "$INC"/usr/share/mime/packages/msxcore-msx.xml \
+       "$INC"/etc/xdg/mimeapps.list \
+       "$PROJ"/vendor/openmsx19
+rm -rf "$PROJ"/config/includes.chroot/opt/lsusb
+
 mkdir -p "$PROJ"/config/hooks/live
-mkdir -p "$PROJ"/config/includes.chroot/usr/local/bin
-rm -rf "$PROJ"/config/includes.chroot/etc/systemd/system/getty@tty1.service.d
+mkdir -p "$INC"/etc/X11/xorg.conf.d \
+         "$INC"/etc/default \
+         "$INC"/etc/network \
+         "$INC"/etc/systemd/system \
+         "$INC"/etc/lightdm/lightdm.conf.d \
+         "$INC"/etc/samba \
+         "$INC"/etc/xdg \
+         "$INC"/usr/local/bin \
+         "$INC"/usr/share/applications \
+         "$INC"/usr/share/mime/packages \
+         "$INC"/usr/share/backgrounds \
+         "$INC"/home/msx/.local/bin \
+         "$INC"/etc/skel \
+         "$INC"/etc/udev/rules.d
 
 echo "[3/6] Lista de paquetes..."
 cat > "$PROJ"/config/package-lists/msx.list.chroot <<'EOF'
@@ -72,6 +118,8 @@ sudo
 alsa-utils
 pciutils
 libusb-1.0-0
+
+# Xorg, video y sonido
 xserver-xorg-core
 xserver-xorg-legacy
 xserver-xorg-input-libinput
@@ -80,20 +128,16 @@ xserver-xorg-video-ati
 xserver-xorg-video-nouveau
 xserver-xorg-video-vesa
 xserver-xorg-video-fbdev
+libgl1
 libgl1-mesa-dri
+libglx-mesa0
+libegl-mesa0
 mesa-utils
 xinit
 xauth
 x11-xserver-utils
-openbox
-python3-xdg
-unclutter
-fonts-dejavu-core
-cbios
-libasound2t64
-alsa-ucm-conf
-alsa-topology-conf
-libgl1
+x11-utils
+x11-xkb-utils
 libglew2.2
 libogg0
 libpng16-16t64
@@ -102,6 +146,72 @@ libsdl2-ttf-2.0-0
 libtcl8.6
 libtheora0
 libvorbis0a
+libasound2t64
+alsa-ucm-conf
+alsa-topology-conf
+
+# Escritorio LXDE + LightDM (autologin)
+lxde-core
+lxde-common
+lxde-icon-theme
+lxpanel
+lxmenu-data
+libfm-modules
+pcmanfm
+lxsession
+lxterminal
+lxpolkit
+lxrandr
+lxinput
+lxsession-logout
+mousepad
+gpicview
+xarchiver
+xdg-user-dirs
+xdg-utils
+desktop-file-utils
+shared-mime-info
+hicolor-icon-theme
+libnotify-bin
+notification-daemon
+fonts-dejavu-core
+fonts-liberation
+lightdm
+lightdm-gtk-greeter
+pkexec
+polkitd
+
+# Red, archivos compartidos y medios extraibles
+network-manager
+wpasupplicant
+rfkill
+samba
+avahi-daemon
+libnss-mdns
+ntfs-3g
+exfatprogs
+
+# Gestor web de MSXMEDIA (Flask + Waitress)
+python3-flask
+python3-waitress
+
+# Instalador Calamares en el sistema live
+calamares
+squashfs-tools
+grub2-common
+grub-pc-bin
+grub-efi-amd64-bin
+os-prober
+efibootmgr
+parted
+gdisk
+dosfstools
+e2fsprogs
+rsync
+unzip
+nano
+
+# Firmware y microcodigo
 firmware-linux
 firmware-sof-signed
 alsa-firmware-loaders
@@ -113,6 +223,7 @@ firmware-realtek
 firmware-misc-nonfree
 intel-microcode
 amd64-microcode
+cbios
 EOF
 
 echo "[4/6] Configuracion del sistema (includes)..."
@@ -130,46 +241,22 @@ EOF
 
 # Menu de texto de syslinux (BIOS), sin splash grafico
 mkdir -p "$PROJ"/config/includes.binary/isolinux
-cp /usr/lib/syslinux/modules/bios/menu.c32 \
-   "$PROJ"/config/includes.binary/isolinux/menu.c32
+if [ "$SKIP_LB" != "1" ]; then
+    cp /usr/lib/syslinux/modules/bios/menu.c32 \
+       "$PROJ"/config/includes.binary/isolinux/menu.c32
+fi
 
-cat > "$PROJ"/config/includes.chroot/usr/local/bin/msx-kiosk-start <<'WRAP'
-#!/bin/sh
-# Lanza la sesion grafica del kiosco y registra la salida en la consola serie
-LOG=/dev/ttyS0
-[ -w "$LOG" ] || LOG=/dev/null
-exec >>"$LOG" 2>&1
-echo "KIOSK: iniciando startx $(date '+%F %T')"
-exec /usr/bin/startx /usr/bin/openbox-session -- :0 vt1 -keeptty -nolisten tcp
-WRAP
-chmod +x "$PROJ"/config/includes.chroot/usr/local/bin/msx-kiosk-start
-
-cat > "$PROJ"/config/includes.chroot/etc/systemd/system/msx-kiosk.service <<'EOF'
-[Unit]
-Description=MSX kiosk (Xorg + openbox + openMSX)
-After=systemd-user-sessions.service systemd-logind.service
-Conflicts=getty@tty1.service
-Before=getty@tty1.service
-
-[Service]
-Type=simple
-User=msx
-Environment=HOME=/home/msx
-Environment=XDG_SESSION_TYPE=x11
-WorkingDirectory=/home/msx
-ExecStart=/usr/local/bin/msx-kiosk-start
-StandardInput=tty
-TTYPath=/dev/tty1
-TTYReset=yes
-TTYVHangup=yes
-Restart=always
-RestartSec=3
-
-[Install]
-WantedBy=multi-user.target
+# LightDM: autologin del usuario msx en la sesion LXDE
+cat > "$INC"/etc/lightdm/lightdm.conf.d/50-msxcore.conf <<'EOF'
+[Seat:*]
+autologin-user=msx
+autologin-user-timeout=0
+autologin-session=LXDE
+user-session=LXDE
+greeter-session=lightdm-gtk-greeter
 EOF
 
-cat > "$PROJ"/config/includes.chroot/etc/default/keyboard <<'EOF'
+cat > "$INC"/etc/default/keyboard <<'EOF'
 XKBMODEL="pc105"
 XKBLAYOUT="us"
 XKBVARIANT="intl"
@@ -180,8 +267,7 @@ EOF
 # Misma distribucion para Xorg. Sin este fichero X usaria el layout por
 # defecto (us simple); con el, Xorg y la consola coinciden en "English (US,
 # intl., with dead keys)".
-mkdir -p "$PROJ"/config/includes.chroot/etc/X11/xorg.conf.d
-cat > "$PROJ"/config/includes.chroot/etc/X11/xorg.conf.d/00-keyboard.conf <<'EOF'
+cat > "$INC"/etc/X11/xorg.conf.d/00-keyboard.conf <<'EOF'
 Section "InputClass"
     Identifier "system-keyboard"
     MatchIsKeyboard "on"
@@ -192,65 +278,47 @@ Section "InputClass"
 EndSection
 EOF
 
-cat > "$PROJ"/config/includes.chroot/etc/default/locale <<'EOF'
+cat > "$INC"/etc/default/locale <<'EOF'
 LANG=es_ES.UTF-8
 LANGUAGE=es_ES:es
 EOF
 
-cat > "$PROJ"/config/includes.chroot/etc/locale.gen <<'EOF'
+cat > "$INC"/etc/locale.gen <<'EOF'
 es_ES.UTF-8 UTF-8
 en_US.UTF-8 UTF-8
 EOF
 
-cat > "$PROJ"/config/includes.chroot/etc/timezone <<'EOF'
+cat > "$INC"/etc/timezone <<'EOF'
 America/Caracas
 EOF
 
-cat > "$PROJ"/config/includes.chroot/etc/hostname <<'EOF'
+cat > "$INC"/etc/hostname <<'EOF'
 MSXCORE
 EOF
 
-cat > "$PROJ"/config/includes.chroot/etc/hosts <<'EOF'
+cat > "$INC"/etc/hosts <<'EOF'
 127.0.0.1 localhost
 127.0.1.1 MSXCORE
 EOF
 
-cat > "$PROJ"/config/includes.chroot/etc/X11/Xwrapper.config <<'EOF'
+cat > "$INC"/etc/X11/Xwrapper.config <<'EOF'
 allowed_users=anybody
 needs_root_rights=yes
 EOF
 
+# Red gestionada por NetworkManager; solo loopback queda para ifupdown
+cat > "$INC"/etc/network/interfaces <<'EOF'
+auto lo
+iface lo inet loopback
+EOF
+
 # El montaje de MSXMEDIA lo hace udev al detectar la particion (ver regla)
-rm -f "$PROJ"/config/includes.chroot/etc/fstab
+rm -f "$INC"/etc/fstab
 
-cat > "$PROJ"/config/includes.chroot/home/msx/.bash_profile <<'EOF'
-# Perfil de arranque del kiosco MSX
-[ -f "$HOME/.bashrc" ] && . "$HOME/.bashrc"
-if [ -z "${DISPLAY:-}" ] && [ "$(tty)" = "/dev/tty1" ]; then
-    exec startx
-fi
-EOF
-
-cat > "$PROJ"/config/includes.chroot/home/msx/.xinitrc <<'EOF'
-#!/bin/sh
-# Sesion grafica minima: solo openbox + openMSX
-xset s off || true
-xset -dpms || true
-xset s noblank || true
-exec openbox-session
-EOF
-
-cat > "$PROJ"/config/includes.chroot/home/msx/.config/openbox/autostart <<'EOF'
-xset s off -dpms
-unclutter -idle 1 -root &
-/home/msx/.local/bin/start-openmsx.sh &
-EOF
-
-cat > "$PROJ"/config/includes.chroot/usr/local/bin/msx-volume-100.sh <<'EOF'
+cat > "$INC"/usr/local/bin/msx-volume-100.sh <<'EOF'
 #!/bin/bash
 # Sube al 100% el mezclador del sistema (ALSA) y quita el silencio.
-# Algunos portatiles arrancan con un nivel muy bajo y el kiosco no tiene
-# control de volumen. openMSX conserva su propio volumen (75% por defecto).
+# Algunos portatiles arrancan con un nivel muy bajo.
 export PATH=/usr/sbin:/usr/bin:/sbin:/bin
 export LANG=C
 
@@ -278,28 +346,20 @@ fi
 
 exit 0
 EOF
-chmod +x "$PROJ"/config/includes.chroot/usr/local/bin/msx-volume-100.sh
 
 # Memorias USB conectadas con el sistema ya arrancado: se montan como una
 # carpeta mas dentro de msx-media, con el nombre de su etiqueta.
-mkdir -p "$PROJ"/config/includes.chroot/usr/local/bin
-cp "$PROJ"/assets/usb/msx-usb-mount "$PROJ"/config/includes.chroot/usr/local/bin/
-cp "$PROJ"/assets/usb/msx-usb-umount "$PROJ"/config/includes.chroot/usr/local/bin/
-cp "$PROJ"/assets/usb/msx-usb-clean "$PROJ"/config/includes.chroot/usr/local/bin/
-chmod +x "$PROJ"/config/includes.chroot/usr/local/bin/msx-usb-mount \
-         "$PROJ"/config/includes.chroot/usr/local/bin/msx-usb-umount \
-         "$PROJ"/config/includes.chroot/usr/local/bin/msx-usb-clean
+for s in msx-usb-mount msx-usb-umount msx-usb-clean msx-media-cleanup; do
+    cp "$PROJ"/assets/usb/"$s" "$INC"/usr/local/bin/"$s"
+    chmod +x "$INC"/usr/local/bin/"$s"
+done
 
 # Limpieza al arrancar: borra las carpetas vacias que dejan las memorias USB
 # montadas en ejecuciones anteriores. Conserva ROM/CAS/DSK/UTILES, las que son
 # punto de montaje activo y las que tienen contenido.
-cp "$PROJ"/assets/usb/msx-media-cleanup "$PROJ"/config/includes.chroot/usr/local/bin/
-chmod +x "$PROJ"/config/includes.chroot/usr/local/bin/msx-media-cleanup
-
-mkdir -p "$PROJ"/config/includes.chroot/etc/systemd/system/multi-user.target.wants
-cat > "$PROJ"/config/includes.chroot/etc/systemd/system/msx-media-cleanup.service <<'SVC_EOF'
+cat > "$INC"/etc/systemd/system/msx-media-cleanup.service <<'SVC_EOF'
 [Unit]
-Description=MSXCore Live: limpia carpetas residuales en MSXMEDIA
+Description=MSXCore Modern: limpia carpetas residuales en MSXMEDIA
 After=local-fs.target
 DefaultDependencies=no
 
@@ -313,12 +373,76 @@ TimeoutSec=180
 [Install]
 WantedBy=multi-user.target
 SVC_EOF
-ln -sf /etc/systemd/system/msx-media-cleanup.service \
-    "$PROJ"/config/includes.chroot/etc/systemd/system/multi-user.target.wants/msx-media-cleanup.service
+# El enlace de multi-user.target.wants lo crea systemctl enable en el hook
+# 0100 (funciona igual en el chroot de live-build y en el sistema instalado).
 
-cat > "$PROJ"/config/includes.chroot/home/msx/.local/bin/start-openmsx.sh <<'EOF'
+# Gestor web de MSXMEDIA (Flask + Waitress en el puerto 80, usuario msx)
+cp "$PROJ"/assets/web/msxweb.py "$INC"/usr/local/bin/msxweb.py
+cat > "$INC"/etc/systemd/system/msxweb.service <<'EOF'
+[Unit]
+Description=MSXCore Modern: gestor web de MSXMEDIA
+After=network-online.target local-fs.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=msx
+Group=msx
+Environment=HOME=/home/msx
+Environment=MSXWEB_ROOT=/home/msx/msx-media
+Environment=MSXWEB_HOST=0.0.0.0
+Environment=MSXWEB_PORT=80
+Environment=MSXWEB_USER=msx
+Environment=MSXWEB_PASSWORD=msxcore
+AmbientCapabilities=CAP_NET_BIND_SERVICE
+CapabilityBoundingSet=CAP_NET_BIND_SERVICE
+NoNewPrivileges=yes
+ProtectSystem=full
+ProtectHome=read-only
+ReadWritePaths=/home/msx/msx-media
+PrivateTmp=yes
+Restart=always
+RestartSec=3
+ExecStart=/usr/bin/python3 /usr/local/bin/msxweb.py
+
+[Install]
+WantedBy=multi-user.target
+EOF
+
+# Samba: carpeta MSXMEDIA compartida en la red local
+cp "$PROJ"/assets/samba/smb.conf "$INC"/etc/samba/smb.conf
+
+# Scripts de escritorio y asociaciones de ficheros MSX
+cp "$PROJ"/assets/scripts/msx-open.sh "$INC"/usr/local/bin/msx-open
+cp "$PROJ"/assets/scripts/msx-sysbios.sh "$INC"/usr/local/bin/msx-sysbios
+cp "$PROJ"/assets/scripts/msx-open-media.sh "$INC"/usr/local/bin/msx-open-media
+cp "$PROJ"/assets/scripts/msxcore-postinstall.sh "$INC"/usr/local/bin/msxcore-postinstall.sh
+chmod +x "$INC"/usr/local/bin/msx-open "$INC"/usr/local/bin/msx-sysbios \
+         "$INC"/usr/local/bin/msx-open-media "$INC"/usr/local/bin/msxcore-postinstall.sh
+
+cp "$PROJ"/assets/associations/msx-open.desktop "$INC"/usr/share/applications/msx-open.desktop
+cp "$PROJ"/assets/associations/msxcore-msx.xml "$INC"/usr/share/mime/packages/msxcore-msx.xml
+cp "$PROJ"/assets/applications/msxcore-media.desktop \
+   "$PROJ"/assets/applications/msxcore-openmsx.desktop \
+   "$PROJ"/assets/applications/msxcore-install.desktop \
+   "$INC"/usr/share/applications/
+cp "$PROJ"/assets/lxde/config/mimeapps.list "$INC"/etc/xdg/mimeapps.list
+cp "$PROJ"/assets/branding/msxcore-wallpaper.png "$INC"/usr/share/backgrounds/msxcore-wallpaper.png
+
+# Escritorio LXDE: configuracion de msx y plantilla para usuarios nuevos (skel)
+for dest in /home/msx /etc/skel; do
+    rm -rf "$INC$dest/.config" "$INC$dest/Desktop" "$INC$dest/.gtk-bookmarks"
+    mkdir -p "$INC$dest"
+    cp -a "$PROJ"/assets/lxde/config "$INC$dest/.config"
+    cp -a "$PROJ"/assets/lxde/Desktop "$INC$dest/Desktop"
+    cp "$PROJ"/assets/lxde/gtk-bookmarks "$INC$dest/.gtk-bookmarks"
+    chmod +x "$INC$dest"/Desktop/*.desktop
+done
+
+# Lanzador de openMSX 22 para el escritorio (ventana + menu F8)
+cat > "$INC"/home/msx/.local/bin/start-openmsx.sh <<'EOF'
 #!/bin/bash
-# Arranca openMSX: MSX2 (C-BIOS) por defecto, maquinas de SYSBIOS, menu F8
+# Arranca openMSX 22 en ventana con el menu F8 (MSX1 zerobas por defecto).
 LOG="$HOME/openmsx.log"
 exec >>"$LOG" 2>&1
 
@@ -327,169 +451,128 @@ say() {
     if [ -w /dev/ttyS0 ]; then echo "OPENMSX: $*" > /dev/ttyS0; fi
 }
 
-# Vuelca una salida linea a linea en la consola serie con un prefijo.
-dump() {
-    while IFS= read -r l; do say "$1$l"; done
-}
-
 # El sistema al 100% (los portatiles suenan muy bajo); openMSX sigue a 75%
 /usr/local/bin/msx-volume-100.sh || true
 
+# Maquinas y ROMs extra de MSXMEDIA/SYSBIOS
+/usr/local/bin/msx-sysbios || true
+
 MENU="$HOME/.openMSX/share/scripts/msx_menu.tcl"
-MEDIA="$HOME/msx-media"
-MACHINES="$HOME/.openMSX/share/machines"
-SYSTEMROMS="$HOME/.openMSX/share/systemroms"
+CMD="set fullscreen off; set pause_on_lost_focus off; set scanline 0; source $MENU"
 
-# Enlaza las maquinas y ROMs que el usuario haya dejado en MSXMEDIA/SYSBIOS
-# para que openMSX las encuentre en .openMSX/share/machines y systemroms.
-# Espera un poco a que udev monte MSXMEDIA.
-setup_sysbios() {
-    local n=0 f d name
-    while [ ! -d "$MEDIA/SYSBIOS" ] && [ "$n" -lt 40 ]; do
-        sleep 0.25
-        n=$((n + 1))
-    done
-    if [ ! -d "$MEDIA/SYSBIOS" ]; then
-        say "SYSBIOS no disponible (MSXMEDIA no montada)"
-        return 0
-    fi
-    mkdir -p "$MACHINES" "$SYSTEMROMS"
-    if [ -d "$MEDIA/SYSBIOS/machines" ]; then
-        for f in "$MEDIA/SYSBIOS/machines"/*.xml; do
-            [ -f "$f" ] || continue
-            name=$(basename "$f")
-            rm -f "$MACHINES/$name"
-            ln -s "$f" "$MACHINES/$name" || true
-        done
-        for d in "$MEDIA/SYSBIOS/machines"/*/; do
-            [ -d "$d" ] || continue
-            name=$(basename "$d")
-            rm -rf "$MACHINES/$name"
-            ln -s "${d%/}" "$MACHINES/$name" || true
-        done
-    fi
-    if [ -d "$MEDIA/SYSBIOS/systemroms" ]; then
-        rm -f "$SYSTEMROMS/SYSBIOS"
-        ln -s "$MEDIA/SYSBIOS/systemroms" "$SYSTEMROMS/SYSBIOS" || true
-    fi
-    say "SYSBIOS: maquinas y ROMs de MSXMEDIA enlazadas"
-}
-setup_sysbios
-
-# openMSX normal. En una imagen de diagnostico (/etc/msx-debug, con gdb
-# instalado) se arranca bajo gdb y la traza va a la consola serie: es la
-# forma de ver por que se cae dentro de una VM sin acceso al log del home.
-run_openmsx() {
-    if [ -e /etc/msx-debug ] && command -v gdb >/dev/null 2>&1; then
-        say "gdb: capturando la traza de openMSX"
-        gdb -batch -nx -ex "set pagination off" -ex run \
-            -ex "bt 30" -ex "info registers" -ex 'x/4i $pc' \
-            --args openmsx "$@" 2>&1 | dump "GDB: "
-        return 0
-    fi
-    openmsx "$@"
-}
-
-# Arranca en ventana y pasa a pantalla completa a los 5 s. Si se activa
-# fullscreen antes de que la ventana/SDL este lista, la capa del MSX queda
-# negra (comprobado en QEMU con llvmpipe); el cambio retardado equivale a F11.
-launch() {
-    local cmd="set fullscreen off; set pause_on_lost_focus off; set scanline 0; after realtime 5 {set fullscreen on}; source $MENU"
+run_om() {
     if command -v glxinfo >/dev/null 2>&1 && glxinfo -B >/dev/null 2>&1; then
-        run_openmsx -machine "$1" -command "$cmd"
+        openmsx "$@"
     else
-        LIBGL_ALWAYS_SOFTWARE=1 run_openmsx -machine "$1" -command "$cmd"
+        LIBGL_ALWAYS_SOFTWARE=1 openmsx "$@"
     fi
 }
 
-say "=== $(date '+%F %T') arrancando openMSX (DISPLAY=${DISPLAY:-?}) ==="
-sleep 2
-say "Maquina por defecto: MSX1 (zerobas)"
-launch MSX1_MSXCore
+say "=== $(date '+%F %T') arrancando openMSX 22 (DISPLAY=${DISPLAY:-?}) ==="
+run_om -machine MSX1_MSXCore -command "$CMD"
 RC=$?
 if [ "$RC" -ne 0 ]; then
-    say "MSX1 no arranco (codigo $RC); usando C-BIOS MSX1 del sistema"
-    launch C-BIOS_MSX1
+    say "MSX1_MSXCore termino con codigo $RC; probando C-BIOS_MSX1"
+    run_om -machine C-BIOS_MSX1 -command "$CMD"
     RC=$?
 fi
-if [ "$RC" -ne 0 ]; then
-    say "ERROR: openMSX termino con codigo $RC; ultimas lineas del log:"
-    tail -n 40 "$LOG" 2>/dev/null | dump "LOG: "
-    dmesg 2>/dev/null | tail -n 20 | dump "DMESG: "
-fi
 say "openMSX termino con codigo $RC"
-sleep 3
 exit $RC
 EOF
-chmod +x "$PROJ"/config/includes.chroot/home/msx/.local/bin/start-openmsx.sh
-chmod +x "$PROJ"/config/includes.chroot/home/msx/.xinitrc
 
-# ROMs libres, perfiles de maquina, menu F8, reglas udev y menu syslinux
-# Se borran los destinos para no arrastrar ficheros de builds anteriores
-# (p. ej. FMPAC.ROM o las antiguas ROMs propietarias, que ya no deben incluirse).
-rm -rf "$PROJ"/config/includes.chroot/home/msx/.openMSX/share/systemroms
-rm -rf "$PROJ"/config/includes.chroot/home/msx/.openMSX/share/machines
-rm -rf "$PROJ"/config/includes.chroot/home/msx/.openMSX/share/scripts
-rm -rf "$PROJ"/config/includes.chroot/home/msx/.openMSX/share/licenses
-mkdir -p "$PROJ"/config/includes.chroot/home/msx/.openMSX/share/systemroms
-mkdir -p "$PROJ"/config/includes.chroot/home/msx/.openMSX/share/machines
-mkdir -p "$PROJ"/config/includes.chroot/home/msx/.openMSX/share/scripts
-mkdir -p "$PROJ"/config/includes.chroot/home/msx/.openMSX/share/licenses
-mkdir -p "$PROJ"/config/includes.chroot/home/msx/.openMSX/screenshots
-rm -rf "$PROJ"/config/includes.chroot/home/msx/.openmsx
-rm -rf "$PROJ"/config/includes.chroot/home/msx/msx-media
-mkdir -p "$PROJ"/config/includes.chroot/home/msx/msx-media
-cp "$PROJ"/assets/systemroms/*.rom "$PROJ"/config/includes.chroot/home/msx/.openMSX/share/systemroms/
-cp "$PROJ"/assets/machines/*.xml "$PROJ"/config/includes.chroot/home/msx/.openMSX/share/machines/
-cp "$PROJ"/assets/scripts/msx_menu.tcl "$PROJ"/config/includes.chroot/home/msx/.openMSX/share/scripts/
-cp "$PROJ"/assets/licenses/* "$PROJ"/config/includes.chroot/home/msx/.openMSX/share/licenses/
-rm -rf "$PROJ"/config/includes.chroot/home/msx/.openMSX/persistent
-chown -R 1000:1000 "$PROJ"/config/includes.chroot/home/msx
+# openMSX: perfiles de maquina, ROMs libres, menu F8, extension C-BIOS_Disk y
+# licencias. Se borran los destinos para no arrastrar ficheros de builds
+# anteriores (p. ej. FMPAC.ROM o las antiguas ROMs propietarias).
+rm -rf "$INC"/home/msx/.openMSX
+mkdir -p "$INC"/home/msx/.openMSX/share/systemroms \
+         "$INC"/home/msx/.openMSX/share/machines \
+         "$INC"/home/msx/.openMSX/share/scripts \
+         "$INC"/home/msx/.openMSX/share/extensions \
+         "$INC"/home/msx/.openMSX/share/licenses \
+         "$INC"/home/msx/.openMSX/screenshots
+cp "$PROJ"/assets/systemroms/*.rom "$INC"/home/msx/.openMSX/share/systemroms/
+cp "$PROJ"/assets/machines/*.xml "$INC"/home/msx/.openMSX/share/machines/
+cp "$PROJ"/assets/scripts/msx_menu.tcl "$INC"/home/msx/.openMSX/share/scripts/
+cp "$PROJ"/assets/extensions/*.xml "$INC"/home/msx/.openMSX/share/extensions/
+cp "$PROJ"/assets/licenses/* "$INC"/home/msx/.openMSX/share/licenses/
+mkdir -p "$INC"/home/msx/msx-media
+if [ "$SKIP_LB" != "1" ]; then
+    chown -R 1000:1000 "$INC"/home/msx
+fi
 
-mkdir -p "$PROJ"/config/includes.chroot/etc/udev/rules.d
-cp "$PROJ"/assets/udev/99-usb-automount.rules "$PROJ"/config/includes.chroot/etc/udev/rules.d/
+# Dispositivos USB: montaje automatico (MSXMEDIA y memorias como carpetas)
+cp "$PROJ"/assets/udev/99-usb-automount.rules "$INC"/etc/udev/rules.d/
+
+# Instalador: configuracion y branding de Calamares (secuencia simplificada)
+cp -a "$PROJ"/assets/calamares "$INC"/etc/calamares
 
 mkdir -p "$PROJ"/config/bootloaders/syslinux_common
 cp "$PROJ"/assets/bootloaders/live.cfg.in "$PROJ"/config/bootloaders/syslinux_common/live.cfg.in
 
-# openMSX 19.1: trixie solo empaqueta la 20, asi que se instalan los .deb
-# de Ubuntu 24.04 "noble" (compilados para libc6 >= 2.38, libasound2t64 y
-# libpng16-16t64, que trixie ya tiene). El resto de la distro no cambia.
-rm -f "$PROJ"/config/hooks/live/0050-openmsx19.hook.chroot
-rm -rf "$PROJ"/config/includes.chroot/opt/openmsx19
-mkdir -p "$PROJ"/config/includes.chroot/opt/openmsx19
-cp "$PROJ"/vendor/openmsx19/openmsx-data_*.deb \
-   "$PROJ"/vendor/openmsx19/openmsx_*.deb \
-   "$PROJ"/config/includes.chroot/opt/openmsx19/
+# openMSX 22.0: paquete binario oficial de Linux x86_64 (zip vendorizado). El
+# hook 0051 lo extrae en /opt/openmsx22 y crea /usr/bin/openmsx.
+mkdir -p "$PROJ"/config/includes.chroot/opt/openmsx22 "$PROJ"/vendor/openmsx22
+if [ ! -f "$PROJ"/vendor/openmsx22/openmsx-22.0-linux-x86_64-bin.zip ]; then
+    echo "ERROR: falta vendor/openmsx22/openmsx-22.0-linux-x86_64-bin.zip" >&2
+    echo "Descargalo de https://github.com/openMSX/openMSX/releases/download/RELEASE_22_0/openmsx-22.0-linux-x86_64-bin.zip" >&2
+    exit 1
+fi
+cp "$PROJ"/vendor/openmsx22/openmsx-22.0-linux-x86_64-bin.zip "$INC"/opt/openmsx22/
 
-echo "[5/6] Hook de configuracion en el chroot..."
-# Instalacion de openMSX 19.1 (se ejecuta antes del hook 0100)
-cat > "$PROJ"/config/hooks/live/0051-openmsx19.hook.chroot <<'EOF'
+echo "[5/6] Hooks de configuracion en el chroot..."
+
+# ---------------------------------------------------------------- openMSX 22
+cat > "$PROJ"/config/hooks/live/0051-openmsx22.hook.chroot <<'EOF'
 #!/bin/bash
 set -euo pipefail
 export DEBIAN_FRONTEND=noninteractive
 
-cd /opt/openmsx19
-dpkg -i ./openmsx-data_*.deb ./openmsx_*.deb
+# openMSX 22.0 del paquete binario oficial -> /opt/openmsx22 (bin/ y share/)
+ZIP=/opt/openmsx22/openmsx-22.0-linux-x86_64-bin.zip
+[ -f "$ZIP" ] || { echo "ERROR: falta $ZIP" >&2; exit 1; }
+rm -rf /tmp/openmsx-22.0-linux-x86_64-bin
+cd /tmp
+unzip -q "$ZIP"
+rm -f "$ZIP"
+rm -rf /tmp/openmsx-22.0-linux-x86_64-bin/doc
+mv /tmp/openmsx-22.0-linux-x86_64-bin/* /opt/openmsx22/
+rmdir /tmp/openmsx-22.0-linux-x86_64-bin
 
-VERSION=$(dpkg-query -W -f='${Version}' openmsx)
-echo "openMSX instalado: $VERSION"
-case "$VERSION" in
-    19.*) ;;
-    *) echo "ERROR: se esperaba openMSX 19.x y hay $VERSION" >&2; exit 1 ;;
+[ -x /opt/openmsx22/bin/openmsx ] || { echo "ERROR: no se extrajo bin/openmsx" >&2; exit 1; }
+[ -d /opt/openmsx22/share/machines ] || { echo "ERROR: no se extrajo share/" >&2; exit 1; }
+chmod 755 /opt/openmsx22/bin/openmsx
+
+# Wrapper: el binario oficial busca share junto al ejecutable; se le indica
+# explicitamente con OPENMSX_SYSTEM_DATA.
+cat > /usr/bin/openmsx <<'WRAP'
+#!/bin/sh
+export OPENMSX_SYSTEM_DATA=/opt/openmsx22/share
+exec /opt/openmsx22/bin/openmsx "$@"
+WRAP
+chmod 755 /usr/bin/openmsx
+
+# Librerias compartidas del binario oficial (GL, SDL, ALSA, libstdc++...)
+if ldd /opt/openmsx22/bin/openmsx | grep -q 'not found'; then
+    echo "ERROR: faltan librerias para openMSX 22:" >&2
+    ldd /opt/openmsx22/bin/openmsx | grep 'not found' >&2
+    exit 1
+fi
+
+# Comprobacion de version (sin crear cache en /root)
+mkdir -p /tmp/omsx-home
+V=$(HOME=/tmp/omsx-home /usr/bin/openmsx --version 2>/dev/null | head -n 1 || true)
+rm -rf /tmp/omsx-home
+echo "openMSX: $V"
+case "$V" in
+    *22.*) ;;
+    *) echo "AVISO: no se pudo confirmar la version 22 con --version ('$V')" >&2 ;;
 esac
-
-# Los .deb no se quedan en la imagen final
-cd /
-rm -rf /opt/openmsx19
 EOF
-chmod +x "$PROJ"/config/hooks/live/0051-openmsx19.hook.chroot
 
 # lsusb (usbutils): el espejo local no puede descargarlo, se instala desde el
 # .deb vendorizado con un hook propio (ya con libusb-1.0-0 en el chroot).
-rm -rf "$PROJ"/config/includes.chroot/opt/lsusb
-mkdir -p "$PROJ"/config/includes.chroot/opt/lsusb
-cp "$PROJ"/vendor/usbutils/usbutils_*.deb "$PROJ"/config/includes.chroot/opt/lsusb/
+mkdir -p "$INC"/opt/lsusb
+cp "$PROJ"/vendor/usbutils/usbutils_*.deb "$INC"/opt/lsusb/
 cat > "$PROJ"/config/hooks/live/0052-usbutils.hook.chroot <<'EOF'
 #!/bin/bash
 set -euo pipefail
@@ -504,19 +587,26 @@ command -v lsusb >/dev/null || { echo "ERROR: lsusb no quedo instalado" >&2; exi
 cd /
 rm -rf /opt/lsusb
 EOF
-chmod +x "$PROJ"/config/hooks/live/0052-usbutils.hook.chroot
 
+# ------------------------------------------------------------ ajustes finales
 cat > "$PROJ"/config/hooks/live/0100-msx.hook.chroot <<'EOF'
 #!/bin/bash
 set -euo pipefail
 export DEBIAN_FRONTEND=noninteractive
 
-# Usuario del kiosco
-if ! id -u msx >/dev/null 2>&1; then
-    useradd -m -s /bin/bash msx
+# Usuario del escritorio y de los servicios (uid 1000)
+if ! getent group msx >/dev/null; then
+    groupadd msx
 fi
-for g in audio video input plugdev netdev cdrom dialout; do
-    getent group "$g" >/dev/null 2>&1 && usermod -aG "$g" msx || true
+if ! id -u msx >/dev/null 2>&1; then
+    useradd -m -g msx -s /bin/bash msx
+fi
+# Grupos que usan Calamares (users.conf), openMSX y el escritorio
+for g in autologin cdrom floppy sudo audio dip video plugdev netdev lpadmin scanner bluetooth input render users; do
+    groupadd -f "$g"
+done
+for g in audio video input plugdev netdev cdrom dialout sudo users autologin; do
+    usermod -aG "$g" msx || true
 done
 mkdir -p /etc/sudoers.d
 echo 'msx ALL=(ALL) NOPASSWD:ALL' > /etc/sudoers.d/msx
@@ -527,25 +617,21 @@ ln -sf /usr/share/zoneinfo/America/Caracas /etc/localtime
 locale-gen || true
 setupcon || true
 
-# Servicios: kiosco en tty1 y consola de mantenimiento en tty2
+# Servicios: escritorio grafico por LightDM (autologin msx) y consola de
+# mantenimiento en tty2
 systemctl disable getty@tty1.service 2>/dev/null || true
 rm -f /etc/systemd/system/getty.target.wants/getty@tty1.service
-systemctl enable msx-kiosk.service || true
+systemctl enable lightdm.service || true
+systemctl set-default graphical.target || true
 systemctl enable getty@tty2.service || true
-systemctl set-default multi-user.target || true
+systemctl enable NetworkManager.service || true
+systemctl enable msxweb.service || true
+systemctl enable msx-media-cleanup.service || true
+systemctl enable smbd.service nmbd.service || true
+systemctl enable avahi-daemon.service || true
 systemctl disable bluetooth.service 2>/dev/null || true
 systemctl disable apt-daily.timer apt-daily-upgrade.timer 2>/dev/null || true
 systemctl mask sleep.target suspend.target hibernate.target hybrid-sleep.target 2>/dev/null || true
-
-# Alt+F4 desactivado: copia del rc.xml de openbox sin el atajo de cierre
-mkdir -p /home/msx/.config/openbox
-if [ -f /etc/xdg/openbox/rc.xml ]; then
-    perl -0pe 's{<keybind key="A-F4">\s*<action name="Close"/>\s*</keybind>}{}s' \
-        /etc/xdg/openbox/rc.xml > /home/msx/.config/openbox/rc.xml
-    if grep -q 'A-F4' /home/msx/.config/openbox/rc.xml; then
-        echo "AVISO: no se pudo quitar Alt+F4 de openbox" >&2
-    fi
-fi
 
 # Cartuchos que no funcionan: no deben quedar restos de builds anteriores
 rm -f /home/msx/.openMSX/share/systemroms/FMPAC.ROM \
@@ -563,14 +649,28 @@ rm -f /home/msx/.openMSX/share/systemroms/MSX.ROM \
 # El montaje de MSXMEDIA lo gestiona udev, no fstab
 sed -i '/MSXMEDIA/d' /etc/fstab 2>/dev/null || true
 
-# Propiedad y permisos del home (y .Xauthority ya creado)
-touch /home/msx/.Xauthority
+# Asociaciones MIME (ROM/CAS/DSK) y lanzadores del escritorio
+update-mime-database /usr/share/mime
+update-desktop-database /usr/share/applications || true
+fc-cache -f >/dev/null 2>&1 || true
+
+# Propiedad y permisos del home
+mkdir -p /home/msx/msx-media
 chown -R msx:msx /home/msx
 chmod 755 /home/msx
-chmod +x /home/msx/.local/bin/start-openmsx.sh /home/msx/.xinitrc
+chmod 755 /usr/local/bin/msx-open /usr/local/bin/msx-sysbios \
+          /usr/local/bin/msx-open-media /usr/local/bin/msxcore-postinstall.sh \
+          /usr/local/bin/msx-volume-100.sh \
+          /usr/local/bin/msx-usb-mount /usr/local/bin/msx-usb-umount \
+          /usr/local/bin/msx-usb-clean /usr/local/bin/msx-media-cleanup
+chmod 755 /home/msx/.local/bin/start-openmsx.sh
+chmod 755 /home/msx/Desktop/*.desktop /etc/skel/Desktop/*.desktop 2>/dev/null || true
 
-# Contrasena fija del kiosco (Debian 13 exige una contrasena robusta)
+# Contrasena fija de la cuenta msx (Debian 13 exige una contrasena robusta)
 echo 'msx:msxcore' | chpasswd
+
+# Samba: la comparticion es publica en la red local (guest) con force user msx
+mkdir -p /var/lib/samba/usershares /var/log/samba
 
 # La imagen final usa los mirrors reales; el proxy local es solo para el build
 cat > /etc/apt/sources.list <<'EOS'
@@ -585,27 +685,30 @@ rm -f /etc/apt/apt.conf.d/*proxy* /etc/apt/apt.conf.d/*Proxy* 2>/dev/null || tru
 # console-setup.service lo regenere al arrancar con la configuracion correcta.
 rm -f /etc/console-setup/cached_*
 EOF
-chmod +x "$PROJ"/config/hooks/live/0100-msx.hook.chroot
-rm -rf "$PROJ"/config/hooks/live/0100-msx.hook.chroot.bak 2>/dev/null || true
+
+chmod +x "$PROJ"/config/hooks/live/0051-openmsx22.hook.chroot \
+         "$PROJ"/config/hooks/live/0052-usbutils.hook.chroot \
+         "$PROJ"/config/hooks/live/0100-msx.hook.chroot
+rm -f "$PROJ"/config/hooks/live/0100-msx.hook.chroot.bak 2>/dev/null || true
 
 # README.md (ingles) y README.es.md (espanol) son ficheros del repositorio:
 # no se regeneran aqui para no perder los cambios de documentacion.
 
 echo "[6/6] Configurando live-build..."
 cd "$PROJ"
+if [ "$SKIP_LB" != "1" ]; then
 # Config nueva y limpia para el live-build de Debian
 rm -rf "$PROJ"/config/binary "$PROJ"/config/bootstrap "$PROJ"/config/chroot \
        "$PROJ"/config/common "$PROJ"/config/source "$PROJ"/config/archives
 
-# Etiquetas de GRUB: "MSX - Live" en lugar de "Live system"
+# Etiquetas de GRUB: "MSXCore Modern" en lugar de "Live system"
 GRUBSCRIPT=/usr/lib/live/build/binary_grub_cfg
 if [ -f "$GRUBSCRIPT" ]; then
-    sed -i 's/Grub_live_menu_entry "Live system (${_FLAVOUR})"/Grub_live_menu_entry "MSX - Live"/' "$GRUBSCRIPT"
-    sed -i 's/Grub_live_menu_entry "Live system (${_FLAVOUR} fail-safe mode)"/Grub_live_menu_entry "MSX - Live (safe mode)"/' "$GRUBSCRIPT"
+    sed -i 's/Grub_live_menu_entry "Live system (${_FLAVOUR})"/Grub_live_menu_entry "MSXCore Modern"/' "$GRUBSCRIPT"
+    sed -i 's/Grub_live_menu_entry "Live system (${_FLAVOUR} fail-safe mode)"/Grub_live_menu_entry "MSXCore Modern (safe mode)"/' "$GRUBSCRIPT"
 fi
 
 # (el instalador de Debian esta desactivado en esta imagen)
-
 lb config \
   --mode debian \
   --distribution trixie \
@@ -626,9 +729,9 @@ lb config \
   --memtest none \
   --uefi-secure-boot disable \
   --firmware-chroot false \
-  --iso-application "MSXCore Live" \
-  --iso-preparer "MSXCore Live build" \
-  --iso-publisher "MSXCore Live" \
+  --iso-application "MSXCore Modern" \
+  --iso-preparer "MSXCore Modern build" \
+  --iso-publisher "MSXCore Modern" \
   --iso-volume "MSXCORE" \
   --linux-flavours amd64 \
   --apt-indices false \
@@ -638,5 +741,6 @@ lb config \
   --cache-indices false \
   --cache-packages true \
   --initsystem systemd
+fi
 
 echo "OK: proyecto preparado en $PROJ"

@@ -1,5 +1,5 @@
 [Unit]
-Description=MSXCore Live: limpia carpetas residuales en MSXMEDIA
+Description=MSXCore Modern: limpia carpetas residuales en MSXMEDIA
 After=local-fs.target
 DefaultDependencies=no
 

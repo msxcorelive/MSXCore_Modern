@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=MSXMEDIA
+GenericName=Carpeta de archivos MSX
+Comment=Abre MSXMEDIA (ROM, CAS, DSK, UTILES, SYSBIOS)
+Exec=pcmanfm /home/msx/msx-media
+Icon=folder
+Terminal=false
+Categories=FileManager;

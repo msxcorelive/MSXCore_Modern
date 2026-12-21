@@ -27,6 +27,6 @@ following these steps:
    F8 -> More machines... (also in F8 -> General Menu -> Hardware... ->
    Change Machine... and in the top menu bar).
 
-The machines built into MSXCore Live (MSX2 C-BIOS and MSX1 zerobas) already
+The machines built into MSXCore Modern (MSX2 C-BIOS and MSX1 zerobas) already
 include their free ROMs in the system; you do not need to add anything here
 for them.

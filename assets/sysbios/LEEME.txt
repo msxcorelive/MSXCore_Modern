@@ -28,6 +28,6 @@ siguiendo estos pasos:
    F8 -> More machines... (tambien en F8 -> General Menu -> Hardware... ->
    Change Machine... y en la barra de menu superior).
 
-Las maquinas integradas en MSXCore Live (MSX2 C-BIOS y MSX1 zerobas) ya
+Las maquinas integradas en MSXCore Modern (MSX2 C-BIOS y MSX1 zerobas) ya
 incluyen sus ROMs libres en el sistema; no hace falta anadir nada aqui para
 ellas.

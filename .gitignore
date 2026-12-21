@@ -1,8 +1,8 @@
 # Artefactos generados (imagenes ISO/USB, logs de compilacion)
 /download/
-/msxcore-live-*.img
-/msxcore-live-*.iso
-/msxcore-live-*.img.sha256
+/msxcore-modern-*.img
+/msxcore-modern-*.iso
+/msxcore-modern-*.img.sha256
 build.log
 
 # Caches de live-build y del proxy apt
@@ -23,7 +23,6 @@ build.log
 /config/hooks/normal/
 /config/hooks/live/0010-disable-kexec-tools.hook.chroot
 /config/hooks/live/0050-disable-sysvinit-tmpfs.hook.chroot
-/config/includes.chroot/etc/systemd/system/multi-user.target.wants/msx-media-cleanup.service
 
 # Restos de editores / sistema
 *.swp

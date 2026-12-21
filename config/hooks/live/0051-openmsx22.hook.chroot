@@ -1,0 +1,44 @@
+#!/bin/bash
+set -euo pipefail
+export DEBIAN_FRONTEND=noninteractive
+
+# openMSX 22.0 del paquete binario oficial -> /opt/openmsx22 (bin/ y share/)
+ZIP=/opt/openmsx22/openmsx-22.0-linux-x86_64-bin.zip
+[ -f "$ZIP" ] || { echo "ERROR: falta $ZIP" >&2; exit 1; }
+rm -rf /tmp/openmsx-22.0-linux-x86_64-bin
+cd /tmp
+unzip -q "$ZIP"
+rm -f "$ZIP"
+rm -rf /tmp/openmsx-22.0-linux-x86_64-bin/doc
+mv /tmp/openmsx-22.0-linux-x86_64-bin/* /opt/openmsx22/
+rmdir /tmp/openmsx-22.0-linux-x86_64-bin
+
+[ -x /opt/openmsx22/bin/openmsx ] || { echo "ERROR: no se extrajo bin/openmsx" >&2; exit 1; }
+[ -d /opt/openmsx22/share/machines ] || { echo "ERROR: no se extrajo share/" >&2; exit 1; }
+chmod 755 /opt/openmsx22/bin/openmsx
+
+# Wrapper: el binario oficial busca share junto al ejecutable; se le indica
+# explicitamente con OPENMSX_SYSTEM_DATA.
+cat > /usr/bin/openmsx <<'WRAP'
+#!/bin/sh
+export OPENMSX_SYSTEM_DATA=/opt/openmsx22/share
+exec /opt/openmsx22/bin/openmsx "$@"
+WRAP
+chmod 755 /usr/bin/openmsx
+
+# Librerias compartidas del binario oficial (GL, SDL, ALSA, libstdc++...)
+if ldd /opt/openmsx22/bin/openmsx | grep -q 'not found'; then
+    echo "ERROR: faltan librerias para openMSX 22:" >&2
+    ldd /opt/openmsx22/bin/openmsx | grep 'not found' >&2
+    exit 1
+fi
+
+# Comprobacion de version (sin crear cache en /root)
+mkdir -p /tmp/omsx-home
+V=$(HOME=/tmp/omsx-home /usr/bin/openmsx --version 2>/dev/null | head -n 1 || true)
+rm -rf /tmp/omsx-home
+echo "openMSX: $V"
+case "$V" in
+    *22.*) ;;
+    *) echo "AVISO: no se pudo confirmar la version 22 con --version ('$V')" >&2 ;;
+esac

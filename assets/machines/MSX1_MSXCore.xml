@@ -4,7 +4,7 @@
 
   <info>
     <manufacturer>zerobas</manufacturer>
-    <code>MSX1 (MSXCore Live)</code>
+    <code>MSX1 (MSXCore Modern)</code>
     <release_year>2026</release_year>
     <description>MSX1 BASIC using zerobas, a free clean-room replacement for the MSX1 BIOS/BASIC, with 64kB RAM, TMS9929A VDP and international keyboard.</description>
     <type>MSX</type>

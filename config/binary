@@ -71,13 +71,13 @@ LB_HDD_SIZE="auto"
 LB_HDD_PARTITION_START=""
 
 # Set iso author
-LB_ISO_APPLICATION="MSXCore Live"
+LB_ISO_APPLICATION="MSXCore Modern"
 
 # Set iso preparer
-LB_ISO_PREPARER="MSXCore Live build"
+LB_ISO_PREPARER="MSXCore Modern build"
 
 # Set iso publisher
-LB_ISO_PUBLISHER="MSXCore Live"
+LB_ISO_PUBLISHER="MSXCore Modern"
 
 # Set iso volume (max 32 chars)
 LB_ISO_VOLUME="MSXCORE"

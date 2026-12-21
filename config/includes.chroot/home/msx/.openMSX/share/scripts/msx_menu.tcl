@@ -1,4 +1,4 @@
-# Menu F8 de MSXCore Live.
+# Menu F8 de MSXCore Modern.
 #
 # El menu F8 mantiene sus entradas fijas (General Menu, MSX1 zerobas,
 # MSX2 C-BIOS, Reset MSX, Close menu). La lista de maquinas extra se genera
@@ -134,7 +134,7 @@ proc msxmenu::open {} {
         width 340
         xpos 80
         ypos 80
-        header { text "MSXCore Live" font-size 18 post-spacing 8 }
+        header { text "MSXCore Modern" font-size 18 post-spacing 8 }
     }
     dict set def presentation $presentation
     osd_menu::do_menu_open [osd_menu::prepare_menu_list $items 10 $def]

@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=Abrir con MSXCore openMSX
+GenericName=Emulador de MSX
+Comment=Abre ROM, CAS y DSK de MSX con openMSX 22
+Exec=/usr/local/bin/msx-open %f
+Icon=applications-games
+Terminal=false
+NoDisplay=true
+Categories=Game;Emulator;
+MimeType=application/x-msx-rom;application/x-msx-cas;application/x-msx-disk;application/x-msx-hdd;

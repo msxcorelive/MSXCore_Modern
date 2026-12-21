@@ -1,7 +1,6 @@
 #!/bin/bash
 # Sube al 100% el mezclador del sistema (ALSA) y quita el silencio.
-# Algunos portatiles arrancan con un nivel muy bajo y el kiosco no tiene
-# control de volumen. openMSX conserva su propio volumen (75% por defecto).
+# Algunos portatiles arrancan con un nivel muy bajo.
 export PATH=/usr/sbin:/usr/bin:/sbin:/bin
 export LANG=C
 

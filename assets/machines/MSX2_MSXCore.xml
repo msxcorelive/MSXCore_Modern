@@ -4,7 +4,7 @@
 
   <info>
     <manufacturer>C-BIOS</manufacturer>
-    <code>MSX2 EU (MSXCore Live)</code>
+    <code>MSX2 EU (MSXCore Modern)</code>
     <release_year>2003</release_year>
     <description>MSX2 using C-BIOS, a free replacement BIOS, with 512kB RAM, V9938 VDP, real time clock, international keyboard and 50Hz interrupt frequency.</description>
     <type>MSX2</type>

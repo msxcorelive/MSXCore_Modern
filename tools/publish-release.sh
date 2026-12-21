@@ -1,18 +1,18 @@
 #!/bin/bash
-# Publica msxcore-live-amd64.iso, msxcore-live-amd64.img, su .sha256 y build.log en un
+# Publica msxcore-modern-amd64.iso, msxcore-modern-amd64.img, su .sha256 y build.log en un
 # Release de GitHub. Requiere la CLI `gh` autenticada (GH_TOKEN en CI) y los
 # artefactos ya generados con build-msx.sh y tools/make-usb-img.sh.
 #
 # Uso:  ./tools/publish-release.sh
 #       TAG=live-20261214-120000 ./tools/publish-release.sh
 #       DATA_MB=2048 ./tools/publish-release.sh
-#       REPO=msxcorelive/MSXCore ./tools/publish-release.sh
+#       REPO=msxcorelive/MSXCore_Modern ./tools/publish-release.sh
 set -euo pipefail
 
 PROJ="$(cd "$(dirname "$0")/.." && pwd)"
-REPO="${REPO:-${GITHUB_REPOSITORY:-msxcorelive/MSXCore}}"
-TAG="${TAG:-live-$(date -u +%Y%m%d-%H%M%S)}"
-FILES=(msxcore-live-amd64.iso msxcore-live-amd64.img msxcore-live-amd64.img.sha256 build.log)
+REPO="${REPO:-${GITHUB_REPOSITORY:-msxcorelive/MSXCore_Modern}}"
+TAG="${TAG:-modern-$(date -u +%Y%m%d-%H%M%S)}"
+FILES=(msxcore-modern-amd64.iso msxcore-modern-amd64.img msxcore-modern-amd64.img.sha256 build.log)
 
 cd "$PROJ"
 
@@ -36,7 +36,7 @@ if [ -n "${DATA_MB:-}" ]; then
     NOTES="${NOTES} Particion MSXMEDIA: ${DATA_MB} MiB."
 fi
 
-TITLE="MSXCore Live ${TAG#live-}"
+TITLE="MSXCore Modern ${TAG#modern-}"
 
 gh release create "$TAG" \
     --repo "$REPO" \

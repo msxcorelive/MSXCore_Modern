@@ -1,415 +1,317 @@
-# MSXCore Live (openMSX 19.1)
+# MSXCore Modern
 
-**English** | [Español](README.es.md)
+MSXCore Modern is a Debian 13 (`trixie`) live system and installer for MSX
+emulation on 64-bit PCs. It replaces the old openbox kiosk with a lightweight
+LXDE desktop, ships **openMSX 22.0**, boots straight into a working session,
+and includes a simple Calamares installer, Samba sharing and a local web
+manager for the `MSXMEDIA` files.
 
-Minimal live distribution based on Debian 13 (trixie) that boots straight into
-openMSX in fullscreen, aimed at PCs from 2012 onwards, with legacy BIOS and
-UEFI x64 boot.
+No proprietary MSX ROMs are included: the built-in machines and the disk
+extension use free firmware (zerobas, C-BIOS and C-BIOS Disk).
 
-It ships openMSX **19.1**, the Ubuntu 24.04 "noble" package (compatible with
-Debian 13), instead of openMSX 20: it still works with OpenGL 2 and older
-graphics hardware, giving the widest possible compatibility with as many
-64-bit PCs as possible, and it provides the complete openMSX 19.1 OSD menus
-(machine, media, settings and console). The menus, machine profiles and USB
-automount are specific to MSXCore Live.
+## Main features
 
-- Host (hostname): **MSXCORE**
-- User: **msx** / Password: **msxcore**
-- Machine profiles: **MSX1_MSXCore** (zerobas, default) and **MSX2_MSXCore** (C-BIOS)
+| Component | What it provides |
+| --- | --- |
+| Base system | Debian 13 `trixie` amd64 live image, BIOS and UEFI boot, `systemd` |
+| Emulator | openMSX **22.0** official Linux x86_64 binary in `/opt/openmsx22` with wrapper `/usr/bin/openmsx` |
+| Built-in machines | `MSX1_MSXCore` (zerobas + C-BIOS logo/sub) and `MSX2_MSXCore` (C-BIOS 0.29, V9938, 512 KiB) |
+| Disk support | `C-BIOS_Disk` extension with C-BIOS Disk ROM (`cbios_disk_034.rom`) for `.dsk`, `.dmk`, `.fdi` |
+| Desktop | LXDE + LightDM autologin, LXPanel, PCManFM, LXTerminal, Mousepad, LXPolkit |
+| File manager | PCManFM opens automatically in `MSXMEDIA`; bookmarks and shortcuts included |
+| File associations | Double-click MSX files in PCManFM to open them with openMSX 22 (`msx-open`) |
+| Installer | Calamares with a short sequence: welcome, locale, keyboard, disk, user, summary, install, finish |
+| Shared folder | FAT32 `MSXMEDIA` partition in the USB `.img`, also shared over SMB (guest read/write) |
+| Web manager | `http://msxcore.local/` with basic auth (`msx` / `msxcore`) to manage `MSXMEDIA` files from a browser |
+| USB devices | udev auto-mount of `MSXMEDIA` and other USB sticks as subfolders; NTFS via kernel `ntfs3` |
+| Media folder | `ROM/`, `CAS/`, `DSK/`, `UTILES/` and `SYSBIOS/` (user machines and ROMs) |
 
-## Minimum hardware requirements (64-bit edition)
-- **CPU**: 64-bit x86_64 processor (a PC from 2012 onwards is recommended).
-- **RAM**: 1 GB minimum; 2 GB recommended.
-- **Graphics**: any VGA-compatible adapter. OpenGL 2 is optional: when the GPU
-  does not provide it, Mesa llvmpipe (software rendering) is used. The MSX
-  4:3 image is centred on the desktop; 4:3 and widescreen monitors are
-  supported.
-- **Boot**: legacy BIOS or UEFI x64 (Secure Boot must be disabled).
-- **Storage**: live system, no installation on disk; the USB image needs a
-  stick of at least 2 GB.
-- **Input / sound**: PS/2 or USB keyboard and mouse; optional ALSA-compatible
-  sound card.
+## Downloads
 
-## Download
+Builds are published in the GitHub Releases of
+[`msxcorelive/MSXCore_Modern`](https://github.com/msxcorelive/MSXCore_Modern/releases):
 
-The ISO and the USB image are built by GitHub Actions (see
-[Building on GitHub Actions](#building-on-github-actions)). These links always
-point to the **latest** build:
+| File | Description |
+| --- | --- |
+| `msxcore-modern-amd64.iso` | Hybrid live ISO (CD/DVD or USB, BIOS and UEFI) with the installer |
+| `msxcore-modern-amd64.img` | Bootable USB image: the ISO plus a FAT32 `MSXMEDIA` data partition |
+| `msxcore-modern-amd64.img.sha256` | SHA-256 checksum for the `.img` |
+| `build.log` | Build log attached to CI releases |
 
-| File                      | Size            | Purpose                             | Download |
-|---------------------------|-----------------|-------------------------------------|----------|
-| `msxcore-live-amd64.iso`        | 633,339,904 B   | Hybrid ISO (CD or USB, BIOS/UEFI)   | [download](https://github.com/msxcorelive/MSXCore/releases/latest/download/msxcore-live-amd64.iso) |
-| `msxcore-live-amd64.img`        | 1,707,081,728 B | USB image (ISO + MSXMEDIA)          | [download](https://github.com/msxcorelive/MSXCore/releases/latest/download/msxcore-live-amd64.img) |
-| `msxcore-live-amd64.img.sha256` | 83 B            | SHA-256 checksum of the `.img`      | [download](https://github.com/msxcorelive/MSXCore/releases/latest/download/msxcore-live-amd64.img.sha256) |
-| `build.log`               | ~200 KB         | Build log                           | [download](https://github.com/msxcorelive/MSXCore/releases/latest/download/build.log) |
+Release tags use the `modern-YYYYMMDD-HHMMSS` format. Windows/Linux
+`WinStaller`/`LinuxStaller` releases belong to the separate classic MSXCore
+repositories; for MSXCore Modern write the `.iso` or `.img` directly as
+explained below.
 
-**Installers (recommended for USB sticks and internal drives):** instead of writing the
-image by hand, use **WinStaller** or **LinuxStaller**. They write the ISO/EFI area and
-rebuild the FAT32 `MSXMEDIA` partition (with optional ext2 `persistence`). They are
-published in the
-[MSXCoreInstalers releases](https://github.com/msxcorelive/MSXCoreInstalers/releases)
-and copied into the matching `live-*` releases of this repository by the daily sync
-workflows:
+## Quick start
 
-| Installer | Embedded firmware | Platform | Download |
-|---|---|---|---|
-| `MSXCore-WinStaller-amd64.exe` | `msxcore-live-amd64.img` | Windows x64 | [releases](https://github.com/msxcorelive/MSXCoreInstalers/releases) |
-| `MSXCore-LinuxStaller-amd64.AppImage` | `msxcore-live-amd64.img` | Linux x86_64 | [releases](https://github.com/msxcorelive/MSXCoreInstalers/releases) |
+- **Internal disk:** write `msxcore-modern-amd64.iso` to a USB stick, boot it
+  and choose *Instalar MSXCore Modern* (or run `sudo calamares`). The installer
+  erases the selected disk and installs MSXCore Modern on it.
+- **Live session:** boot the `.iso` or the `.img` and wait for the LXDE desktop.
+  PCManFM opens in `MSXMEDIA`; the bottom panel has buttons for `MSXMEDIA`,
+  `openMSX 22`, `Instalar MSXCore` and PCManFM.
+- **USB stick with data:** use `msxcore-modern-amd64.img`. It contains the
+  `MSXMEDIA` FAT32 partition, mounted at `/home/msx/msx-media`, so you can
+  copy ROMs/CAS/DSK files from any computer (Windows, macOS, Linux) and use
+  them immediately in openMSX.
 
-> **WARNING:** writing to a drive erases its partition table and all of its current
-> content. Preparing an internal drive is equivalent to destroying its current
-> content. Internal drives are disabled by default and require an explicit warning
-> confirmation; the system/boot disk can never be selected or written.
+### Writing the image
 
-All versions, with dates and notes: [Releases](https://github.com/msxcorelive/MSXCore/releases).
+- Linux/macOS: `sudo dd if=msxcore-modern-amd64.img of=/dev/sdX bs=4M status=progress conv=fsync`
+  (or use `.iso` for a CD/DVD or a simple live USB).
+- Windows: Rufus in **DD mode** (or Win32DiskImager) with
+  `msxcore-modern-amd64.img`; Ventoy/Rufus ISO mode also works with the `.iso`.
+- Verify the download first: `sha256sum -c msxcore-modern-amd64.img.sha256`
+  on Linux/macOS, or compare the SHA-256 in the release with
+  `certutil -hashfile msxcore-modern-amd64.img SHA256` on Windows.
 
-Verify the download:
+## Live desktop
 
-    sha256sum -c msxcore-live-amd64.img.sha256            # Linux, macOS and WSL
-    certutil -hashfile msxcore-live-amd64.img SHA256      # Windows (compare by hand)
+The live image autologs in as `msx` in an LXDE session (`LXDE` LightDM
+session). The desktop uses the MSXCore Modern wallpaper and includes:
 
-No checksum file is published for the ISO; compute it and compare it with the
-job summary on the Actions tab:
+- Panel launchers: `MSXMEDIA`, `openMSX 22`, `Instalar MSXCore`, `pcmanfm`.
+- Desktop icons: `MSXMEDIA`, `openMSX`, `Instalar MSXCore`.
+- A maintenance console on **tty2** (`Ctrl+Alt+F2`): user `msx`, password
+  `msxcore`. The live account has passwordless `sudo`.
+- Root filesystem read-only/volatile behaviour of a normal Debian live image,
+  with the persistent data on the FAT32 `MSXMEDIA` partition.
 
-    sha256sum msxcore-live-amd64.iso
+### openMSX 22
 
-`msxcore-live-amd64.img` is a sparse image: it takes ~600 MiB of real disk space even
-though its logical size is 1.6 GiB. `cache/` (~988 MiB) holds the packages and
-indexes needed to rebuild: it is **not** versioned or downloaded, the first
-build recreates it.
+- Binary: `/opt/openmsx22/bin/openmsx`; wrapper `/usr/bin/openmsx` exports
+  `OPENMSX_SYSTEM_DATA=/opt/openmsx22/share`.
+- User data: `/home/msx/.openMSX/share` (openMSX default on Linux).
+- The desktop *openMSX 22* shortcut runs
+  `/home/msx/.local/bin/start-openmsx.sh`: it raises the ALSA volume to 100%
+  (openMSX then keeps its own level), synchronises `MSXMEDIA/SYSBIOS`, and
+  starts `MSX1_MSXCore` in a window with the F8 menu. It uses software GL if
+  the machine has no working GLX.
+- **F8** (or the Windows/Super key) opens the MSXCore menu: *General Menu*,
+  *MSX1 zerobas (default)*, *MSX2 C-BIOS*, *Reset MSX*, *Close menu*. If
+  `MSXMEDIA/SYSBIOS` contains machines, a *More machines* submenu lists them
+  and tags `MSXMEDIA` machines.
+- To change machines or devices, use the openMSX OSD menu or the F8 menu.
+  The full openMSX 22 OSD menu remains available.
 
-## Boot
-- Boots on legacy BIOS and UEFI x64 (Secure Boot must be DISABLED)
-- Plain text menu, no theme: 5 second timeout to the "MSX - Live" entry; the
-  second entry is "MSX - Live (safe mode)"
-- systemd starts `msx-kiosk.service` -> Xorg + openbox + fullscreen openMSX
-- If the graphical session exits, the service restarts it
+### File associations
 
-## Default MSX machine
-- Boots into **MSX1** with the `MSX1_MSXCore` profile (zerobas MSX1)
-- **F8** or the **Windows/Start key** open the quick menu: General Menu /
-  MSX1 zerobas (default) / MSX2 C-BIOS / Reset MSX / Close menu. If there are
-  extra machines in `MSXMEDIA/SYSBIOS/machines`, `More machines (N)...` is
-  shown too and opens a submenu with their list (MSXMEDIA ones tagged
-  `[MSXMEDIA]`); the list is built when the submenu opens and `Back` (or the
-  B key) returns to the F8 menu
-- The full openMSX 19.1 menu bar (Machine, Media, ...) shows up when the mouse
-  reaches the top of the screen
-- openMSX starts with `scanline 0` (scanlines disabled) for a clean pixel
-  look; the rest of the openMSX video settings keep their defaults
+`assets/associations/msxcore-msx.xml` registers custom MIME types and
+`mimeapps.list` associates them with `msx-open.desktop`:
 
-Available profiles:
-- `MSX1_MSXCore` (default): zerobas MSX1 profile (64 kB RAM, TMS9929A,
-  MSX1 BASIC), with free zerobas ROMs
-- `MSX2_MSXCore`: C-BIOS MSX2 EU profile (512 kB RAM, V9938, RTC,
-  MSX2 BASIC), with free C-BIOS ROMs
+| Extensions | MIME type | Default action |
+| --- | --- | --- |
+| `.rom`, `.mx1`, `.mx2`, `.ri` | `application/x-msx-rom` | `-machine MSX1_MSXCore -cart` (`.mx2` uses `MSX2_MSXCore`) |
+| `.cas`, `.tsx` | `application/x-msx-cas` | `-cassetteplayer` |
+| `.dsk`, `.dmk`, `.fdi` | `application/x-msx-disk` | `-ext C-BIOS_Disk -diska` |
+| `.hda`, `.hdd` | `application/x-msx-hdd` | `-hda` (`.hd` is also accepted by `msx-open`) |
 
-Both profiles use free firmware and include no proprietary ROMs. The
-licenses are in `/home/msx/.openMSX/share/licenses/`. Other machines can be
-loaded from the `SYSBIOS` folder of the media partition (see below).
+You can also run `/usr/local/bin/msx-open /path/to/file` manually; it accepts
+`.gam`, `.bin` and other openMSX extensions through openMSX auto-detection.
+The disk MIME type works thanks to `C-BIOS_Disk`, which adds a WD2793
+controller with C-BIOS Disk ROM on `MSX1_MSXCore`.
 
-## Keys and console
-- **F8** or the **Windows/Start key**: quick menu; **General Menu** (first
-  entry) opens the main openMSX menu (Machine, Media, Settings, ...)
-- Keyboard is **English (US, intl., with dead keys)** in Xorg and on the
-  console: accents and enye through dead keys
-- **F10**: openMSX console
-- **Ctrl+Alt+F2**: system console (tty2), user `msx`, password `msxcore`
-- `sudo` without password
-- **Alt+F4**: disabled on purpose; it does not close openMSX (avoids losing
-  the kiosk)
+### MSXMEDIA and SYSBIOS
 
-The tty1 kiosk is started by `msx-kiosk.service` (it conflicts with
-`getty@tty1`). Consoles tty1-tty6 have **no autologin**: the `noautologin`
-cmdline parameter disables the autologin live-config would create by default,
-so tty2 asks for user and password as usual.
+The FAT32 `MSXMEDIA` partition (or, on an installed system, the directory
+`/home/msx/msx-media`) contains:
 
-## Sound
-On boot the system mixer (ALSA) is set to **100 %** and unmuted: on some
-laptops the initial level leaves the sound almost inaudible and the kiosk has
-no volume control. openMSX keeps its own volume at the default value
-(**75 %**); it can be changed from the openMSX console (F10) with
-`set volume <0-100>`.
+- `ROM/` — cartridge ROMs
+- `CAS/` — tapes
+- `DSK/` — disk images
+- `UTILES/` — other files (also the default Documents/Downloads folder)
+- `SYSBIOS/` — user machines: `machines/` (`*.xml` and optional subfolders)
+  and `systemroms/` (ROMs). An example free machine, RainBIOS MSX1, is
+  included. Every file in `SYSBIOS/machines` is linked into
+  `~/.openMSX/share/machines`, and `SYSBIOS/systemroms` into
+  `~/.openMSX/share/systemroms/SYSBIOS` when openMSX or the desktop starts.
+  Use the F8 *More machines* submenu after adding files.
 
-## Media partition (MSXMEDIA)
-The USB image (`msxcore-live-amd64.img`) includes a FAT32 partition labelled
-`MSXMEDIA` that is mounted at boot on `/home/msx/msx-media`. On startup the
-**empty** folders left behind by USB sticks from previous runs are removed;
-`ROM`, `CAS`, `DSK`, `UTILES`, `SYSBIOS`, folders with content and the sticks
-connected at that moment are kept. From Windows, macOS or Linux it shows up
-as a normal drive with these folders:
+On live boot, udev mounts the partition labelled `MSXMEDIA` at
+`/home/msx/msx-media`. Any other USB partition or superfloppy stick is mounted
+as a subfolder of `/home/msx/msx-media` named after its label (for example
+`/home/msx/msx-media/JUEGOS`). NTFS uses the kernel `ntfs3` driver with
+read/write; if the volume is dirty (for example Windows Fast Startup), it is
+retried read-only. Unplugging removes the mount and cleans the empty folder;
+`msx-media-cleanup.service` removes leftover empty folders on boot.
 
-    ROM/    CAS/    DSK/    UTILES/    SYSBIOS/
+### Samba share
 
-Copy cartridge ROMs, tapes (CAS) and disks (DSK) there and they will be
-available in openMSX from the **Media** menu. Being FAT32 it can be written
-from any operating system. On Windows it appears as one more drive; if no
-letter is assigned automatically, assign one from Disk Management.
+`smbd`, `nmbd` and `avahi-daemon` are enabled. `smb.conf` exposes `MSXMEDIA`
+as a guest-writable share (files are written as user `msx`):
 
-### Alternative MSX machines (SYSBIOS)
-`SYSBIOS/` holds additional openMSX machine definitions and their ROMs, so
-they appear in the openMSX machine menu:
+- Windows: `\\MSXCORE\MSXMEDIA` or `\\msxcore.local\MSXMEDIA`
+- Linux/macOS: `smb://msxcore.local/MSXMEDIA`
 
-    SYSBIOS/machines/       machine XML files (*.xml)
-    SYSBIOS/systemroms/     ROM files used by those machines
-    SYSBIOS/LEEME.txt       instructions (Spanish)
-    SYSBIOS/README.txt      instructions (English)
+If Windows 10/11 refuses guest access, enable *Allow insecure guest logons*
+or use the web manager. The share is intended for the local network only.
 
-Copy the machine XML into `SYSBIOS/machines/` and its ROMs into
-`SYSBIOS/systemroms/` (subfolders are allowed; openMSX finds ROMs by their
-SHA-1). If the XML uses relative paths, also copy its subfolder inside
-`SYSBIOS/machines/`. Then restart openMSX or the computer: the added machine
-appears under the **F8 -> More machines...** submenu (and also in **F8 ->
-General Menu -> Hardware... -> Change Machine...** and in the top menu bar).
-At startup `start-openmsx.sh` links `SYSBIOS/machines/*.xml` (and subfolders)
-into `~/.openMSX/share/machines/` and `SYSBIOS/systemroms/` into
-`~/.openMSX/share/systemroms/SYSBIOS`.
+### Web manager
 
-Included example: **RainBIOS MSX1** (free firmware, BSD-3-Clause,
-https://github.com/salvogendut/rainbios) in `SYSBIOS/machines/RainBIOS_MSX1.xml`
-and `SYSBIOS/systemroms/rainbios_msx1.rom`. It shows up in
-**F8 -> More machines...** as `RainBIOS MSX1` `[MSXMEDIA]` and can be used as
-a template for adding other machines (license in
-`SYSBIOS/RainBIOS-LICENSES.txt`).
+`msxweb.service` runs `msxweb.py` (Flask + Waitress) on port 80 as user `msx`.
+Open one of these from any device on the same network:
 
-## External USB devices
-Any other USB stick (vfat/exfat/ntfs/ext2-4), with or without a partition
-table, connected before or after boot is mounted automatically as a folder
-inside `/home/msx/msx-media`, using its label as name (or `sdb1` if it has
-none). A stick labelled `JUEGOS` shows up as `/home/msx/msx-media/JUEGOS`,
-next to `ROM`, `CAS`, `DSK`, `UTILES` and `SYSBIOS`, and can be opened from
-the openMSX **Media** menu. If the label matches one of those folders it is
-mounted as `USB-<label>` so it does not shadow them, and several sticks with
-the same label are numbered (`JUEGOS-2`, `JUEGOS-3`, ...). Unplugging the
-stick unmounts it and the empty folder disappears.
+- `http://msxcore.local/` (mDNS/Avahi)
+- `http://<IP-of-the-MSXCore-machine>/`
 
-Only USB devices are considered. The `persistence` partition (handled by
-live-boot), `MSXMEDIA` (mounted at the root of `msx-media`) and the EFI
-partition (type 0xEF / EFI GUID) are excluded.
+Default credentials: user `msx`, password `msxcore` (HTTP basic auth).
+The web manager lists, uploads, downloads, renames, deletes and creates
+folders, and edits small text files inside `/home/msx/msx-media`. It refuses
+paths outside that folder and rejects symlink escapes. It is protected only
+by the default password over plain HTTP, so keep it on a trusted LAN and
+change the password with a systemd drop-in if needed:
 
-## Writing the USB stick or an internal drive
-`msxcore-live-amd64.img` is the USB stick image and **does not include the Debian
-installer**: it is only the live system with the media partition.
+```bash
+sudo systemctl edit msxweb.service
+# [Service]
+# Environment=MSXWEB_PASSWORD=nueva-clave
+sudo systemctl restart msxweb.service
+```
 
-**Preferred method: MSXCore WinStaller (Windows) or MSXCore LinuxStaller (Linux).**
-Both tools prepare bootable USB sticks and internal drives from the official image:
-they write the ISO/EFI area and rebuild a fresh FAT32 `MSXMEDIA` partition (1,024 MiB
-by default, 128-32,768 MiB custom) with the full SYSBIOS tree. They are published in
-the [MSXCoreInstalers releases](https://github.com/msxcorelive/MSXCoreInstalers/releases):
+## Installer (Calamares)
 
-- Windows: `MSXCore-WinStaller-amd64.exe` (self-contained, requires administrator
-  rights; select the target disk in the GUI).
-- Linux: `MSXCore-LinuxStaller-amd64.AppImage` (portable, self-contained; physical
-  writes elevate through `pkexec` or show the exact `sudo` command).
-- Optional persistence: enable the **persistent system** option in either tool to
-  add the ext2 `persistence` partition automatically (see below).
+Run *Instalar MSXCore* from the desktop/panel (it calls `pkexec calamares`),
+or run `sudo calamares` in the tty2 console. The installer is intentionally
+short:
 
-> **WARNING — destructive:** writing to a drive erases its partition table and all
-> of its current content. **Preparing an internal drive is equivalent to destroying
-> its current content** (partitions, operating system and data). Internal drives are
-> disabled by default in both tools, require an explicit warning confirmation, and
-> the system/boot disk can never be selected or written. Back up first and use an
-> internal drive only when the whole disk is expendable (for example, a dedicated
-> MSXCore machine).
+1. **Welcome**
+2. **Language** and **keyboard**
+3. **Disk**: the default is *Erase disk* with a single `ext4` root partition;
+   BIOS and UEFI installation are supported (Secure Boot disabled)
+4. **User**: full name, login name and password. The login name `msx` is
+   reserved for the live/service account and is rejected by the installer;
+   choose any other name.
+5. **Summary**
+6. Installation: copy the live system, configure GRUB, remove live/Calamares
+   packages and run `/usr/local/bin/msxcore-postinstall.sh`
+7. **Finished** (reboot).
 
-Manual alternative (overwrites the whole content of the stick):
+The installer erases the selected disk. On the installed system:
 
-- Linux: `sudo ./tools/flash-usb.sh /dev/sdX`
-  (or `sudo dd if=msxcore-live-amd64.img of=/dev/sdX bs=4M status=progress conv=fsync`)
-- Windows: Rufus in DD mode or Win32DiskImager, selecting `msxcore-live-amd64.img`
-- Requires a stick of at least 2 GB
+- The user created in step 4 has `sudo` and logs in automatically to LXDE via
+  LightDM (the live `msx` account keeps running Samba, udev automount and the
+  web server, with its password locked and without sudo).
+- `/home/<user>/msx-media` is a symlink to `/home/msx/msx-media` and
+  `/home/<user>/.openMSX` is a symlink to `/home/msx/.openMSX`, so the chosen
+  user and the services share the same media folder and openMSX data.
+- Calamares, `live-boot`, `live-config` and the other live-only packages are
+  removed; the *Instalar MSXCore* shortcut is removed from the desktop, panel
+  and applications.
+- `MSXMEDIA` lives in `/home/msx/msx-media` on the installed root filesystem
+  (and can still be populated from Samba, the web manager or a `MSXMEDIA`
+  labelled USB stick).
+- The maintenance console on tty2 uses the installed user account.
 
-`tools/make-usb-img.sh` builds the image from the ISO; the size of the media
-partition is set with the `DATA_MB` variable (1 GB by default):
+The Calamares configuration is in `assets/calamares/` and is copied to
+`/etc/calamares/` in the live image.
 
-    sudo ./tools/make-usb-img.sh
-    DATA_MB=2048 sudo ./tools/make-usb-img.sh
+## Building from source
 
-## Persistence (optional, on the USB stick)
-The quickest way is the **persistent system** option in WinStaller/LinuxStaller,
-which creates and populates the `persistence` partition automatically.
+Requirements: Debian 13 (`trixie`) or an equivalent Debian-based system with
+root (a VM or GitHub Actions Ubuntu runner). `setup-msx.sh` installs the build
+dependencies and the Debian `live-build` package (the Ubuntu one does not
+support UEFI), generates `config/` from `assets/` and runs `lb config`.
 
-To add it manually after writing `msxcore-live-amd64.img`:
-1. Write `msxcore-live-amd64.img` with `dd` or Rufus in DD mode (or use the installer
-   without the persistence option).
-2. Create another partition labelled `persistence` (ext4).
-3. Inside it create `persistence.conf` with:
+```bash
+sudo ./setup-msx.sh                # dependencies, assets, config, lb config
+sudo ./build-msx.sh                # builds msxcore-modern-amd64.iso
+sudo ./tools/make-usb-img.sh       # builds msxcore-modern-amd64.img + .sha256
+./tools/ver-iso.sh                 # checks key components inside the squashfs
+```
 
-       / union
+`tools/make-usb-img.sh` creates the FAT32 `MSXMEDIA` partition with
+`ROM/CAS/DSK/UTILES/SYSBIOS` and the RainBIOS example. Set `DATA_MB` to change
+its size (default 1024 MiB):
 
-4. System changes will be stored there.
+```bash
+sudo env DATA_MB=2048 ./tools/make-usb-img.sh
+```
+
+The default build uses the Debian mirrors directly (`deb.debian.org`). If
+`apt-cacher-ng` listens on `127.0.0.1:3142`, `setup-msx.sh` and
+`build-msx.sh` use it automatically.
+
+### Tests
+
+- `./tools/ver-iso.sh` — inspect the ISO/squashfs for openMSX 22, LXDE/LightDM,
+  Calamares, web manager, Samba, associations, free system ROMs and absence of
+  the old kiosk/proprietary ROMs.
+- `./tools/test-iso.sh bios|uefi|stop` — boot the ISO in QEMU and capture/OCR
+  the screen.
+- `./tools/test-usb.sh bios|uefi|stop` — boot the `.img` as a USB disk and wait
+  for the LXDE desktop (`MSXCORE_LXDE_READY` on the serial port).
+- `./tools/test-usb-hotplug.sh plug|unplug` — hotplug test with a test USB
+  stick (set `FSTYPE=ntfs` to test NTFS).
+- `sudo -E ./tools/ci-ntfs-test.sh` — full QEMU test used in CI: boots the
+  `.img`, logs in on tty2, hotplugs an NTFS stick, reads/writes/syncs, unplugs
+  it and verifies the written file from the host.
+- `./tools/flash-usb.sh /dev/sdX` — destructive write of the `.img` to a USB
+  stick.
+- `TAG=modern-YYYYMMDD-HHMMSS ./tools/publish-release.sh` — create a GitHub
+  Release with the ISO, `.img`, `.sha256` and `build.log` (requires `gh`).
+
+### GitHub Actions
+
+The workflow `.github/workflows/build-iso.yml` (`Build ISO`) can be run
+manually with these inputs:
+
+- `data_mb` — size of the `MSXMEDIA` partition in the `.img` (default 1024)
+- `publish` — create a Release with tag `modern-YYYYMMDD-HHMMSS` (default true)
+- `ntfs_test` — run the QEMU NTFS hotplug test before publishing (default true)
+
+The runner builds the ISO and `.img`, verifies the ISO, uploads build artifacts
+and publishes the Release. The old Winstaller/LinuxStaller sync workflows are
+not part of this repository.
 
 ## Project layout
-    assets/machines/           openMSX machine profiles (C-BIOS and zerobas)
-    assets/systemroms/         free firmware ROMs (C-BIOS and zerobas)
-    assets/licenses/           licenses of the free firmware
-    assets/sysbios/            SYSBIOS instructions copied to MSXMEDIA
-    assets/scripts/            openMSX F8 menu
-    assets/udev/               USB automount rules
-    assets/usb/                USB stick mount scripts
-    assets/bootloaders/        syslinux (BIOS) menu template
-    vendor/openmsx19/          openMSX 19.1 .deb packages
-    config/package-lists/      system package lists
-    config/hooks/live/         chroot customisation hooks
-    config/includes.chroot/    files copied verbatim into the image
-    config/bootloaders/        boot menus (syslinux and grub)
-    .github/workflows/         GitHub Actions build (build-iso.yml, sync-winstaller.yml, sync-linuxstaller.yml)
-    setup-msx.sh               generates/regenerates config/ and the hooks
-    build-msx.sh               builds the ISO (result in build.log)
-    tools/                     verification, QEMU tests and USB utilities
-    cache/                     live-build package cache
-    msxcore-live-amd64.img           USB image (generated)
-    msxcore-live-amd64.iso           hybrid ISO (generated)
 
-`chroot/` and `binary/` are intermediate live-build directories. They are not
-kept in the clean project: the next `build-msx.sh` recreates them from
-`cache/`.
+```text
+setup-msx.sh                 generates config/ and configures live-build
+build-msx.sh                 runs lb build and renames the ISO
+assets/
+  applications/              .desktop launchers (MSXMEDIA, openMSX, Install)
+  associations/              MIME XML and msx-open.desktop
+  bootloaders/               syslinux/grub menu entries
+  branding/                  desktop wallpaper
+  calamares/                 Calamares settings, branding and module configs
+  extensions/                C-BIOS_Disk.xml
+  licenses/                  firmware licenses and provenance
+  lxde/                      LXPanel, PCManFM, LXSession autostart, bookmarks
+  machines/                  MSX1_MSXCore.xml, MSX2_MSXCore.xml
+  samba/                     smb.conf
+  scripts/                   msx-open.sh, msx-sysbios.sh, msx-open-media.sh,
+                             msxcore-postinstall.sh, msx_menu.tcl
+  sysbios/                   example user machine (RainBIOS MSX1)
+  systemroms/                free ROMs (zerobas, C-BIOS, C-BIOS Disk)
+  udev/                      USB automount rules
+  usb/                       USB mount/umount/cleanup helpers
+  web/                       msxweb.py
+vendor/openmsx22/            official openMSX 22.0 Linux x86_64 zip
+vendor/usbutils/             usbutils .deb for lsusb
+config/                      live-build configuration (generated by setup-msx.sh)
+tools/                       image builder, verifier, QEMU tests, release script
+```
 
-`README.md` (English) is the main documentation; `README.es.md` is the Spanish
-version. Both are plain repository files, nothing regenerates them.
+## Services and credentials (live image)
 
-## Build
-Requirements: WSL2 (Ubuntu/Debian) or Debian 13, root, ~8 GB free and, the
-first time, Internet access. `setup-msx.sh` installs the dependencies
-(xorriso, squashfs-tools, mtools, dosfstools, qemu-system-x86, ovmf, socat,
-imagemagick, etc.) and the Debian 13 `live-build` (the Ubuntu one does not
-support UEFI).
+| Item | Value |
+| --- | --- |
+| Desktop account | `msx` / `msxcore` (autologin, passwordless sudo) |
+| tty2 console | `msx` / `msxcore` |
+| Web manager | `http://msxcore.local/`, `msx` / `msxcore` |
+| SMB share | `\\MSXCORE\MSXMEDIA`, guest read/write, `force user = msx` |
+| Media folder | `/home/msx/msx-media` |
+| openMSX user data | `/home/msx/.openMSX/share` |
+| openMSX profiles | `MSX1_MSXCore`, `MSX2_MSXCore` |
+| Boot menus | syslinux (BIOS) and GRUB (UEFI), 5 s timeout |
 
-    sudo ./setup-msx.sh              # dependencies + config/
-    sudo ./build-msx.sh              # builds the ISO (log in build.log)
-    sudo ./tools/make-usb-img.sh     # writes msxcore-live-amd64.img + .sha256
+## Licenses
 
-To publish those files as a GitHub release (needs the `gh` CLI authenticated):
-
-    ./tools/publish-release.sh
-
-## Cache and rebuilds
-`cache/` keeps what is needed to rebuild without downloading again:
-
-    cache/packages.bootstrap/          debootstrap packages
-    cache/packages.chroot/             live system packages
-    cache/packages.binary/             binary phase packages
-    cache/bootstrap/ (or .tar)         debootstrap base tree
-    cache/contents.chroot/             file list cache
-    vendor/openmsx19/                  openMSX 19.1 .deb packages
-
-The build downloads through `apt-cacher-ng` (127.0.0.1:3142) and restores these
-caches, so a rebuild does not download already cached packages again. From
-scratch (no `chroot/`, no `binary/`) it takes about 10-15 minutes.
-
-`apt-cacher-ng` is optional: if it is not listening, `build-msx.sh` moves
-`config/apt/apt.conf` aside and builds with the Debian mirrors directly;
-`setup-msx.sh` detects the same and configures `lb config` the same way.
-
-## QEMU tests
-    ./tools/ver-iso.sh                  # validates the ISO without booting it
-    ./tools/test-iso.sh bios            # boots the ISO in QEMU (BIOS)
-    ./tools/test-iso.sh uefi            # boots the ISO in QEMU (UEFI)
-    ./tools/test-iso.sh stop            # stops the test instance
-    ./tools/test-usb.sh bios|uefi       # tests msxcore-live-amd64.img as a USB stick
-    ./tools/test-usb-hotplug.sh plug    # mounts a JUEGOS stick
-    ./tools/test-usb-hotplug.sh unplug  # unplugs it and checks the cleanup
-    sudo -E ./tools/ci-ntfs-test.sh     # headless: NTFS mount/read/write + unplug
-
-Screenshots and test OCR output are left in `.test/`.
-
-`tools/ci-ntfs-test.sh` is the headless NTFS test used by the **Build ISO**
-workflow: it boots `msxcore-live-amd64.img` in QEMU, logs in on tty2 with the virtual
-keyboard, hotplugs an NTFS stick labelled `JUEGOS`, checks the mount, reads
-`TEST.TXT`, writes `ESCRITO.TXT`, syncs, unplugs and verifies the written file
-and the cleanup of `MSXMEDIA`. It needs root and `tesseract-ocr`/`ntfs-3g`
-(`mkfs.ntfs`, `ntfscp`, `ntfscat`, `ntfsls`).
-
-## Building on GitHub Actions
-`.github/workflows/build-iso.yml` builds the ISO and the USB image on an
-`ubuntu-24.04` runner (a full VM: root, `mount` and `mtools` available).
-apt-cacher-ng is not needed: `setup-msx.sh` notices the proxy is not listening
-and uses the Debian mirrors directly.
-
-1. On GitHub: **Actions** tab -> *Build ISO* -> **Run workflow**.
-2. Workflow inputs:
-   - `data_mb`: size of the `MSXMEDIA` partition in the `.img` (1024 by default)
-   - `publish`: create a Release with the artefacts (ticked by default)
-   - `ntfs_test`: boot the USB image in QEMU and verify NTFS hotplug mount,
-     read, write and unplug cleanup (ticked by default)
-3. The job takes about 7 minutes: it downloads ~600 MB of Debian packages.
-4. Results:
-   - **Release** tagged `live-AAAAMMDD-HHMMSS` with `msxcore-live-amd64.iso`,
-     `msxcore-live-amd64.img`, `msxcore-live-amd64.img.sha256` and `build.log`
-   - **Artifact** `msxcore-live-amd64-iso` with the ISO and the log, expiring after
-     7 days (the Release does not expire)
-   - **Artifact** `ntfs-test` with the NTFS test serial log and OCR captures
-   - job summary with the `sha256sum` values and the end of `build.log`
-
-Every step is a script, so the same commands work locally and the workflow
-only orchestrates them:
-
-    sudo ./setup-msx.sh
-    sudo ./build-msx.sh
-    sudo env DATA_MB=1024 ./tools/make-usb-img.sh
-    ./tools/ver-iso.sh
-    ./tools/publish-release.sh
-
-On a public repository Actions minutes are free, so each build has no cost.
-
-### Daily installer sync
-`.github/workflows/sync-winstaller.yml` runs every day at 05:00 UTC and
-`.github/workflows/sync-linuxstaller.yml` runs every day at 05:15 UTC (both can
-be started manually from the Actions tab). They check the published Releases of
-[msxcorelive/MSXCoreInstalers](https://github.com/msxcorelive/MSXCoreInstalers)
-and, for every WinStaller or LinuxStaller release built from an `MSXCore` image,
-copy the matching assets into the `live-*` Release of this repository named in
-that build info, **only if the asset is not already present**:
-
-- WinStaller: `MSXCore-WinStaller-amd64.exe`, its `.sha256` and
-  `BUILD-INFO-amd64.txt`.
-- LinuxStaller: `MSXCore-LinuxStaller-amd64.AppImage`, its
-  `.AppImage.sha256` and `BUILD-INFO-linuxstaller-amd64.txt`.
-
-Both workflows read public releases of MSXCoreInstalers and write to this
-repository with their own `GITHUB_TOKEN`; no PAT is needed.
-
-### Who can run the build?
-The workflow is `workflow_dispatch` only, and GitHub requires **write access**
-to the repository to start it. Visitors of the public repository can see the
-run history and download the releases, but the *Run workflow* button is
-disabled for them and the API answers 403/404.
-
-- Only the repository owner and collaborators with Write can run it.
-- Anyone can fork the repository and run the same workflow in their own fork,
-  using their own Actions minutes.
-- Release assets are public and downloadable by anyone, no account needed.
-- There is no `push` or `pull_request` trigger, so no code from forks is
-  executed in this repository.
-
-### Codespace instead of Actions
-A plain Codespace **cannot** run `lb build`: the container is not privileged
-and live-build needs to mount `/proc`, `/sys` and `/dev/pts`; only a
-privileged Docker container would work. `tools/make-usb-img.sh` does work
-unprivileged (it uses mtools with an offset, no `loop` and no `mount`).
-
-### Scripts and executable bits
-`.sh` files, hooks and the scripts under `config/includes.chroot/` are stored
-with mode `100755`. When they are added from Windows, git does not see the
-permission (drvfs gives 777 to everything) and the workflow fails with
-`Permission denied`, or live-build ignores the hook. They have to be marked by
-hand:
-
-    git update-index --chmod=+x path/to/script.sh
-
-## Legal notice
-openMSX is free software distributed under the GPL license. The names and
-trademarks of the MSX machines belong to their respective owners.
-
-MSXCore Live includes no proprietary MSX BIOS/ROM files. The built-in
-profiles use free firmware only:
-
-- `MSX2_MSXCore`: C-BIOS 0.29 (MSX2 EU machine definition and ROMs, from
-  openMSX 19.1 `Contrib/cbios/`), distributed under the C-BIOS license.
-- `MSX1_MSXCore`: zerobas MSX1 BASIC (https://github.com/andete/zerobas),
-  BSD 2-Clause, including C-BIOS parts under the C-BIOS license.
-
-The complete license texts are copied with the image into
-`/home/msx/.openMSX/share/licenses/` and stored in the repository under
-`assets/licenses/`. ROMs and machine definitions that you add yourself into
-the `SYSBIOS/` folder of `MSXMEDIA` are your responsibility.
+MSXCore Modern contains no proprietary MSX BIOS/ROM files. See
+`assets/licenses/README.txt` for the exact SHA-1 hashes and license files:
+zerobas (BSD 2-Clause) for the MSX1 profile, C-BIOS 0.29 for the MSX2 profile,
+C-BIOS Disk ROM 0.34 for `C-BIOS_Disk`, and RainBIOS (BSD 3-Clause) as the
+`SYSBIOS` example. openMSX 22.0 is distributed under the GNU GPL (see the
+openMSX distribution and `/opt/openmsx22` in the image); Debian and its
+firmware packages keep their own licenses.

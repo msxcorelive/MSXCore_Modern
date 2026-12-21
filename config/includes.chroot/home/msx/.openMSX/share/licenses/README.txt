@@ -1,8 +1,8 @@
-Licenses and provenance of the free firmware included in MSXCore Live
+Licenses and provenance of the free firmware included in MSXCore Modern
 ====================================================================
 
-MSXCore Live does not include proprietary MSX ROMs. The two built-in
-machine profiles use free firmware:
+MSXCore Modern does not include proprietary MSX ROMs. The built-in machine
+profiles and the disk extension use free firmware:
 
 MSX1 profile: MSX1_MSXCore
   Firmware: zerobas MSX1 BASIC (https://github.com/andete/zerobas)
@@ -18,13 +18,21 @@ MSX1 profile: MSX1_MSXCore
 
 MSX2 profile: MSX2_MSXCore
   Firmware: C-BIOS 0.29, MSX2 EU machine definition and ROMs
-  Source: openMSX 19.1 tarball, Contrib/cbios/
+  Source: openMSX 19.1 source tarball, Contrib/cbios/ (the MSXCore Modern
+          image itself ships openMSX 22.0)
   ROMs (in assets/systemroms/):
     cbios_main_msx2_eu.rom SHA-1 d6aad8b5f84fe1dcd3f9018b81aa0ff3e30e4886
     cbios_logo_msx2.rom    SHA-1 d4e5b98ce23573669fb44447582d656e390791c0
     cbios_sub.rom          SHA-1 2fcb40413e7d373f0f2dbdc815ce18746ddf3684
   License:
     C-BIOS-README.txt      C-BIOS 0.29 notice and BSD-style license text
+
+Disk drive extension: C-BIOS_Disk (openMSX extension C-BIOS_Disk.xml)
+  Firmware: C-BIOS Disk ROM (https://cbios.github.io/)
+  ROM (in assets/systemroms/):
+    cbios_disk_034.rom     SHA-1 5411945c63aa253782ec2e690bdc698a396034cb
+  License:
+    C-BIOS-0.34-README.txt C-BIOS Disk notice and BSD-style license text
 
 The license files are copied into the image under
 /home/msx/.openMSX/share/licenses/.

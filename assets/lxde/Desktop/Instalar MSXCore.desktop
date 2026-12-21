@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=Instalar MSXCore Modern
+Comment=Instala MSXCore Modern en el disco interno (Calamares)
+Exec=pkexec calamares
+Icon=system-software-install
+Terminal=false

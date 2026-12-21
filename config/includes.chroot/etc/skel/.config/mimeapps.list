@@ -1,0 +1,5 @@
+[Default Applications]
+application/x-msx-rom=msx-open.desktop
+application/x-msx-cas=msx-open.desktop
+application/x-msx-disk=msx-open.desktop
+application/x-msx-hdd=msx-open.desktop

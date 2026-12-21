@@ -53,10 +53,8 @@ fs="${ID_FS_TYPE:-}"
 [ -n "$fs" ] || fs=$(blkid -o value -s TYPE "$DEV" 2>/dev/null || true)
 
 # Tipo y opciones de montaje segun el sistema de archivos.
-#  - NTFS: blkid lo identifica como "ntfs", pero el driver del kernel de
-#    Linux 6.12 se llama "ntfs3" y la imagen NO trae el helper /sbin/mount.ntfs
-#    (ntfs-3g no esta instalado). Sin forzar el tipo, mount falla y la unidad
-#    no se monta. Por eso se pasa siempre --type=ntfs3.
+# El kernel 6.12 usa ntfs3 para NTFS; ntfs-3g queda solo como utilidad de
+# diagnostico/backup. Si el volumen esta sucio, se reintenta en solo lectura.
 typeopt=""
 opts=""
 ntfs=0

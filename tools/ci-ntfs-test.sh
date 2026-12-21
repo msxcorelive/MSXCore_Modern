@@ -1,5 +1,5 @@
 #!/bin/bash
-# Prueba automatica NTFS para CI: arranca msxcore-live-amd64.img en QEMU, entra por
+# Prueba automatica NTFS para CI: arranca msxcore-modern-amd64.img en QEMU, entra por
 # la consola tty2 con el teclado virtual (sendkey) y un script dejado en
 # MSXMEDIA que vuelca por /dev/ttyS0, enchufa un pendrive NTFS "JUEGOS",
 # comprueba que se monta, que se lee y que se puede escribir, lo desenchufa
@@ -14,7 +14,7 @@ set -uo pipefail
 export PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-IMG="${IMG:-$ROOT/msxcore-live-amd64.img}"
+IMG="${IMG:-$ROOT/msxcore-modern-amd64.img}"
 BASE="${MSX_TEST_DIR:-$ROOT/.test}"
 OUT="$BASE/ci-ntfs"
 WORK=""
@@ -46,7 +46,7 @@ cleanup() {
 trap cleanup EXIT INT TERM
 
 # Una sola VM: si quedo un QEMU de otra prueba de este repo, se detiene.
-pkill -9 -f '[q]emu-system-i386' 2>/dev/null || true
+pkill -9 -f '[q]emu-system-x86_64' 2>/dev/null || true
 
 echo "=== preparando copia de la imagen y pendrive NTFS ==="
 cp --sparse=always "$IMG" "$WORK/live.img"
@@ -158,10 +158,8 @@ ocr() {
 }
 
 echo "=== esperando arranque [$(date +%H:%M:%S)] ==="
-for i in $(seq 1 420); do grep -qa 'iniciando startx' "$OUT/serial.txt" && break; sleep 1; done
-grep -qa 'iniciando startx' "$OUT/serial.txt" || { echo "ERROR: no arranco X"; tail -n 30 "$OUT/serial.txt"; exit 1; }
-# Esperar a que Xorg/openMSX esten arriba antes de cambiar a tty2.
-for i in $(seq 1 240); do grep -qa 'Maquina por defecto' "$OUT/serial.txt" && break; sleep 1; done
+for i in $(seq 1 420); do grep -qa 'MSXCORE_LXDE_READY' "$OUT/serial.txt" && break; sleep 1; done
+grep -qa 'MSXCORE_LXDE_READY' "$OUT/serial.txt" || { echo "ERROR: no arranco el escritorio LXDE"; tail -n 30 "$OUT/serial.txt"; exit 1; }
 sleep 5
 
 echo "=== cambiando a tty2 y entrando ==="
