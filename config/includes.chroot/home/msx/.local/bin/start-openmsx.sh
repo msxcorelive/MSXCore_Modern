@@ -1,5 +1,5 @@
 #!/bin/bash
-# Arranca openMSX 22 en ventana con el menu F8 (MSX1 zerobas por defecto).
+# Arranca openMSX 22 y pasa a pantalla completa automaticamente (menu F8).
 LOG="$HOME/openmsx.log"
 exec >>"$LOG" 2>&1
 
@@ -15,7 +15,9 @@ say() {
 /usr/local/bin/msx-sysbios || true
 
 MENU="$HOME/.openMSX/share/scripts/msx_menu.tcl"
-CMD="set fullscreen off; set pause_on_lost_focus off; set scanline 0; source $MENU"
+# Pantalla completa a los 5 s (equivale a F11 y evita una capa negra si SDL
+# aun no tiene la ventana lista)
+CMD="set fullscreen off; set pause_on_lost_focus off; set scanline 0; after realtime 5 {set fullscreen on}; source $MENU"
 
 run_om() {
     if command -v glxinfo >/dev/null 2>&1 && glxinfo -B >/dev/null 2>&1; then

@@ -55,7 +55,8 @@ for f in \
     opt/openmsx22/share/extensions/fmpac.xml \
     opt/openmsx22/share/systemroms/cbios-old/README \
     usr/local/bin/msxweb.py usr/local/bin/msx-open usr/local/bin/msx-sysbios \
-    usr/local/bin/msx-open-media usr/local/bin/msxcore-postinstall.sh \
+    usr/local/bin/msx-open-media usr/local/bin/msx-mirror-displays \
+    usr/local/bin/msxcore-postinstall.sh \
     usr/local/bin/msx-volume-100.sh usr/local/bin/msx-usb-mount \
     usr/local/bin/msx-usb-umount usr/local/bin/msx-usb-clean \
     usr/local/bin/msx-media-cleanup \

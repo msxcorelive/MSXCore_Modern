@@ -73,6 +73,9 @@ session). The desktop uses the MSXCore Modern wallpaper and includes:
 
 - Panel launchers: `MSXMEDIA`, `openMSX 22`, `Instalar MSXCore`, `pcmanfm`.
 - Desktop icons: `MSXMEDIA`, `openMSX`, `Instalar MSXCore`.
+- Multi-monitor: at session start all connected displays are duplicated
+  (mirrored, same image) at the best common resolution; with a single
+  display nothing is changed. `lxrandr` can adjust it afterwards.
 - A maintenance console on **tty2** (`Ctrl+Alt+F2`): user `msx`, password
   `msxcore`. The live account has passwordless `sudo`.
 - Root filesystem read-only/volatile behaviour of a normal Debian live image,
@@ -86,8 +89,9 @@ session). The desktop uses the MSXCore Modern wallpaper and includes:
 - The desktop *openMSX 22* shortcut runs
   `/home/msx/.local/bin/start-openmsx.sh`: it raises the ALSA volume to 100%
   (openMSX then keeps its own level), synchronises `MSXMEDIA/SYSBIOS`, and
-  starts `MSX1_MSXCore` in a window with the F8 menu. It uses software GL if
-  the machine has no working GLX.
+  starts `MSX1_MSXCore` with the F8 menu, switching automatically to
+  fullscreen after 5 seconds (F11/Alt+Enter toggles it). It uses software GL
+  if the machine has no working GLX.
 - **F8** (or the Windows/Super key) opens the MSXCore menu: *General Menu*,
   *MSX1 zerobas (default)*, *MSX2 C-BIOS*, *Reset MSX*, *Close menu*. If
   `MSXMEDIA/SYSBIOS` contains machines, a *More machines* submenu lists them
@@ -109,6 +113,7 @@ session). The desktop uses the MSXCore Modern wallpaper and includes:
 
 You can also run `/usr/local/bin/msx-open /path/to/file` manually; it accepts
 `.gam`, `.bin` and other openMSX extensions through openMSX auto-detection.
+Opening a file also switches openMSX to fullscreen automatically after 5 s.
 The disk MIME type works thanks to `C-BIOS_Disk`, which adds a WD2793
 controller with C-BIOS Disk ROM on `MSX1_MSXCore`.
 
@@ -281,7 +286,8 @@ assets/
   machines/                  MSX1_MSXCore.xml, MSX2_MSXCore.xml
   samba/                     smb.conf
   scripts/                   msx-open.sh, msx-sysbios.sh, msx-open-media.sh,
-                             msxcore-postinstall.sh, msx_menu.tcl
+                             msx-mirror-displays.sh, msxcore-postinstall.sh,
+                             msx_menu.tcl
   sysbios/                   example user machine (RainBIOS MSX1)
   systemroms/                free ROMs (zerobas, C-BIOS, C-BIOS Disk)
   udev/                      USB automount rules

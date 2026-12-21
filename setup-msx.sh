@@ -77,6 +77,7 @@ rm -rf "$PROJ"/config/hooks/live/0051-openmsx19.hook.chroot \
        "$INC"/usr/local/bin/msx-open \
        "$INC"/usr/local/bin/msx-sysbios \
        "$INC"/usr/local/bin/msx-open-media \
+       "$INC"/usr/local/bin/msx-mirror-displays \
        "$INC"/usr/local/bin/msxweb.py \
        "$INC"/usr/local/bin/msxcore-postinstall.sh \
        "$INC"/usr/share/applications/msx-open.desktop \
@@ -254,6 +255,7 @@ autologin-user-timeout=0
 autologin-session=LXDE
 user-session=LXDE
 greeter-session=lightdm-gtk-greeter
+display-setup-script=/usr/local/bin/msx-mirror-displays
 EOF
 
 cat > "$INC"/etc/default/keyboard <<'EOF'
@@ -416,9 +418,11 @@ cp "$PROJ"/assets/samba/smb.conf "$INC"/etc/samba/smb.conf
 cp "$PROJ"/assets/scripts/msx-open.sh "$INC"/usr/local/bin/msx-open
 cp "$PROJ"/assets/scripts/msx-sysbios.sh "$INC"/usr/local/bin/msx-sysbios
 cp "$PROJ"/assets/scripts/msx-open-media.sh "$INC"/usr/local/bin/msx-open-media
+cp "$PROJ"/assets/scripts/msx-mirror-displays.sh "$INC"/usr/local/bin/msx-mirror-displays
 cp "$PROJ"/assets/scripts/msxcore-postinstall.sh "$INC"/usr/local/bin/msxcore-postinstall.sh
 chmod +x "$INC"/usr/local/bin/msx-open "$INC"/usr/local/bin/msx-sysbios \
-         "$INC"/usr/local/bin/msx-open-media "$INC"/usr/local/bin/msxcore-postinstall.sh
+         "$INC"/usr/local/bin/msx-open-media "$INC"/usr/local/bin/msx-mirror-displays \
+         "$INC"/usr/local/bin/msxcore-postinstall.sh
 
 cp "$PROJ"/assets/associations/msx-open.desktop "$INC"/usr/share/applications/msx-open.desktop
 cp "$PROJ"/assets/associations/msxcore-msx.xml "$INC"/usr/share/mime/packages/msxcore-msx.xml
@@ -439,10 +443,10 @@ for dest in /home/msx /etc/skel; do
     chmod +x "$INC$dest"/Desktop/*.desktop
 done
 
-# Lanzador de openMSX 22 para el escritorio (ventana + menu F8)
+# Lanzador de openMSX 22 para el escritorio (pantalla completa + menu F8)
 cat > "$INC"/home/msx/.local/bin/start-openmsx.sh <<'EOF'
 #!/bin/bash
-# Arranca openMSX 22 en ventana con el menu F8 (MSX1 zerobas por defecto).
+# Arranca openMSX 22 y pasa a pantalla completa automaticamente (menu F8).
 LOG="$HOME/openmsx.log"
 exec >>"$LOG" 2>&1
 
@@ -458,7 +462,9 @@ say() {
 /usr/local/bin/msx-sysbios || true
 
 MENU="$HOME/.openMSX/share/scripts/msx_menu.tcl"
-CMD="set fullscreen off; set pause_on_lost_focus off; set scanline 0; source $MENU"
+# Pantalla completa a los 5 s (equivale a F11 y evita una capa negra si SDL
+# aun no tiene la ventana lista)
+CMD="set fullscreen off; set pause_on_lost_focus off; set scanline 0; after realtime 5 {set fullscreen on}; source $MENU"
 
 run_om() {
     if command -v glxinfo >/dev/null 2>&1 && glxinfo -B >/dev/null 2>&1; then
@@ -659,7 +665,8 @@ mkdir -p /home/msx/msx-media
 chown -R msx:msx /home/msx
 chmod 755 /home/msx
 chmod 755 /usr/local/bin/msx-open /usr/local/bin/msx-sysbios \
-          /usr/local/bin/msx-open-media /usr/local/bin/msxcore-postinstall.sh \
+          /usr/local/bin/msx-open-media /usr/local/bin/msx-mirror-displays \
+          /usr/local/bin/msxcore-postinstall.sh \
           /usr/local/bin/msx-volume-100.sh \
           /usr/local/bin/msx-usb-mount /usr/local/bin/msx-usb-umount \
           /usr/local/bin/msx-usb-clean /usr/local/bin/msx-media-cleanup

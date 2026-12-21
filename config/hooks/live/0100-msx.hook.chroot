@@ -67,7 +67,8 @@ mkdir -p /home/msx/msx-media
 chown -R msx:msx /home/msx
 chmod 755 /home/msx
 chmod 755 /usr/local/bin/msx-open /usr/local/bin/msx-sysbios \
-          /usr/local/bin/msx-open-media /usr/local/bin/msxcore-postinstall.sh \
+          /usr/local/bin/msx-open-media /usr/local/bin/msx-mirror-displays \
+          /usr/local/bin/msxcore-postinstall.sh \
           /usr/local/bin/msx-volume-100.sh \
           /usr/local/bin/msx-usb-mount /usr/local/bin/msx-usb-umount \
           /usr/local/bin/msx-usb-clean /usr/local/bin/msx-media-cleanup

@@ -26,6 +26,7 @@ autologin-user-timeout=0
 autologin-session=LXDE
 user-session=LXDE
 greeter-session=lightdm-gtk-greeter
+display-setup-script=/usr/local/bin/msx-mirror-displays
 EOF
 
 # El sistema instalado arranca en el escritorio grafico

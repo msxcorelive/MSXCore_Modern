@@ -75,6 +75,9 @@ La imagen live entra automaticamente como `msx` en una sesion LXDE (sesion
 
 - Botones del panel: `MSXMEDIA`, `openMSX 22`, `Instalar MSXCore`, `pcmanfm`.
 - Iconos del escritorio: `MSXMEDIA`, `openMSX`, `Instalar MSXCore`.
+- Multimonitor: al iniciar sesion todos los monitores conectados se duplican
+  (muestran la misma imagen) en la mejor resolucion comun; con un solo
+  monitor no se cambia nada. `lxrandr` permite ajustarlo despues.
 - Consola de mantenimiento en **tty2** (`Ctrl+Alt+F2`): usuario `msx`,
   contrasena `msxcore`. La cuenta live tiene `sudo` sin contrasena.
 - Comportamiento normal de una imagen live Debian: el sistema raiz es
@@ -88,7 +91,8 @@ La imagen live entra automaticamente como `msx` en una sesion LXDE (sesion
 - El acceso directo *openMSX 22* del escritorio ejecuta
   `/home/msx/.local/bin/start-openmsx.sh`: sube el volumen ALSA al 100%
   (openMSX mantiene luego su propio nivel), sincroniza `MSXMEDIA/SYSBIOS` y
-  arranca `MSX1_MSXCore` en ventana con el menu F8. Usa GL por software si el
+  arranca `MSX1_MSXCore` con el menu F8, pasando automaticamente a pantalla
+  completa a los 5 s (F11/Alt+Enter lo alterna). Usa GL por software si el
   equipo no tiene GLX funcional.
 - **F8** (o la tecla Windows/Super) abre el menu de MSXCore: *General Menu*,
   *MSX1 zerobas (default)*, *MSX2 C-BIOS*, *Reset MSX*, *Close menu*. Si
@@ -111,8 +115,10 @@ La imagen live entra automaticamente como `msx` en una sesion LXDE (sesion
 
 Tambien puedes ejecutar `/usr/local/bin/msx-open /ruta/archivo` a mano;
 acepta `.hd`, `.gam`, `.bin` y otras extensiones de openMSX mediante
-deteccion automatica. El tipo de disco funciona gracias a `C-BIOS_Disk`, que
-anade un controlador WD2793 con ROM de disco C-BIOS sobre `MSX1_MSXCore`.
+deteccion automatica. Al abrir un archivo openMSX tambien pasa
+automaticamente a pantalla completa a los 5 s. El tipo de disco funciona
+gracias a `C-BIOS_Disk`, que anade un controlador WD2793 con ROM de disco
+C-BIOS sobre `MSX1_MSXCore`.
 
 ### MSXMEDIA y SYSBIOS
 
@@ -290,7 +296,8 @@ assets/
   machines/                  MSX1_MSXCore.xml, MSX2_MSXCore.xml
   samba/                     smb.conf
   scripts/                   msx-open.sh, msx-sysbios.sh, msx-open-media.sh,
-                             msxcore-postinstall.sh, msx_menu.tcl
+                             msx-mirror-displays.sh, msxcore-postinstall.sh,
+                             msx_menu.tcl
   sysbios/                   maquina de ejemplo (RainBIOS MSX1)
   systemroms/                ROMs libres (zerobas, C-BIOS, C-BIOS Disk)
   udev/                      reglas de montaje automatico USB

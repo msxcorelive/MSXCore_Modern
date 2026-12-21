@@ -48,8 +48,9 @@ case "$EXT" in
         ;;
 esac
 
-# Al abrir desde el escritorio se queda en ventana para poder usar LXDE.
-CMD='set fullscreen off; set pause_on_lost_focus off; set scanline 0'
+# Al abrir desde el escritorio pasa a pantalla completa a los 5 s. El cambio
+# retardado equivale a F11 y evita una capa negra si SDL aun no tiene ventana.
+CMD='set fullscreen off; set pause_on_lost_focus off; set scanline 0; after realtime 5 {set fullscreen on}'
 
 if command -v glxinfo >/dev/null 2>&1 && glxinfo -B >/dev/null 2>&1; then
     exec openmsx -machine "$MACHINE" "${ARGS[@]}" -command "$CMD"
