@@ -48,7 +48,7 @@ check_file() {
 
 for f in \
     usr/bin/Xorg usr/bin/startx usr/bin/fc-cache \
-    usr/bin/lightdm usr/bin/startlxde usr/bin/lxpanel usr/bin/pcmanfm \
+    usr/sbin/lightdm usr/bin/startlxde usr/bin/lxpanel usr/bin/pcmanfm \
     usr/bin/calamares usr/bin/pkexec usr/bin/openmsx \
     opt/openmsx22/bin/openmsx \
     opt/openmsx22/share/scripts/osd_menu.tcl \
