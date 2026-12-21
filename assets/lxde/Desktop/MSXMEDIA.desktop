@@ -2,7 +2,7 @@
 Type=Application
 Version=1.0
 Name=MSXMEDIA
-Comment=Abre MSXMEDIA (ROM, CAS, DSK, UTILES, SYSBIOS)
-Exec=pcmanfm /home/msx/msx-media
+Comment=Abre MSXMEDIA (ROM, CAS, DSK, UTILES, SYSBIOS) y arranca openMSX a pantalla completa
+Exec=/usr/local/bin/msx-open-media
 Icon=folder
 Terminal=false

@@ -5,6 +5,12 @@ label live-@FLAVOUR@
 	initrd @INITRD@
 	append @APPEND_LIVE@
 
+label live-@FLAVOUR@-installer
+	menu label ^Instalar MSXCore Modern (Calamares)
+	linux @LINUX@
+	initrd @INITRD@
+	append @APPEND_LIVE@ msxcore.installer=1
+
 label live-@FLAVOUR@-failsafe
 	menu label MSXCore Modern (safe mode)
 	linux @LINUX@

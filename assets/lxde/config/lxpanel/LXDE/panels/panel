@@ -14,10 +14,8 @@ Global {
     alpha=0
     setdocktype=1
     setpartialstrut=1
-    usefontcolor=1
-    fontcolor=#ffffff
-    background=1
-    backgroundfile=/usr/share/lxpanel/images/background.png
+    usefontcolor=0
+    background=0
 }
 
 Plugin {

@@ -17,10 +17,13 @@ extension use free firmware (zerobas, C-BIOS and C-BIOS Disk).
 | Emulator | openMSX **22.0** official Linux x86_64 binary in `/opt/openmsx22` with wrapper `/usr/bin/openmsx` |
 | Built-in machines | `MSX1_MSXCore` (zerobas + C-BIOS logo/sub) and `MSX2_MSXCore` (C-BIOS 0.29, V9938, 512 KiB) |
 | Disk support | `C-BIOS_Disk` extension with C-BIOS Disk ROM (`cbios_disk_034.rom`) for `.dsk`, `.dmk`, `.fdi` |
-| Desktop | LXDE + LightDM autologin, LXPanel, PCManFM, LXTerminal, Mousepad, LXPolkit |
-| File manager | PCManFM opens automatically in `MSXMEDIA`; bookmarks and shortcuts included |
+| Desktop | LXDE + LightDM autologin, LXPanel (System theme), PCManFM, LXTerminal, Mousepad, LXPolkit |
+| Wallpaper | MSXCore background stretched to fill the whole screen |
+| File manager | PCManFM opens in `MSXMEDIA`; when it opens (and at session start) openMSX 22 launches automatically in fullscreen |
+| Wait cursor | MSXCore cursor theme: the approved icon with its orange cursor blinking (slow for generic wait, fast while working) |
+| Docs folder | `Docs/` on the desktop with a user guide in English (`README.md`) and Spanish (`README.es.md`) |
 | File associations | Double-click MSX files in PCManFM to open them with openMSX 22 (`msx-open`) |
-| Installer | Calamares with a short sequence: welcome, locale, keyboard, disk, user, summary, install, finish |
+| Installer | Calamares with a short sequence: welcome, locale, keyboard, disk, user, summary, install, finish; boot menu entry *Instalar MSXCore Modern (Calamares)* |
 | Shared folder | FAT32 `MSXMEDIA` partition in the USB `.img`, also shared over SMB (guest read/write) |
 | Web manager | `http://msxcore.local/` with basic auth (`msx` / `msxcore`) to manage `MSXMEDIA` files from a browser |
 | USB devices | udev auto-mount of `MSXMEDIA` and other USB sticks as subfolders; NTFS via kernel `ntfs3` |
@@ -46,10 +49,13 @@ explained below.
 ## Quick start
 
 - **Internal disk:** write `msxcore-modern-amd64.iso` to a USB stick, boot it
-  and choose *Instalar MSXCore Modern* (or run `sudo calamares`). The installer
-  erases the selected disk and installs MSXCore Modern on it.
+  and choose *Instalar MSXCore Modern (Calamares)* in the boot menu (or use
+  the desktop/panel launcher, or run `sudo calamares`). The installer erases
+  the selected disk and installs MSXCore Modern on it.
 - **Live session:** boot the `.iso` or the `.img` and wait for the LXDE desktop.
-  PCManFM opens in `MSXMEDIA`; the bottom panel has buttons for `MSXMEDIA`,
+  PCManFM opens in `MSXMEDIA` and openMSX 22 starts automatically in
+  fullscreen (F11/Alt+Enter toggles it); press F8 for the MSXCore menu. The
+  bottom panel uses the desktop System theme and has buttons for `MSXMEDIA`,
   `openMSX 22`, `Instalar MSXCore` and PCManFM.
 - **USB stick with data:** use `msxcore-modern-amd64.img`. It contains the
   `MSXMEDIA` FAT32 partition, mounted at `/home/msx/msx-media`, so you can
@@ -69,10 +75,16 @@ explained below.
 ## Live desktop
 
 The live image autologs in as `msx` in an LXDE session (`LXDE` LightDM
-session). The desktop uses the MSXCore Modern wallpaper and includes:
+session). The desktop stretch-fills the MSXCore Modern wallpaper and includes:
 
 - Panel launchers: `MSXMEDIA`, `openMSX 22`, `Instalar MSXCore`, `pcmanfm`.
-- Desktop icons: `MSXMEDIA`, `openMSX`, `Instalar MSXCore`.
+  The panel uses the desktop *System theme* (not a solid colour with opacity).
+- Desktop icons: `MSXMEDIA`, `openMSX`, `Instalar MSXCore`, and the `Docs`
+  folder with the user guide in English and Spanish.
+- Wait cursor: the `MSXCore` Xcursor theme uses the approved MSX Pixel + Live
+  Cursor icon as the wait/busy cursor; its orange cursor blinks slowly for a
+  generic wait (`wait`/`watch`) and faster while an application is working
+  (`progress`/`left_ptr_watch`/`half-busy`). Other cursors inherit Adwaita.
 - MSXCore icon: the approved *MSX Pixel + Live Cursor* icon
   (`msxcore-live`, installed in the `hicolor` theme) is used on the openMSX
   desktop shortcut, openMSX launchers and Calamares, and a lower horizontal
@@ -101,10 +113,13 @@ session). The desktop uses the MSXCore Modern wallpaper and includes:
   starts `MSX1_MSXCore` with the F8 menu, switching automatically to
   fullscreen after 5 seconds (F11/Alt+Enter toggles it). It uses software GL
   if the machine has no working GLX.
-- **F8** (or the Windows/Super key) opens the MSXCore menu: *General Menu*,
-  *MSX1 zerobas (default)*, *MSX2 C-BIOS*, *Reset MSX*, *Close menu*. If
-  `MSXMEDIA/SYSBIOS` contains machines, a *More machines* submenu lists them
-  and tags `MSXMEDIA` machines.
+- Opening `MSXMEDIA` (from the desktop/panel icon or at session start) opens
+  the folder in PCManFM and launches openMSX 22 in fullscreen if no instance is
+  already running.
+- **F8 only** opens the MSXCore menu: *MSX1 zerobas (default)*, *MSX2 C-BIOS*,
+  *Reset MSX*, *Close menu* (no *General Menu* entry). If `MSXMEDIA/SYSBIOS`
+  contains machines, a *More machines* submenu lists them and tags `MSXMEDIA`
+  machines. The Windows/Start key keeps its normal desktop function.
 - To change machines or devices, use the openMSX OSD menu or the F8 menu.
   The full openMSX 22 OSD menu remains available.
 
@@ -185,9 +200,11 @@ sudo systemctl restart msxweb.service
 
 ## Installer (Calamares)
 
-Run *Instalar MSXCore* from the desktop/panel (it calls `pkexec calamares`),
-or run `sudo calamares` in the tty2 console. The installer is intentionally
-short:
+Run *Instalar MSXCore* from the desktop/panel (the launcher
+`/usr/local/bin/msxcore-installer` runs Calamares as root with `sudo -n`, so
+no polkit prompt is needed; LXPolkit is also started in the session), choose
+*Instalar MSXCore Modern (Calamares)* in the GRUB/syslinux boot menu, or run
+`sudo calamares` in the tty2 console. The installer is intentionally short:
 
 1. **Welcome**
 2. **Language** and **keyboard**
@@ -211,7 +228,8 @@ The installer erases the selected disk. On the installed system:
   user and the services share the same media folder and openMSX data.
 - Calamares, `live-boot`, `live-config` and the other live-only packages are
   removed; the *Instalar MSXCore* shortcut is removed from the desktop, panel
-  and applications.
+  and applications. The desktop `Docs` folder, `MSXCore` cursor theme and
+  desktop settings are kept for the installed user.
 - `MSXMEDIA` lives in `/home/msx/msx-media` on the installed root filesystem
   (and can still be populated from Samba, the web manager or a `MSXMEDIA`
   labelled USB stick).
@@ -249,6 +267,24 @@ progress bars for package download and installation: `setup-msx.sh` for the
 host dependencies and `build-msx.sh` for the current live-build stage and the
 chroot packages. The full live-build output is still written to `build.log`
 (use `MSXCORE_VERBOSE=1 ./build-msx.sh` to stream it to the console).
+
+### Local build on Windows (WSL2)
+
+`tools/wsl-build.ps1` builds inside a Debian `trixie` WSL2 distribution and
+copies the artifacts back to `download/`, so the ISO/IMG do not have to be
+downloaded from GitHub for every hardware test:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File tools\wsl-build.ps1 -Setup   # first time
+powershell -ExecutionPolicy Bypass -File tools\wsl-build.ps1          # rebuild
+```
+
+The script syncs the repository to `/root/MSXCore_Modern` on ext4 (keeping
+`cache/`, `chroot/` and the `apt-cacher-ng` cache between builds), runs
+`build-msx.sh` and `tools/make-usb-img.sh`, and copies
+`msxcore-modern-amd64.iso`, `.img` and `.img.sha256` to `download/`.
+Use `-NoImg` to skip the IMG, `-DataMB 2048` to enlarge `MSXMEDIA` and
+`-SkipBuild` to only sync the sources.
 
 ### Tests
 
@@ -290,18 +326,20 @@ build-msx.sh                 runs lb build and renames the ISO
 assets/
   applications/              .desktop launchers (MSXMEDIA, openMSX, Install)
   associations/              MIME XML and msx-open.desktop
-  bootloaders/               syslinux/grub menu entries
+  bootloaders/               syslinux/grub menu entries (installer entry, text menus)
   branding/                  desktop wallpaper
+  cursors/                   MSXCore Xcursor theme (wait/busy cursors)
+  docs/                      desktop Docs folder guide (README.md / README.es.md)
   icons/                     MSXCore Live icon (full set + LXPanel menu variant)
   calamares/                 Calamares settings, branding and module configs
   extensions/                C-BIOS_Disk.xml
   licenses/                  firmware licenses and provenance
-  lxde/                      LXPanel, PCManFM, LXSession autostart, bookmarks
+  lxde/                      LXPanel, PCManFM, LXSession (autostart + cursor theme), bookmarks
   machines/                  MSX1_MSXCore.xml, MSX2_MSXCore.xml
   samba/                     smb.conf
   scripts/                   msx-open.sh, msx-sysbios.sh, msx-open-media.sh,
                              msx-mirror-displays.sh, msxcore-postinstall.sh,
-                             msx_menu.tcl
+                             msxcore-installer.sh, msx_menu.tcl
   sysbios/                   example user machine (RainBIOS MSX1)
   systemroms/                free ROMs (zerobas, C-BIOS, C-BIOS Disk)
   udev/                      USB automount rules
@@ -310,7 +348,8 @@ assets/
 vendor/openmsx22/            official openMSX 22.0 Linux x86_64 zip
 vendor/usbutils/             usbutils .deb for lsusb
 config/                      live-build configuration (generated by setup-msx.sh)
-tools/                       image builder, verifier, QEMU tests, release script
+tools/                       image builder, verifier, QEMU tests, release script,
+                             WSL2 build helper and cursor theme generator
 ```
 
 ## Services and credentials (live image)

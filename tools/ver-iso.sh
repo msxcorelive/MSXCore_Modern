@@ -56,7 +56,7 @@ for f in \
     opt/openmsx22/share/systemroms/cbios-old/README \
     usr/local/bin/msxweb.py usr/local/bin/msx-open usr/local/bin/msx-sysbios \
     usr/local/bin/msx-open-media usr/local/bin/msx-mirror-displays \
-    usr/local/bin/msxcore-postinstall.sh \
+    usr/local/bin/msxcore-postinstall.sh usr/local/bin/msxcore-installer \
     usr/local/bin/msx-volume-100.sh usr/local/bin/msx-usb-mount \
     usr/local/bin/msx-usb-umount usr/local/bin/msx-usb-clean \
     usr/local/bin/msx-media-cleanup \
@@ -67,6 +67,7 @@ for f in \
     etc/udev/rules.d/99-usb-automount.rules \
     etc/calamares/settings.conf \
     etc/calamares/branding/msxcore/branding.desc \
+    etc/calamares/branding/msxcore/show.qml \
     etc/calamares/branding/msxcore/msxcore-logo.png \
     etc/calamares/branding/msxcore/msxcore-welcome.png \
     etc/calamares/modules/unpackfs.conf \
@@ -85,7 +86,16 @@ for f in \
     usr/share/icons/hicolor/128x128/apps/msxcore-live.png \
     usr/share/icons/hicolor/256x256/apps/msxcore-live.png \
     usr/share/icons/hicolor/512x512/apps/msxcore-live.png \
+    usr/share/icons/MSXCore/cursor.theme \
+    usr/share/icons/MSXCore/index.theme \
+    usr/share/icons/MSXCore/cursors/wait \
+    usr/share/icons/MSXCore/cursors/watch \
+    usr/share/icons/MSXCore/cursors/left_ptr_watch \
+    usr/share/icons/MSXCore/cursors/progress \
+    usr/share/icons/MSXCore/cursors/half-busy \
     usr/share/lxde/images/msxcore-menu.png \
+    etc/gtk-3.0/settings.ini \
+    etc/xdg/lxsession/LXDE/desktop.conf \
     etc/xdg/libfm/libfm.conf \
     etc/xdg/mimeapps.list \
     home/msx/.config/libfm/libfm.conf \
@@ -94,12 +104,18 @@ for f in \
     home/msx/.config/pcmanfm/LXDE/pcmanfm.conf \
     home/msx/.config/pcmanfm/LXDE/desktop-items-0.conf \
     home/msx/.config/lxsession/LXDE/autostart \
+    home/msx/.config/lxsession/LXDE/desktop.conf \
     home/msx/.gtk-bookmarks \
     home/msx/Desktop/MSXMEDIA.desktop \
     home/msx/Desktop/openMSX.desktop \
     home/msx/Desktop/Instalar\ MSXCore.desktop \
+    home/msx/Desktop/Docs/README.md \
+    home/msx/Desktop/Docs/README.es.md \
     etc/skel/.config/lxsession/LXDE/autostart \
-    etc/skel/Desktop/MSXMEDIA.desktop; do
+    etc/skel/.config/lxsession/LXDE/desktop.conf \
+    etc/skel/Desktop/MSXMEDIA.desktop \
+    etc/skel/Desktop/Docs/README.md \
+    etc/skel/Desktop/Docs/README.es.md; do
     check_file "$f"
 done
 
@@ -110,7 +126,25 @@ for spec in \
     "home/msx/.config/lxpanel/LXDE/panels/panel|image=/usr/share/lxde/images/msxcore-menu.png" \
     "home/msx/.config/libfm/libfm.conf|quick_exec=1" \
     "etc/xdg/libfm/libfm.conf|quick_exec=1" \
-    "etc/skel/.config/libfm/libfm.conf|quick_exec=1"; do
+    "etc/skel/.config/libfm/libfm.conf|quick_exec=1" \
+    "usr/share/applications/msxcore-install.desktop|Exec=/usr/local/bin/msxcore-installer" \
+    "home/msx/Desktop/Instalar MSXCore.desktop|Exec=/usr/local/bin/msxcore-installer" \
+    "usr/share/applications/msxcore-media.desktop|Exec=/usr/local/bin/msx-open-media" \
+    "home/msx/Desktop/MSXMEDIA.desktop|Exec=/usr/local/bin/msx-open-media" \
+    "home/msx/.config/lxsession/LXDE/autostart|@lxpolkit" \
+    "home/msx/.config/lxsession/LXDE/desktop.conf|sNet/CursorThemeName=MSXCore" \
+    "etc/skel/.config/lxsession/LXDE/desktop.conf|sNet/CursorThemeName=MSXCore" \
+    "etc/xdg/lxsession/LXDE/desktop.conf|sNet/CursorThemeName=MSXCore" \
+    "etc/gtk-3.0/settings.ini|gtk-cursor-theme-name=MSXCore" \
+    "home/msx/.openMSX/share/scripts/msx_menu.tcl|bind F8 msxmenu::open" \
+    "home/msx/.config/pcmanfm/LXDE/desktop-items-0.conf|wallpaper_mode=stretch" \
+    "home/msx/.config/pcmanfm/LXDE/pcmanfm.conf|wallpaper_mode=stretch" \
+    "home/msx/.config/lxpanel/LXDE/panels/panel|background=0" \
+    "usr/local/bin/msx-open-media|msxcore\\.installer=1" \
+    "usr/local/bin/msxcore-installer|sudo -n" \
+    "etc/calamares/branding/msxcore/branding.desc|slideshow: \"show.qml\"" \
+    "home/msx/Desktop/Docs/README.md|Wait cursor" \
+    "home/msx/Desktop/Docs/README.es.md|Cursor de espera"; do
     f="${spec%%|*}"
     needle="${spec#*|}"
     if unsquashfs -cat "$SQ_SRC" "$f" 2>/dev/null | grep -qF -- "$needle"; then
@@ -120,6 +154,57 @@ for spec in \
         MISSING="$MISSING contenido:$f"
     fi
 done
+
+echo "===== MENU F8, PANEL Y CURSORES ====="
+# El menu F8 ya no abre con la tecla Windows/Start ni tiene General Menu
+for needle in LSUPER RSUPER 'General Menu' '@general'; do
+    if unsquashfs -cat "$SQ_SRC" home/msx/.openMSX/share/scripts/msx_menu.tcl 2>/dev/null | grep -qF -- "$needle"; then
+        echo "FALTA: msx_menu.tcl no deberia contener $needle"
+        MISSING="$MISSING menu-f8:$needle"
+    else
+        echo "OK    msx_menu.tcl sin $needle"
+    fi
+done
+# El panel usa System theme: sin fondo de imagen ni color solido
+for needle in 'background=1' 'backgroundfile='; do
+    if unsquashfs -cat "$SQ_SRC" home/msx/.config/lxpanel/LXDE/panels/panel 2>/dev/null | grep -qF -- "$needle"; then
+        echo "FALTA: panel no deberia contener $needle"
+        MISSING="$MISSING panel:$needle"
+    else
+        echo "OK    panel sin $needle"
+    fi
+done
+# Xcursor usa el tema MSXCore por defecto (alternativa x-cursor-theme)
+if grep -qE 'etc/alternatives/x-cursor-theme -> /usr/share/icons/MSXCore/cursor.theme' "$TMP/sq.txt"; then
+    echo "OK    x-cursor-theme apunta a MSXCore"
+else
+    echo "FALTA: x-cursor-theme no apunta a /usr/share/icons/MSXCore/cursor.theme"
+    MISSING="$MISSING alternativa-xcursor"
+fi
+
+echo "===== MENU DE ARRANQUE (GRUB Y SYSLINUX) ====="
+xorriso -osirrox on -indev "$ISO" -extract /boot/grub/grub.cfg "$TMP/grub.cfg" 2>/dev/null || true
+if [ -s "$TMP/grub.cfg" ] && grep -qF 'Instalar MSXCore Modern' "$TMP/grub.cfg" \
+   && grep -qF 'msxcore.installer=1' "$TMP/grub.cfg"; then
+    echo "OK    GRUB incluye Instalar MSXCore Modern (msxcore.installer=1)"
+else
+    echo "FALTA: GRUB no incluye la entrada Instalar MSXCore Modern"
+    MISSING="$MISSING grub-installer"
+fi
+if [ -s "$TMP/grub.cfg" ] && grep -qF 'menuentry "MSXCore Modern"' "$TMP/grub.cfg"; then
+    echo "OK    GRUB entrada normal MSXCore Modern"
+else
+    echo "FALTA: GRUB no tiene la entrada normal MSXCore Modern"
+    MISSING="$MISSING grub-normal"
+fi
+xorriso -osirrox on -indev "$ISO" -extract /isolinux/live.cfg "$TMP/live.cfg" 2>/dev/null || true
+if [ -s "$TMP/live.cfg" ] && grep -qF 'Instalar MSXCore Modern' "$TMP/live.cfg" \
+   && grep -qF 'msxcore.installer=1' "$TMP/live.cfg"; then
+    echo "OK    syslinux incluye Instalar MSXCore Modern (msxcore.installer=1)"
+else
+    echo "FALTA: syslinux no incluye la entrada Instalar MSXCore Modern"
+    MISSING="$MISSING syslinux-installer"
+fi
 
 echo "===== FIRMWARE LIBRE Y PERFILES DE MAQUINA ====="
 for f in \

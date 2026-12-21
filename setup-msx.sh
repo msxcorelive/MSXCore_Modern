@@ -63,8 +63,12 @@ Acquire::http::Timeout "30";
 EOF
 
 # (los restos de builds anteriores se limpian al inicio de este script)
+# Los hooks de chroot de live-build se leen de config/hooks/normal/*.chroot
+# (config/hooks/live/*.chroot solo se ejecuta ademas si existe algun hook
+# en normal; con todos en live, live-build los saltaba en silencio).
 rm -rf "$PROJ"/config/hooks/live/0051-openmsx19.hook.chroot \
        "$PROJ"/config/hooks/live/0051-openmsx22.hook.chroot \
+       "$PROJ"/config/hooks/live/0052-usbutils.hook.chroot \
        "$PROJ"/config/hooks/live/0100-msx.hook.chroot \
        "$INC"/etc/systemd/system/getty@tty1.service.d \
        "$INC"/etc/systemd/system/msx-kiosk.service \
@@ -84,20 +88,24 @@ rm -rf "$PROJ"/config/hooks/live/0051-openmsx19.hook.chroot \
        "$INC"/usr/local/bin/msx-mirror-displays \
        "$INC"/usr/local/bin/msxweb.py \
        "$INC"/usr/local/bin/msxcore-postinstall.sh \
+       "$INC"/usr/local/bin/msxcore-installer \
        "$INC"/usr/share/applications/msx-open.desktop \
        "$INC"/usr/share/applications/msxcore-media.desktop \
        "$INC"/usr/share/applications/msxcore-openmsx.desktop \
        "$INC"/usr/share/applications/msxcore-install.desktop \
        "$INC"/usr/share/backgrounds/msxcore-wallpaper.png \
        "$INC"/usr/share/icons/hicolor \
+       "$INC"/usr/share/icons/MSXCore \
        "$INC"/usr/share/lxde/images/msxcore-menu.png \
        "$INC"/etc/xdg/libfm/libfm.conf \
+       "$INC"/etc/gtk-3.0/settings.ini \
+       "$INC"/etc/xdg/lxsession/LXDE/desktop.conf \
        "$INC"/usr/share/mime/packages/msxcore-msx.xml \
        "$INC"/etc/xdg/mimeapps.list \
        "$PROJ"/vendor/openmsx19
 rm -rf "$PROJ"/config/includes.chroot/opt/lsusb
 
-mkdir -p "$PROJ"/config/hooks/live
+mkdir -p "$PROJ"/config/hooks/normal "$PROJ"/config/hooks/live
 mkdir -p "$INC"/etc/X11/xorg.conf.d \
          "$INC"/etc/default \
          "$INC"/etc/network \
@@ -427,9 +435,10 @@ cp "$PROJ"/assets/scripts/msx-sysbios.sh "$INC"/usr/local/bin/msx-sysbios
 cp "$PROJ"/assets/scripts/msx-open-media.sh "$INC"/usr/local/bin/msx-open-media
 cp "$PROJ"/assets/scripts/msx-mirror-displays.sh "$INC"/usr/local/bin/msx-mirror-displays
 cp "$PROJ"/assets/scripts/msxcore-postinstall.sh "$INC"/usr/local/bin/msxcore-postinstall.sh
+cp "$PROJ"/assets/scripts/msxcore-installer.sh "$INC"/usr/local/bin/msxcore-installer
 chmod +x "$INC"/usr/local/bin/msx-open "$INC"/usr/local/bin/msx-sysbios \
          "$INC"/usr/local/bin/msx-open-media "$INC"/usr/local/bin/msx-mirror-displays \
-         "$INC"/usr/local/bin/msxcore-postinstall.sh
+         "$INC"/usr/local/bin/msxcore-postinstall.sh "$INC"/usr/local/bin/msxcore-installer
 
 cp "$PROJ"/assets/associations/msx-open.desktop "$INC"/usr/share/applications/msx-open.desktop
 cp "$PROJ"/assets/associations/msxcore-msx.xml "$INC"/usr/share/mime/packages/msxcore-msx.xml
@@ -451,6 +460,21 @@ done
 mkdir -p "$INC"/usr/share/lxde/images
 cp "$PROJ"/assets/icons/msxcore-live/msxcore-live-menu.png \
    "$INC"/usr/share/lxde/images/msxcore-menu.png
+
+# Tema de cursores MSXCore: cursor de espera con el icono aprobado y el
+# subrayado naranja parpadeando (lento en espera generica, rapido cuando la
+# aplicacion trabaja). El resto de cursores se heredan de Adwaita.
+rm -rf "$INC"/usr/share/icons/MSXCore
+mkdir -p "$INC"/usr/share/icons/MSXCore
+cp -a "$PROJ"/assets/cursors/MSXCore/. "$INC"/usr/share/icons/MSXCore/
+# GTK usa el tema de cursores tambien sin depender de XSETTINGS
+mkdir -p "$INC"/etc/gtk-3.0
+cp "$PROJ"/assets/gtk-3.0/settings.ini "$INC"/etc/gtk-3.0/settings.ini
+# LXSession anuncia el tema de cursores al escritorio (XSETTINGS)
+mkdir -p "$INC"/etc/xdg/lxsession/LXDE
+cp "$PROJ"/assets/lxde/config/lxsession/LXDE/desktop.conf \
+   "$INC"/etc/xdg/lxsession/LXDE/desktop.conf
+
 # libfm lee quick_exec de libfm.conf, no de desktop-items-0.conf
 mkdir -p "$INC"/etc/xdg/libfm
 cp "$PROJ"/assets/lxde/config/libfm/libfm.conf "$INC"/etc/xdg/libfm/libfm.conf
@@ -464,6 +488,10 @@ for dest in /home/msx /etc/skel; do
     cp -a "$PROJ"/assets/lxde/Desktop "$INC$dest/Desktop"
     cp "$PROJ"/assets/lxde/gtk-bookmarks "$INC$dest/.gtk-bookmarks"
     chmod +x "$INC$dest"/Desktop/*.desktop
+    # Guia de usuario en el escritorio: carpeta Docs con README en ingles y espanol
+    mkdir -p "$INC$dest/Desktop/Docs"
+    cp "$PROJ"/assets/docs/README.md "$PROJ"/assets/docs/README.es.md \
+       "$INC$dest/Desktop/Docs/"
 done
 
 # Lanzador de openMSX 22 para el escritorio (pantalla completa + menu F8)
@@ -537,6 +565,9 @@ cp -a "$PROJ"/assets/calamares "$INC"/etc/calamares
 
 mkdir -p "$PROJ"/config/bootloaders/syslinux_common
 cp "$PROJ"/assets/bootloaders/live.cfg.in "$PROJ"/config/bootloaders/syslinux_common/live.cfg.in
+# Entrada "Instalar MSXCore Modern (Calamares)" en el menu GRUB (UEFI)
+mkdir -p "$PROJ"/config/bootloaders/grub-pc
+cp "$PROJ"/assets/bootloaders/grub.cfg "$PROJ"/config/bootloaders/grub-pc/grub.cfg
 
 # openMSX 22.0: paquete binario oficial de Linux x86_64 (zip vendorizado). El
 # hook 0051 lo extrae en /opt/openmsx22 y crea /usr/bin/openmsx.
@@ -551,7 +582,7 @@ cp "$PROJ"/vendor/openmsx22/openmsx-22.0-linux-x86_64-bin.zip "$INC"/opt/openmsx
 echo "[5/6] Hooks de configuracion en el chroot..."
 
 # ---------------------------------------------------------------- openMSX 22
-cat > "$PROJ"/config/hooks/live/0051-openmsx22.hook.chroot <<'EOF'
+cat > "$PROJ"/config/hooks/normal/0051-openmsx22.hook.chroot <<'EOF'
 #!/bin/bash
 set -euo pipefail
 export DEBIAN_FRONTEND=noninteractive
@@ -564,6 +595,9 @@ cd /tmp
 unzip -q "$ZIP"
 rm -f "$ZIP"
 rm -rf /tmp/openmsx-22.0-linux-x86_64-bin/doc
+# Rebuild sobre un chroot persistente: limpiar la extraccion anterior para
+# que mv no anide bin/ y share/ dentro de si mismos.
+rm -rf /opt/openmsx22/bin /opt/openmsx22/share
 mv /tmp/openmsx-22.0-linux-x86_64-bin/* /opt/openmsx22/
 rmdir /tmp/openmsx-22.0-linux-x86_64-bin
 
@@ -602,7 +636,7 @@ EOF
 # .deb vendorizado con un hook propio (ya con libusb-1.0-0 en el chroot).
 mkdir -p "$INC"/opt/lsusb
 cp "$PROJ"/vendor/usbutils/usbutils_*.deb "$INC"/opt/lsusb/
-cat > "$PROJ"/config/hooks/live/0052-usbutils.hook.chroot <<'EOF'
+cat > "$PROJ"/config/hooks/normal/0052-usbutils.hook.chroot <<'EOF'
 #!/bin/bash
 set -euo pipefail
 export DEBIAN_FRONTEND=noninteractive
@@ -618,7 +652,7 @@ rm -rf /opt/lsusb
 EOF
 
 # ------------------------------------------------------------ ajustes finales
-cat > "$PROJ"/config/hooks/live/0100-msx.hook.chroot <<'EOF'
+cat > "$PROJ"/config/hooks/normal/0100-msx.hook.chroot <<'EOF'
 #!/bin/bash
 set -euo pipefail
 export DEBIAN_FRONTEND=noninteractive
@@ -690,12 +724,19 @@ chown -R msx:msx /home/msx
 chmod 755 /home/msx
 chmod 755 /usr/local/bin/msx-open /usr/local/bin/msx-sysbios \
           /usr/local/bin/msx-open-media /usr/local/bin/msx-mirror-displays \
-          /usr/local/bin/msxcore-postinstall.sh \
+          /usr/local/bin/msxcore-postinstall.sh /usr/local/bin/msxcore-installer \
           /usr/local/bin/msx-volume-100.sh \
           /usr/local/bin/msx-usb-mount /usr/local/bin/msx-usb-umount \
           /usr/local/bin/msx-usb-clean /usr/local/bin/msx-media-cleanup
 chmod 755 /home/msx/.local/bin/start-openmsx.sh
 chmod 755 /home/msx/Desktop/*.desktop /etc/skel/Desktop/*.desktop 2>/dev/null || true
+
+# Cursores MSXCore como tema por defecto de Xcursor (GTK, Qt, LXDE)
+if [ -f /usr/share/icons/MSXCore/cursor.theme ] && command -v update-alternatives >/dev/null 2>&1; then
+    update-alternatives --install /usr/share/icons/default/index.theme x-cursor-theme \
+        /usr/share/icons/MSXCore/cursor.theme 100 >/dev/null 2>&1 || true
+    update-alternatives --set x-cursor-theme /usr/share/icons/MSXCore/cursor.theme >/dev/null 2>&1 || true
+fi
 
 # Contrasena fija de la cuenta msx (Debian 13 exige una contrasena robusta)
 echo 'msx:msxcore' | chpasswd
@@ -717,10 +758,22 @@ rm -f /etc/apt/apt.conf.d/*proxy* /etc/apt/apt.conf.d/*Proxy* 2>/dev/null || tru
 rm -f /etc/console-setup/cached_*
 EOF
 
-chmod +x "$PROJ"/config/hooks/live/0051-openmsx22.hook.chroot \
-         "$PROJ"/config/hooks/live/0052-usbutils.hook.chroot \
-         "$PROJ"/config/hooks/live/0100-msx.hook.chroot
-rm -f "$PROJ"/config/hooks/live/0100-msx.hook.chroot.bak 2>/dev/null || true
+chmod +x "$PROJ"/config/hooks/normal/0051-openmsx22.hook.chroot \
+         "$PROJ"/config/hooks/normal/0052-usbutils.hook.chroot \
+         "$PROJ"/config/hooks/normal/0100-msx.hook.chroot
+rm -f "$PROJ"/config/hooks/normal/0100-msx.hook.chroot.bak 2>/dev/null || true
+
+# Workaround de live-build 20250505: su chroot_hooks solo ejecuta los hooks si
+# hay al menos un *.chroot en config/hooks/normal Y otro en config/hooks/live.
+# Los hooks reales viven en normal/; este hook vacio en live/ garantiza que la
+# condicion se cumpla y se ejecuten todos.
+cat > "$PROJ"/config/hooks/live/0000-msxcore-hooks.hook.chroot <<'EOF'
+#!/bin/sh
+# No-op: habilita la ejecucion de los hooks de config/hooks/normal en
+# live-build 20250505 (su condicion exige ficheros en ambos directorios).
+exit 0
+EOF
+chmod +x "$PROJ"/config/hooks/live/0000-msxcore-hooks.hook.chroot
 
 # README.md (ingles) y README.es.md (espanol) son ficheros del repositorio:
 # no se regeneran aqui para no perder los cambios de documentacion.

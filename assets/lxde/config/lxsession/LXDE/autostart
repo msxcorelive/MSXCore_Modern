@@ -1,4 +1,5 @@
 /usr/local/bin/msx-mirror-displays
+@lxpolkit
 @lxpanel --profile LXDE
 @pcmanfm --desktop --profile LXDE
 @/usr/local/bin/msx-open-media

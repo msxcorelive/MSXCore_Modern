@@ -26,6 +26,10 @@ images:
     productLogo:         "msxcore-logo.png"
     productWelcome:      "msxcore-welcome.png"
 
+# Diapositivas durante la instalacion (Calamares 3.3 exige la clave slideshow)
+slideshow: "show.qml"
+slideshowAPI: 2
+
 style:
    SidebarBackground:    "#26475b"
    SidebarText:          "#FFFFFF"

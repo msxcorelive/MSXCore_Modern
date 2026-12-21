@@ -1,10 +1,11 @@
 # Menu F8 de MSXCore Modern.
 #
-# El menu F8 mantiene sus entradas fijas (General Menu, MSX1 zerobas,
-# MSX2 C-BIOS, Reset MSX, Close menu). La lista de maquinas extra se genera
-# al abrir el submenu a partir de las configs que conoce openMSX: cualquier
-# XML/ROM que el usuario copie en MSXMEDIA/SYSBIOS/machines aparece sin tocar
-# el script. Las ~250 maquinas estandar de openMSX no se muestran.
+# El menu solo se abre con F8 (la tecla Windows/Start recupera su funcion
+# normal del escritorio). Mantiene entradas fijas (MSX1 zerobas, MSX2 C-BIOS,
+# Reset MSX, Close menu). La lista de maquinas extra se genera al abrir el
+# submenu a partir de las configs que conoce openMSX: cualquier XML/ROM que el
+# usuario copie en MSXMEDIA/SYSBIOS/machines aparece sin tocar el script. Las
+# ~250 maquinas estandar de openMSX no se muestran.
 namespace eval msxmenu {}
 
 # Perfiles de MSXCore que siempre aparecen en el menu F8.
@@ -116,10 +117,8 @@ proc msxmenu::extra_machines {} {
 proc msxmenu::open {} {
     # Menu F8 con el mismo diseno de siempre. Si hay maquinas extra en
     # MSXMEDIA/SYSBIOS se anade una entrada que abre un submenu con su lista.
-    set items [list "@general" \
-                    "machine:MSX1_MSXCore" "machine:MSX2_MSXCore"]
-    set presentation [list "General Menu" \
-                          "MSX1 zerobas (default)" "MSX2 C-BIOS"]
+    set items [list "machine:MSX1_MSXCore" "machine:MSX2_MSXCore"]
+    set presentation [list "MSX1 zerobas (default)" "MSX2 C-BIOS"]
     set n [llength [msxmenu::extra_machines]]
     if {$n > 0} {
         lappend items "@more"
@@ -176,7 +175,6 @@ proc msxmenu::action {item} {
     }
     osd_menu::menu_close_all
     switch -glob -- $item {
-        "@general" { main_menu_toggle }
         "@reset"   { reset }
         "@close"   { }
         "machine:*" {
@@ -188,8 +186,5 @@ proc msxmenu::action {item} {
     }
 }
 
+# Solo F8: la tecla Windows/Inicio no abre el menu.
 bind F8 msxmenu::open
-# En openMSX la tecla Windows/Start es LSUPER/RSUPER. META solo es el
-# modificador que se usa en combinaciones (META+Q, etc.).
-bind LSUPER msxmenu::open
-bind RSUPER msxmenu::open

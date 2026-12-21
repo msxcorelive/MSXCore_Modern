@@ -1,0 +1,112 @@
+# MSXCore Modern — User Guide
+
+MSXCore Modern is a live and installable **Debian 13 (trixie) amd64** system
+for MSX emulation on 64-bit PCs. It uses a lightweight LXDE desktop, boots
+straight into a ready-to-use session and includes **openMSX 22.0**, the
+**Calamares** installer, Samba sharing and a local web manager for the
+`MSXMEDIA` files.
+
+It does not include proprietary MSX ROMs: the built-in machines and the disk
+extension use free firmware (zerobas, C-BIOS and C-BIOS Disk).
+
+## Starting MSXCore Modern
+
+- **Live session:** boot the ISO or IMG from CD/DVD or USB (BIOS and UEFI).
+  The boot menu waits 5 seconds and starts *MSXCore Modern* by default. The
+  menu also has an **Instalar MSXCore Modern (Calamares)** entry that boots
+  the live system and opens the installer automatically.
+- At login (automatic as user `msx`), the `MSXMEDIA` folder opens in PCManFM
+  and **openMSX 22 starts automatically in full screen** if it is not running
+  yet. Press `F11` or `Alt+Enter` to leave or re-enter full screen; close
+  openMSX to use the desktop normally.
+- Desktop icons: `MSXMEDIA`, `openMSX`, `Instalar MSXCore` and the **Docs**
+  folder with this guide in English (`README.md`) and Spanish
+  (`README.es.md`).
+- Bottom panel buttons: `MSXMEDIA`, `openMSX 22`, `Instalar MSXCore` and
+  PCManFM.
+- The wallpaper is stretched to fill the whole screen, and the panel uses the
+  desktop **System theme** (no solid colour overlay).
+
+## openMSX 22
+
+- Official openMSX 22.0 Linux x86_64 binary in `/opt/openmsx22`, launched
+  through `/usr/bin/openmsx`.
+- Built-in machines: `MSX1_MSXCore` (zerobas + C-BIOS logo and sub-ROM) and
+  `MSX2_MSXCore` (C-BIOS 0.29, V9938, 512 KiB).
+- The `C-BIOS_Disk` extension adds a WD2793 disk controller with the C-BIOS
+  disk ROM for `.dsk`, `.dmk` and `.fdi` images.
+- Clicking the `MSXMEDIA` icon (or starting the session) opens the folder and
+  launches openMSX 22 in full screen when no instance is running. Opening a
+  compatible MSX file from PCManFM also launches it in full screen.
+- **F8** opens the MSXCore menu: *MSX1 zerobas (default)*, *MSX2 C-BIOS*,
+  *More machines* (when extra machines exist), *Reset MSX* and *Close menu*.
+  There is no *General Menu* entry; the Windows/Start key keeps its normal
+  desktop function. The standard openMSX OSD menu remains available.
+
+### File associations
+
+| Extensions | Behaviour |
+| --- | --- |
+| `.rom`, `.mx1`, `.mx2`, `.ri` | Cartridge (`-cart`); `.mx2` uses `MSX2_MSXCore` |
+| `.cas`, `.tsx` | Cassette (`-cassetteplayer`) |
+| `.dsk`, `.dmk`, `.fdi` | Disk image with `C-BIOS_Disk` (`-diska`) |
+| `.hda`, `.hdd` | Hard disk (`-hda`) |
+
+## Wait cursor
+
+The wait/busy cursor uses the approved **MSX Pixel + Live Cursor** MSXCore
+icon. Its orange cursor blinks as an activity indicator: slowly for a generic
+wait (`wait`/`watch`, background waiting) and faster while an application is
+working (`progress`/`left_ptr_watch`/`half-busy`). All other cursors inherit
+from Adwaita.
+
+## MSXMEDIA, SYSBIOS, Samba and web manager
+
+`MSXMEDIA` is a FAT32 partition on the IMG mounted at
+`/home/msx/msx-media`. It contains `ROM/`, `CAS/`, `DSK/`, `UTILES/` and
+`SYSBIOS/` (extra machines and ROMs). Copy files into it from any system, or
+connect another USB drive: it appears as a subfolder named after its label.
+
+- **Samba:** `\\MSXCORE\MSXMEDIA` or `smb://msxcore.local/MSXMEDIA` (guest
+  read/write, local network).
+- **Web manager:** `http://msxcore.local/` or `http://<device-IP>/`, user
+  `msx`, password `msxcore`. Lists, uploads, downloads, renames, deletes and
+  edits files in `MSXMEDIA`.
+- **USB drives:** plugged drives are mounted automatically; NTFS uses the
+  kernel `ntfs3` driver, with a read-only retry if the volume is dirty.
+
+## Installing to the internal disk
+
+1. Start *Instalar MSXCore* from the desktop or panel, choose it in the boot
+   menu, or run `sudo calamares` in a terminal. The launcher runs Calamares as
+   root with `sudo -n` (no polkit prompt is needed).
+2. Follow the Calamares steps: welcome, language, keyboard, disk (a single
+   ext4 root partition, BIOS or UEFI), user and summary.
+3. **The selected disk is erased.** The user name `msx` is reserved for the
+   live/services account and is rejected by the installer; choose another
+   name.
+4. At the end Calamares copies the live system, installs GRUB, removes the
+   live/Calamares packages and runs `/usr/local/bin/msxcore-postinstall.sh`.
+   The installed user gets automatic LXDE login, `sudo`, its own symlinks to
+   `/home/msx/msx-media` and `/home/msx/.openMSX`, and keeps the `Docs` folder
+   on the desktop. The *Instalar MSXCore* shortcut is removed.
+
+## Credentials and console
+
+| Purpose | User / password |
+| --- | --- |
+| Live desktop and maintenance console (`Ctrl+Alt+F2`, tty2) | `msx` / `msxcore` |
+| Web manager | `msx` / `msxcore` |
+| Samba share `MSXMEDIA` | guest (read/write on the local network) |
+
+The live account has passwordless `sudo`. Keep backups of the files you store
+in `MSXMEDIA`: the live root filesystem is volatile.
+
+## Notes and licenses
+
+MSXCore Modern does not redistribute proprietary MSX BIOS/ROM files. See
+`SYSBIOS/README.txt` and the license files included in the image (zerobas
+BSD 2-Clause, C-BIOS 0.29, C-BIOS Disk 0.34, RainBIOS example BSD 3-Clause;
+openMSX 22.0 is distributed under the GNU GPL; Debian packages and firmware
+keep their own licenses). The Samba share and web manager use simple default
+credentials and are intended for trusted local networks only.
