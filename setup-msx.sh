@@ -5,6 +5,9 @@ export DEBIAN_FRONTEND=noninteractive
 
 PROJ="$(cd "$(dirname "$0")" && pwd)"
 
+# Barras de progreso para descargas/instalacion de paquetes en local
+. "$PROJ/tools/progress.sh"
+
 # Directorios que se regeneran por completo en cada ejecucion
 INC="$PROJ/config/includes.chroot"
 
@@ -23,10 +26,10 @@ SKIP_LB="${MSXCORE_SKIP_LB:-0}"
 
 if [ "$SKIP_LB" != "1" ]; then
 echo "[1/6] Dependencias de compilacion..."
-apt-get update -qq
+apt_progress_update
 # NOTA: live-build se instala aparte desde Debian (paquete 1:20250505+deb13u1);
 # el de Ubuntu no soporta UEFI.
-apt-get install -y -qq --no-install-recommends \
+apt_progress_install \
   debootstrap xorriso squashfs-tools isolinux syslinux-common syslinux-utils \
   mtools dosfstools grub-pc-bin grub-efi-amd64-bin librsvg2-bin \
   qemu-system-x86 ovmf socat imagemagick \
@@ -36,10 +39,11 @@ apt-get install -y -qq --no-install-recommends \
 if ! lb --version 2>/dev/null | grep -q deb13; then
     echo "Instalando live-build de Debian 13..."
     systemctl enable --now apt-cacher-ng 2>/dev/null || true
-    curl -fsSL -o /tmp/live-build.deb \
-      "$DEBIAN_MIRROR/pool/main/l/live-build/live-build_20250505+deb13u1_all.deb"
+    download_progress \
+      "$DEBIAN_MIRROR/pool/main/l/live-build/live-build_20250505+deb13u1_all.deb" \
+      /tmp/live-build.deb "  Descargando live-build 20250505+deb13u1..."
     apt-get remove -y -qq live-build 2>/dev/null || true
-    dpkg -i /tmp/live-build.deb
+    dpkg_progress_install /tmp/live-build.deb
 fi
 fi
 

@@ -244,7 +244,11 @@ sudo env DATA_MB=2048 ./tools/make-usb-img.sh
 
 The default build uses the Debian mirrors directly (`deb.debian.org`). If
 `apt-cacher-ng` listens on `127.0.0.1:3142`, `setup-msx.sh` and
-`build-msx.sh` use it automatically.
+`build-msx.sh` use it automatically. During local builds both scripts show
+progress bars for package download and installation: `setup-msx.sh` for the
+host dependencies and `build-msx.sh` for the current live-build stage and the
+chroot packages. The full live-build output is still written to `build.log`
+(use `MSXCORE_VERBOSE=1 ./build-msx.sh` to stream it to the console).
 
 ### Tests
 

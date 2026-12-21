@@ -255,7 +255,12 @@ sudo env DATA_MB=2048 ./tools/make-usb-img.sh
 
 La compilacion usa directamente los espejos de Debian (`deb.debian.org`). Si
 `apt-cacher-ng` escucha en `127.0.0.1:3142`, `setup-msx.sh` y
-`build-msx.sh` lo usan automaticamente.
+`build-msx.sh` lo usan automaticamente. Durante la compilacion local ambos
+scripts muestran barras de progreso de descarga e instalacion de paquetes:
+`setup-msx.sh` para las dependencias del host y `build-msx.sh` para la etapa
+de live-build y los paquetes del chroot. La salida completa de live-build se
+sigue guardando en `build.log` (con `MSXCORE_VERBOSE=1 ./build-msx.sh` se
+muestra completa en consola).
 
 ### Pruebas
 

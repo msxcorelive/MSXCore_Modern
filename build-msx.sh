@@ -76,21 +76,37 @@ if [ -f "$PROXY_CONF" ] && ! (exec 3<>/dev/tcp/127.0.0.1/3142) 2>/dev/null; then
     echo "AVISO: apt-cacher-ng no escucha en 127.0.0.1:3142; build sin proxy" >> "$LOG"
 fi
 
+# Ejecuta lb build mostrando la barra de progreso en consola y guardando la
+# salida completa en build.log (con MSXCORE_VERBOSE=1 se muestra todo).
+run_lb() {
+    local rc
+    if [ "${MSXCORE_VERBOSE:-0}" = "1" ]; then
+        lb build 2>&1 | tee -a "$LOG"
+        rc=${PIPESTATUS[0]}
+    else
+        lb build 2>&1 | tee -a "$LOG" | "$PROJ/tools/lb-progress.sh"
+        rc=${PIPESTATUS[0]}
+    fi
+    return "$rc"
+}
+
 set +e
-lb build >> "$LOG" 2>&1
+run_lb
 RC=$?
 set -e
 
 if [ "$RC" -ne 0 ] && grep -qE 'Message has been manipulated|is not signed' "$LOG"; then
     echo "AVISO: indice corrupto en apt-cacher-ng; purgando y reintentando $(date -Is)" >> "$LOG"
+    echo "Indice de apt-cacher-ng corrupto: reintentando build..."
     purge_acng_indices
     set +e
-    lb build >> "$LOG" 2>&1
+    run_lb
     RC=$?
     set -e
 fi
 
 echo "FIN $(date -Is) EXIT=$RC" >> "$LOG"
+echo "Build terminado: EXIT=$RC (log completo: $LOG)"
 # live-build siempre deja live-image-amd64.hybrid.iso; lo publicamos con
 # el nombre del producto.
 if [ -f "$PROJ"/live-image-amd64.hybrid.iso ]; then
