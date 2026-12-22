@@ -32,7 +32,7 @@ de disco usan firmware libre (zerobas, C-BIOS y C-BIOS Disk).
 | Carpeta compartida | Particion FAT32 `MSXMEDIA` en la `.img` de USB; en live Samba es invitado lectura/escritura como `msx`, en el sistema instalado exige el usuario creado por el instalador |
 | Gestor web | `http://msxcore.local/` para gestionar `MSXMEDIA`; en live `msx` / `msxcore`, en el sistema instalado usa el usuario creado por el instalador |
 | USB y discos locales | Montaje automatico con udev de `MSXMEDIA` y otras memorias USB como subcarpetas; NTFS con `ntfs3`; las particiones HDD/SSD locales se montan en `MSXMEDIA/LOCALDISK` |
-| Carpeta de medios | `ROM/`, `CAS/`, `DSK/`, `UTILES/`, `SYSBIOS/` (maquinas y ROMs del usuario) y `LOCALDISK/` (particiones HDD/SSD locales) |
+| Carpeta de medios | `ROM/`, `CAS/`, `DSK/`, `UTILES/`, `SYSBIOS/` (`machines/`, `extensions/`, `systemroms/` para openMSX) y `LOCALDISK/` (particiones HDD/SSD locales) |
 
 ## Descargas
 
@@ -146,9 +146,10 @@ pantalla y el escritorio incluye:
   de la sesion para el emulador.
 - **Solo F8** abre el menu de MSXCore: *MSX1 zerobas (default)*, *MSX2
   C-BIOS*, *Reset MSX*, *Close menu* (sin entrada *General Menu*). Si
-  `MSXMEDIA/SYSBIOS` tiene maquinas, aparece un submenu *More machines* que
-  las lista y marca las de `MSXMEDIA`. La tecla Windows/Inicio conserva su
-  funcion normal del escritorio.
+  `MSXMEDIA/SYSBIOS` tiene maquinas o extensiones, aparecen los submenus
+  *More machines* y *More extensions*, que las listan y marcan como
+  `MSXMEDIA`. La tecla Windows/Inicio conserva su funcion normal del
+  escritorio.
 - Para cambiar de maquina o de dispositivos usa el menu OSD de openMSX o el
   menu F8. El menu OSD completo de openMSX 22 sigue disponible.
 
@@ -180,12 +181,17 @@ La particion FAT32 `MSXMEDIA` (o, en un sistema instalado, la carpeta
 - `CAS/` - cintas
 - `DSK/` - imagenes de disco
 - `UTILES/` - otros archivos (tambien carpeta Documents/Downloads por defecto)
-- `SYSBIOS/` - maquinas del usuario: `machines/` (`*.xml` y subcarpetas
-  opcionales) y `systemroms/` (ROMs). Incluye una maquina libre de ejemplo,
-  RainBIOS MSX1. Cada archivo de `SYSBIOS/machines` se enlaza en
-  `~/.openMSX/share/machines`, y `SYSBIOS/systemroms` en
+- `SYSBIOS/` - datos de usuario de openMSX: `machines/` (`*.xml` y
+  subcarpetas opcionales), `extensions/` (`*.xml` y subcarpetas opcionales) y
+  `systemroms/` (ROMs de maquinas y extensiones; se permiten subcarpetas). Un
+  unico `SYSBIOS/README.TXT` bilingue explica como anadir maquinas y
+  extensiones. Incluye el ejemplo libre RainBIOS MSX1. `msx-sysbios` enlaza
+  maquinas y extensiones en `~/.openMSX/share/machines` y
+  `~/.openMSX/share/extensions`, y `SYSBIOS/systemroms` en
   `~/.openMSX/share/systemroms/SYSBIOS` al arrancar openMSX o el escritorio.
-  Tras anadir archivos, usa el submenu *More machines* del menu F8.
+  En el sistema instalado tambien se lee `USB-MSXMEDIA/SYSBIOS` como respaldo
+  de menor prioridad. Tras anadir archivos, usa los submenus *More machines* y
+  *More extensions* del menu F8.
 - `LOCALDISK/` - particiones de discos HDD/SSD locales (SATA, NVMe, virtio...)
   montadas automaticamente como subcarpetas con el nombre de su etiqueta o
   dispositivo, excluyendo el disco del sistema, la ESP, la swap y la particion
@@ -309,7 +315,9 @@ sudo ./tools/make-usb-img.sh       # genera msxcore-modern-amd64.img + .sha256
 ```
 
 `tools/make-usb-img.sh` crea la particion FAT32 `MSXMEDIA` con
-`ROM/CAS/DSK/UTILES/SYSBIOS/LOCALDISK` y el ejemplo RainBIOS. Ajusta `DATA_MB` para
+`ROM/CAS/DSK/UTILES/SYSBIOS/LOCALDISK`, `SYSBIOS/machines` (ejemplo RainBIOS),
+`SYSBIOS/extensions`, `SYSBIOS/systemroms`, el `SYSBIOS/README.TXT` bilingue y
+el README/LEEME superiores. Ajusta `DATA_MB` para
 cambiar su tamano (1024 MiB por defecto):
 
 ```bash
@@ -394,12 +402,13 @@ assets/
   licenses/                  licencias y procedencia del firmware
   lxde/                      LXPanel, PCManFM, LXSession (autostart + tema de cursores), marcadores
   machines/                  MSX1_MSXCore.xml, MSX2_MSXCore.xml
+  msxmedia/                  README.TXT y LEEME.TXT superiores de MSXMEDIA
   samba/                     smb.conf
   scripts/                   msx-open.sh, msx-sysbios.sh, msx-open-media.sh,
                              msx-session-autostart.sh, start-openmsx.sh,
                              msx-mirror-displays.sh, msxcore-postinstall.sh,
                              msxcore-installer.sh, msx_menu.tcl
-  sysbios/                   maquina de ejemplo (RainBIOS MSX1)
+  sysbios/                   README de SYSBIOS (bilingue) y ejemplo RainBIOS MSX1
   systemroms/                ROMs libres (zerobas, C-BIOS, C-BIOS Disk)
   udev/                      reglas de montaje automatico de USB y discos HDD/SSD locales
   usb/                       utilidades de montaje/desmontaje/limpieza USB y locales

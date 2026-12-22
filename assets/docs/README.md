@@ -47,9 +47,10 @@ extension use free firmware (zerobas, C-BIOS and C-BIOS Disk).
   window is disabled in the initial `imgui.ini` and the top menu bar fades
   out by itself, leaving the MSX screen clean.
 - **F8** opens the MSXCore menu: *MSX1 zerobas (default)*, *MSX2 C-BIOS*,
-  *More machines* (when extra machines exist), *Reset MSX* and *Close menu*.
-  There is no *General Menu* entry; the Windows/Start key keeps its normal
-  desktop function. The standard openMSX OSD menu remains available.
+  *More machines* and *More extensions* (when extra entries exist), *Reset
+  MSX* and *Close menu*. There is no *General Menu* entry; the Windows/Start
+  key keeps its normal desktop function. The standard openMSX OSD menu
+  remains available.
 
 ### File associations
 
@@ -73,10 +74,12 @@ from Adwaita.
 `MSXMEDIA` is a FAT32 partition on the IMG mounted at
 `/home/msx/msx-media` on the live system (or the installed user's own
 `/home/<user>/msx-media` folder after installation). It contains `ROM/`,
-`CAS/`, `DSK/`, `UTILES/`, `SYSBIOS/` (extra machines and ROMs) and
+`CAS/`, `DSK/`, `UTILES/`, `SYSBIOS/` (`machines/`, `extensions/`,
+`systemroms/` for openMSX; see the bilingual `SYSBIOS/README.TXT`) and
 `LOCALDISK/` (local HDD/SSD partitions mounted automatically). Copy files into
 it from any system, or connect another USB drive: it appears as a subfolder
-named after its label.
+named after its label. The RainBIOS MSX1 example is included in
+`SYSBIOS/machines` and `SYSBIOS/systemroms`.
 
 - **Samba:** `\\MSXCORE\MSXMEDIA` or `smb://msxcore.local/MSXMEDIA`. On the
   live system it allows guest read/write (local network). On the installed
@@ -139,7 +142,7 @@ files you store in `MSXMEDIA`: the live root filesystem is volatile.
 ## Notes and licenses
 
 MSXCore Modern does not redistribute proprietary MSX BIOS/ROM files. See
-`SYSBIOS/README.txt` and the license files included in the image (zerobas
+`SYSBIOS/README.TXT` and the license files included in the image (zerobas
 BSD 2-Clause, C-BIOS 0.29, C-BIOS Disk 0.34, RainBIOS example BSD 3-Clause;
 openMSX 22.0 is distributed under the GNU GPL; Debian packages and firmware
 keep their own licenses). On the live system the Samba share and web manager

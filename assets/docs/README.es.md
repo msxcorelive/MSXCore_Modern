@@ -48,9 +48,10 @@ de disco usan firmware libre (zerobas, C-BIOS y C-BIOS Disk).
   Editor* se desactiva en el `imgui.ini` inicial y la barra de menu superior
   se desvanece sola, dejando limpia la pantalla MSX.
 - **F8** abre el menu de MSXCore: *MSX1 zerobas (default)*, *MSX2 C-BIOS*,
-  *More machines* (si hay maquinas extra), *Reset MSX* y *Close menu*. No hay
-  entrada *General Menu*; la tecla Windows/Inicio conserva su funcion normal
-  del escritorio. El menu OSD estandar de openMSX sigue disponible.
+  *More machines* y *More extensions* (si hay entradas extra), *Reset MSX* y
+  *Close menu*. No hay entrada *General Menu*; la tecla Windows/Inicio conserva
+  su funcion normal del escritorio. El menu OSD estandar de openMSX sigue
+  disponible.
 
 ### Asociaciones de archivos
 
@@ -74,10 +75,12 @@ resto de cursores se heredan de Adwaita.
 `MSXMEDIA` es una particion FAT32 de la IMG montada en
 `/home/msx/msx-media` en live (o la carpeta propia `/home/<usuario>/msx-media`
 del usuario instalado tras la instalacion). Contiene `ROM/`, `CAS/`, `DSK/`,
-`UTILES/`, `SYSBIOS/` (maquinas y ROMs extra) y `LOCALDISK/` (particiones de
-discos HDD/SSD locales montadas automaticamente). Copia archivos desde
-cualquier sistema, o conecta otra memoria USB: aparece como una subcarpeta con
-el nombre de su etiqueta.
+`UTILES/`, `SYSBIOS/` (`machines/`, `extensions/`, `systemroms/` para openMSX;
+ver `SYSBIOS/README.TXT` bilingue) y `LOCALDISK/` (particiones de discos
+HDD/SSD locales montadas automaticamente). Copia archivos desde cualquier
+sistema, o conecta otra memoria USB: aparece como una subcarpeta con el nombre
+de su etiqueta. El ejemplo RainBIOS MSX1 esta incluido en `SYSBIOS/machines` y
+`SYSBIOS/systemroms`.
 
 - **Samba:** `\\MSXCORE\MSXMEDIA` o `smb://msxcore.local/MSXMEDIA`. En live
   permite invitado lectura/escritura (red local). En el sistema instalado
@@ -142,7 +145,7 @@ volatil.
 ## Notas y licencias
 
 MSXCore Modern no redistribuye BIOS/ROMs propietarias de MSX. Consulta
-`SYSBIOS/README.txt` y los archivos de licencia incluidos en la imagen
+`SYSBIOS/README.TXT` y los archivos de licencia incluidos en la imagen
 (zerobas BSD 2-Clause, C-BIOS 0.29, C-BIOS Disk 0.34, ejemplo RainBIOS BSD
 3-Clause; openMSX 22.0 se distribuye bajo GNU GPL; los paquetes Debian y el
 firmware mantienen sus propias licencias). En el sistema live la comparticion

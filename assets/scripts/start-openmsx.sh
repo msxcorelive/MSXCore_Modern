@@ -11,7 +11,7 @@ say() {
 # El sistema al 100% (los portatiles suenan muy bajo); openMSX sigue a 75%
 /usr/local/bin/msx-volume-100.sh || true
 
-# Maquinas y ROMs extra de MSXMEDIA/SYSBIOS
+# Maquinas, extensiones y ROMs extra de MSXMEDIA/SYSBIOS
 /usr/local/bin/msx-sysbios || true
 
 MENU="$HOME/.openMSX/share/scripts/msx_menu.tcl"

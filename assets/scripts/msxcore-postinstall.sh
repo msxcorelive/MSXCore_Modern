@@ -118,7 +118,16 @@ if [ -d /home/msx/msx-media ]; then
         cp -a "$src" "$USER_HOME/msx-media/" 2>/dev/null || true
     done
 fi
-mkdir -p "$USER_HOME/msx-media/LOCALDISK"
+# Garantizar el esqueleto completo aunque la plantilla live no traiga alguna
+# carpeta (MSXMEDIA debe funcionar igual en live y en instalado).
+mkdir -p "$USER_HOME/msx-media/ROM" \
+         "$USER_HOME/msx-media/CAS" \
+         "$USER_HOME/msx-media/DSK" \
+         "$USER_HOME/msx-media/UTILES" \
+         "$USER_HOME/msx-media/SYSBIOS/machines" \
+         "$USER_HOME/msx-media/SYSBIOS/extensions" \
+         "$USER_HOME/msx-media/SYSBIOS/systemroms" \
+         "$USER_HOME/msx-media/LOCALDISK"
 
 if [ -L "$USER_HOME/.openMSX" ]; then
     rm -f "$USER_HOME/.openMSX"
@@ -160,7 +169,7 @@ cat > /etc/samba/smb.conf <<EOF
    multicast dns register = yes
 
 [MSXMEDIA]
-   comment = MSXMEDIA (ROM, CAS, DSK, UTILES, SYSBIOS)
+   comment = MSXMEDIA (ROM, CAS, DSK, UTILES, SYSBIOS, LOCALDISK)
    path = $USER_HOME/msx-media
    browseable = yes
    read only = no

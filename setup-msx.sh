@@ -554,7 +554,20 @@ cp "$PROJ"/assets/licenses/* "$INC"/home/msx/.openMSX/share/licenses/
 # la ventana "Quick Setup Editor" y la barra de menu superior se queda fija.
 # Con showQuickSetupEditor=0 el area MSX tiene el foco y la barra se desvanece.
 cp "$PROJ"/assets/openmsx/imgui.ini "$INC"/home/msx/.openMSX/share/imgui.ini
-mkdir -p "$INC"/home/msx/msx-media
+# Esqueleto completo de MSXMEDIA en el root live (mismo arbol que la imagen
+# USB y que la carpeta local del sistema instalado).
+MSXMEDIA_DIR="$INC"/home/msx/msx-media
+rm -rf "$MSXMEDIA_DIR"
+mkdir -p "$MSXMEDIA_DIR"/ROM "$MSXMEDIA_DIR"/CAS "$MSXMEDIA_DIR"/DSK \
+         "$MSXMEDIA_DIR"/UTILES "$MSXMEDIA_DIR"/LOCALDISK \
+         "$MSXMEDIA_DIR"/SYSBIOS/machines \
+         "$MSXMEDIA_DIR"/SYSBIOS/extensions \
+         "$MSXMEDIA_DIR"/SYSBIOS/systemroms
+cp "$PROJ"/assets/msxmedia/README.TXT "$PROJ"/assets/msxmedia/LEEME.TXT "$MSXMEDIA_DIR"/
+cp "$PROJ"/assets/sysbios/README.txt "$MSXMEDIA_DIR"/SYSBIOS/README.TXT
+cp "$PROJ"/assets/sysbios/machines/*.xml "$MSXMEDIA_DIR"/SYSBIOS/machines/
+cp "$PROJ"/assets/sysbios/systemroms/* "$MSXMEDIA_DIR"/SYSBIOS/systemroms/
+cp "$PROJ"/assets/licenses/RainBIOS-LICENSES.txt "$MSXMEDIA_DIR"/SYSBIOS/
 if [ "$SKIP_LB" != "1" ]; then
     chown -R 1000:1000 "$INC"/home/msx
 fi

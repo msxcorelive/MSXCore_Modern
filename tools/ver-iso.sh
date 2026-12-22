@@ -128,6 +128,12 @@ for f in \
     home/msx/.gtkrc-2.0 \
     home/msx/.Xresources \
     home/msx/.openMSX/share/imgui.ini \
+    home/msx/msx-media/README.TXT \
+    home/msx/msx-media/LEEME.TXT \
+    home/msx/msx-media/SYSBIOS/README.TXT \
+    home/msx/msx-media/SYSBIOS/RainBIOS-LICENSES.txt \
+    home/msx/msx-media/SYSBIOS/machines/RainBIOS_MSX1.xml \
+    home/msx/msx-media/SYSBIOS/systemroms/rainbios_msx1.rom \
     home/msx/Desktop/MSXMEDIA.desktop \
     home/msx/Desktop/openMSX.desktop \
     home/msx/Desktop/Firefox.desktop \
@@ -175,6 +181,12 @@ for spec in \
     "usr/local/bin/msxcore-postinstall.sh|map to guest = never" \
     "usr/local/bin/msxcore-postinstall.sh|LOCALDISK" \
     "usr/local/bin/msxcore-postinstall.sh|passwd -l msx" \
+    "usr/local/bin/msxcore-postinstall.sh|SYSBIOS/extensions" \
+    "usr/local/bin/msx-sysbios|extensions" \
+    "usr/local/bin/msx-sysbios|USB-MSXMEDIA" \
+    "home/msx/msx-media/SYSBIOS/README.TXT|More extensions" \
+    "home/msx/msx-media/SYSBIOS/README.TXT|AÑADIR UNA EXTENSIÓN" \
+    "home/msx/.openMSX/share/scripts/msx_menu.tcl|More extensions" \
     "usr/local/bin/msx-local-mount|LOCALDISK" \
     "etc/udev/rules.d/99-usb-automount.rules|msx-local-mount" \
     "etc/calamares/settings.conf|msxcore-network" \
@@ -229,6 +241,23 @@ if unsquashfs -cat "$SQ_SRC" home/msx/.config/lxsession/LXDE/autostart 2>/dev/nu
     MISSING="$MISSING autostart-sin-pcmanfm"
 else
     echo "OK    autostart sin PCManFM/MSXMEDIA"
+fi
+
+echo "===== ESQUELETO DE MSXMEDIA ====="
+for d in ROM CAS DSK UTILES LOCALDISK \
+         SYSBIOS/machines SYSBIOS/extensions SYSBIOS/systemroms; do
+    if grep -qE "squashfs-root/home/msx/msx-media/${d}( ->.*)?$" "$TMP/sq.txt"; then
+        echo "OK    home/msx/msx-media/${d}"
+    else
+        echo "FALTA home/msx/msx-media/${d}"
+        MISSING="$MISSING msxmedia:$d"
+    fi
+done
+if grep -qE "squashfs-root/home/msx/msx-media/SYSBIOS/LEEME.txt( ->.*)?$" "$TMP/sq.txt"; then
+    echo "FALTA: SYSBIOS debe tener un unico README.txt (sin LEEME.txt)"
+    MISSING="$MISSING sysbios-leeme"
+else
+    echo "OK    SYSBIOS sin LEEME.txt duplicado"
 fi
 
 if unsquashfs -cat "$SQ_SRC" etc/calamares/modules/users.conf 2>/dev/null | grep -qF 'libpwquality'; then
@@ -383,7 +412,8 @@ for f in home/msx/.xinitrc home/msx/.bash_profile \
          home/msx/.openMSX/share/systemroms/MSX2P.ROM \
          home/msx/.openMSX/share/systemroms/MSX2PEXT.ROM \
          home/msx/.openMSX/share/systemroms/DISK.ROM \
-         home/msx/.openMSX/share/systemroms/KANJI.ROM; do
+         home/msx/.openMSX/share/systemroms/KANJI.ROM \
+         home/msx/msx-media/SYSBIOS/LEEME.txt; do
     if grep -qE "squashfs-root/${f}( ->.*)?$" "$TMP/sq.txt"; then
         echo "FALTA: no deberia existir $f"
         MISSING="$MISSING no-debe-existir:$f"

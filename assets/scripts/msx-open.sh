@@ -16,7 +16,7 @@ case "$FILE" in
     *) FILE="$PWD/$FILE" ;;
 esac
 
-# Maquinas y ROMs alternativas de MSXMEDIA/SYSBIOS
+# Maquinas, extensiones y ROMs alternativas de MSXMEDIA/SYSBIOS
 [ -x /usr/local/bin/msx-sysbios ] && /usr/local/bin/msx-sysbios || true
 
 EXT="${FILE##*.}"
