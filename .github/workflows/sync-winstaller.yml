@@ -3,7 +3,7 @@ name: Sync WinStaller into Releases
 # Daily synchronization: looks at the published releases of
 # msxcorelive/MSXCoreInstalers and, for every Release that contains
 # MSXCore-WinStaller-modern-amd64.exe, copies the WinStaller assets to the matching
-# MSXCore Modern release (tag recorded in BUILD-INFO-amd64.txt) if they are not
+# MSXCore Modern release (tag recorded in BUILD-INFO-modern-amd64.txt) if they are not
 # already present there.
 #
 # Only reads public releases of MSXCoreInstalers and writes to this repository,

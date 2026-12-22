@@ -4,7 +4,7 @@ name: Sync LinuxStaller into Releases
 # msxcorelive/MSXCoreInstalers and, for every Release that contains
 # MSXCore-LinuxStaller-modern-amd64.AppImage, copies the LinuxStaller assets to the
 # matching MSXCore Modern release (tag recorded in
-# BUILD-INFO-linuxstaller-amd64.txt) if they are not already present there.
+# BUILD-INFO-linuxstaller-modern-amd64.txt) if they are not already present there.
 #
 # Only reads public releases of MSXCoreInstalers and writes to this repository,
 # so the workflow's own GITHUB_TOKEN is enough (no PAT or GitHub App needed).
