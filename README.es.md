@@ -26,6 +26,8 @@ de disco usan firmware libre (zerobas, C-BIOS y C-BIOS Disk).
 | Asociaciones | Doble clic en archivos MSX desde PCManFM para abrirlos con openMSX 22 (`msx-open`) |
 | Instalador | Calamares con pocos pasos: bienvenida, idioma, teclado, disco, usuario, resumen, instalar, fin; en ingles por defecto (`en_US.UTF-8`); entrada *Install MSXCore Modern (Calamares)* en el menu de arranque |
 | Navegador | Firefox ESR (`firefox-esr`) con icono en el escritorio y boton en el panel |
+| Gestor de aplicaciones | Synaptic (`synaptic`) con boton en el panel |
+| Herramientas de red | Applet de NetworkManager (`nm-applet`) y Conexiones de red (`nm-connection-editor`) para configurar tarjetas de red y Wi-Fi, con boton en el panel |
 | Idioma | La interfaz del sistema y del instalador usa ingles por defecto (`en_US.UTF-8`); el espanol (`es_ES.UTF-8`) esta disponible en la lista de idiomas del instalador |
 | Carpeta compartida | Particion FAT32 `MSXMEDIA` en la `.img` de USB, tambien compartida por SMB (invitado lectura/escritura) |
 | Gestor web | `http://msxcore.local/` con autenticacion basica (`msx` / `msxcore`) para gestionar `MSXMEDIA` desde el navegador |
@@ -60,8 +62,8 @@ se explica abajo.
   PCManFM se abre en `MSXMEDIA` y openMSX 22 arranca automaticamente a
   pantalla completa (F11/Alt+Enter lo alterna); pulsa F8 para el menu de
   MSXCore. El panel inferior usa el tema del sistema del escritorio y tiene
-  botones para `MSXMEDIA`, `openMSX 22`, `Install MSXCore`, PCManFM y
-  Firefox ESR.
+  botones para `MSXMEDIA`, `openMSX 22`, `Install MSXCore`, PCManFM, Firefox
+  ESR, Synaptic Package Manager y Network Connections.
 - **Memoria USB con datos:** usa `msxcore-modern-amd64.img`. Incluye la
   particion FAT32 `MSXMEDIA`, montada en `/home/msx/msx-media`, para copiar
   ROMs/CAS/DSK desde cualquier equipo (Windows, macOS, Linux) y usarlas
@@ -84,8 +86,15 @@ La imagen live entra automaticamente como `msx` en una sesion LXDE (sesion
 pantalla y el escritorio incluye:
 
 - Botones del panel: `MSXMEDIA`, `openMSX 22`, `Install MSXCore`, `pcmanfm`,
-  Firefox ESR. El panel usa el *tema del sistema* del escritorio (sin color
-  solido con opacidad).
+  Firefox ESR, Synaptic Package Manager y Network Connections. El panel usa el
+  *tema del sistema* del escritorio (sin color solido con opacidad). El applet
+  de NetworkManager arranca automaticamente en la bandeja del sistema (red
+  cableada y Wi-Fi); *Network Connections* abre el editor completo de tarjetas
+  de red y perfiles Wi-Fi.
+- Software y red: Synaptic (`synaptic`) es el gestor grafico de aplicaciones y
+  `network-manager-gnome` aporta el applet de bandeja y `nm-connection-editor`
+  para adaptadores Ethernet y Wi-Fi; ambos siguen instalados en el sistema
+  instalado.
 - Iconos del escritorio: `MSXMEDIA`, `openMSX`, `Install MSXCore`, Firefox y la
   carpeta `Docs` con la guia de usuario en ingles y espanol.
 - El sistema live y el instalador usan ingles por defecto
@@ -252,7 +261,9 @@ El instalador borra el disco seleccionado. En el sistema instalado:
   exclusivos del sistema live; el acceso directo *Install MSXCore* se quita
   del escritorio, del panel y de las aplicaciones. La carpeta `Docs` del
   escritorio, el tema de cursores `MSXCore` y la configuracion del escritorio
-  se conservan para el usuario instalado. Firefox ESR sigue instalado.
+  se conservan para el usuario instalado. Firefox ESR, Synaptic y las
+  herramientas de red (applet de NetworkManager y Network Connections) siguen
+  instalados.
 - `MSXMEDIA` vive en `/home/msx/msx-media` dentro del sistema de archivos
   raiz instalado (y se puede llenar desde Samba, el gestor web o una memoria
   USB etiquetada `MSXMEDIA`).
@@ -314,8 +325,9 @@ Con `-NoImg` se omite la IMG, con `-DataMB 2048` se amplia `MSXMEDIA` y con
 ### Pruebas
 
 - `./tools/ver-iso.sh` - revisa la ISO/squashfs en busca de openMSX 22,
-  LXDE/LightDM, Calamares, gestor web, Samba, asociaciones, ROMs libres y la
-  ausencia del antiguo kiosco y de ROMs propietarias.
+  LXDE/LightDM, Calamares (incluida la purga segura sin indices apt), Synaptic,
+  el applet/editor de NetworkManager, gestor web, Samba, asociaciones, ROMs
+  libres y la ausencia del antiguo kiosco y de ROMs propietarias.
 - `./tools/test-iso.sh bios|uefi|stop` - arranca la ISO en QEMU y captura/OCR
   de la pantalla.
 - `./tools/test-usb.sh bios|uefi|stop` - arranca la `.img` como disco USB y

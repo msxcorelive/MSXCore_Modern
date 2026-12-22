@@ -52,6 +52,12 @@ for f in \
     usr/bin/calamares usr/bin/pkexec usr/bin/openmsx \
     usr/bin/firefox-esr usr/lib/firefox-esr/firefox-esr \
     usr/share/applications/firefox-esr.desktop \
+    usr/bin/synaptic-pkexec usr/sbin/synaptic \
+    usr/share/applications/synaptic.desktop \
+    usr/bin/nm-applet usr/bin/nm-connection-editor \
+    usr/share/applications/nm-connection-editor.desktop \
+    usr/share/icons/hicolor/scalable/apps/nm-device-wired.svg \
+    etc/xdg/autostart/nm-applet.desktop \
     opt/openmsx22/bin/openmsx \
     opt/openmsx22/share/scripts/osd_menu.tcl \
     opt/openmsx22/share/extensions/fmpac.xml \
@@ -75,6 +81,7 @@ for f in \
     etc/calamares/branding/msxcore/msxcore-welcome.png \
     etc/calamares/modules/unpackfs.conf \
     etc/calamares/modules/shellprocess.conf \
+    etc/calamares/modules/packages.conf \
     etc/calamares/modules/users.conf \
     usr/share/mime/packages/msxcore-msx.xml \
     usr/share/applications/msx-open.desktop \
@@ -145,6 +152,11 @@ for spec in \
     "home/msx/Desktop/Install MSXCore.desktop|Exec=/usr/local/bin/msxcore-installer" \
     "home/msx/Desktop/Firefox.desktop|Exec=firefox-esr" \
     "home/msx/.config/lxpanel/LXDE/panels/panel|id=firefox-esr.desktop" \
+    "home/msx/.config/lxpanel/LXDE/panels/panel|id=synaptic.desktop" \
+    "home/msx/.config/lxpanel/LXDE/panels/panel|id=nm-connection-editor.desktop" \
+    "etc/skel/.config/lxpanel/LXDE/panels/panel|id=synaptic.desktop" \
+    "etc/skel/.config/lxpanel/LXDE/panels/panel|id=nm-connection-editor.desktop" \
+    "usr/share/applications/nm-connection-editor.desktop|Icon=nm-device-wired" \
     "etc/default/locale|LANG=en_US.UTF-8" \
     "etc/calamares/branding/msxcore/show.qml|Installing MSXCore Modern" \
     "etc/calamares/modules/users.conf|allowWeakPasswords: true" \
@@ -188,6 +200,33 @@ if unsquashfs -cat "$SQ_SRC" etc/calamares/modules/users.conf 2>/dev/null | grep
 else
     echo "OK    users.conf sin libpwquality (cualquier contrasena no vacia)"
 fi
+
+echo "===== GESTOR DE APLICACIONES Y RED GRAFICA ====="
+unsquashfs -cat "$SQ_SRC" etc/calamares/modules/packages.conf > "$TMP/packages.conf" 2>/dev/null || true
+if grep -q 'try_remove:' "$TMP/packages.conf" \
+   && awk '/try_remove:/{exit} /- .(live-task-localisation|live-task-recommended|live-tools|live-boot-doc|live-config-doc)./{bad=1} END{exit bad}' "$TMP/packages.conf"; then
+    echo "OK    packages.conf usa try_remove para paquetes que pueden faltar en apt"
+else
+    echo "FALTA: packages.conf no protege la purga con try_remove"
+    MISSING="$MISSING packages-try-remove"
+fi
+unsquashfs -cat "$SQ_SRC" var/lib/dpkg/status > "$TMP/dpkg-status" 2>/dev/null || true
+for p in synaptic network-manager-gnome network-manager-applet nm-connection-editor; do
+    if grep -q "^Package: $p\$" "$TMP/dpkg-status"; then
+        echo "OK    paquete instalado: $p"
+    else
+        echo "FALTA paquete: $p"
+        MISSING="$MISSING paquete:$p"
+    fi
+done
+for p in live-task-localisation live-task-recommended; do
+    if grep -q "^Package: $p\$" "$TMP/dpkg-status"; then
+        echo "FALTA: $p no deberia estar instalado en la imagen"
+        MISSING="$MISSING no-instalado:$p"
+    else
+        echo "OK    sin $p instalado"
+    fi
+done
 
 echo "===== MENU F8, PANEL Y CURSORES ====="
 # El menu F8 ya no abre con la tecla Windows/Start ni tiene General Menu

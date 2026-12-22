@@ -25,7 +25,7 @@ extension use free firmware (zerobas, C-BIOS and C-BIOS Disk).
   ESR) and the **Docs** folder with this guide in English (`README.md`) and
   Spanish (`README.es.md`).
 - Bottom panel buttons: `MSXMEDIA`, `openMSX 22`, `Install MSXCore`,
-  PCManFM and Firefox ESR.
+  PCManFM, Firefox ESR, Synaptic Package Manager and Network Connections.
 - The wallpaper is stretched to fill the whole screen, and the panel uses the
   desktop **System theme** (no solid colour overlay).
 
@@ -79,6 +79,14 @@ connect another USB drive: it appears as a subfolder named after its label.
   edits files in `MSXMEDIA`.
 - **Browser:** Firefox ESR is installed and can be started from the desktop
   icon, the bottom panel or the application menu.
+- **Applications:** Synaptic (`synaptic`) is the graphical package manager
+  (available from the panel and the application menu; it asks for
+  administrator authentication to install or remove software).
+- **Network:** the NetworkManager applet runs in the system tray and
+  *Network Connections* (`nm-connection-editor`, panel button) edits wired
+  network cards and Wi-Fi adapters/profiles. Use them to connect the machine
+  to the local network so Samba and the web manager can be reached from other
+  devices.
 - **USB drives:** plugged drives are mounted automatically; NTFS uses the
   kernel `ntfs3` driver, with a read-only retry if the volume is dirty.
 
@@ -97,7 +105,8 @@ connect another USB drive: it appears as a subfolder named after its label.
    live/Calamares packages and runs `/usr/local/bin/msxcore-postinstall.sh`.
    The installed user gets automatic LXDE login, `sudo`, its own symlinks to
    `/home/msx/msx-media` and `/home/msx/.openMSX`, and keeps the `Docs` folder
-   on the desktop. The *Install MSXCore* shortcut is removed.
+   on the desktop. The *Install MSXCore* shortcut is removed. Firefox ESR,
+   Synaptic and the network tools remain installed.
 
 ## Credentials and console
 

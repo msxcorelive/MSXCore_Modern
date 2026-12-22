@@ -200,6 +200,8 @@ polkitd
 
 # Red, archivos compartidos y medios extraibles
 network-manager
+# Applet de bandeja y editor de conexiones (Ethernet, Wi-Fi, VPN...)
+network-manager-gnome
 wpasupplicant
 rfkill
 samba
@@ -207,6 +209,9 @@ avahi-daemon
 libnss-mdns
 ntfs-3g
 exfatprogs
+
+# Gestor grafico de aplicaciones
+synaptic
 
 # Gestor web de MSXMEDIA (Flask + Waitress)
 python3-flask
@@ -729,6 +734,15 @@ rm -f /home/msx/.openMSX/share/systemroms/MSX.ROM \
 
 # El montaje de MSXMEDIA lo gestiona udev, no fstab
 sed -i '/MSXMEDIA/d' /etc/fstab 2>/dev/null || true
+
+# Network Connections: el tema nuovoXT2 de LXDE no tiene el icono
+# preferences-system-network; se usa el icono de red de network-manager-gnome
+# (hicolor/scalable/apps/nm-device-wired.svg) para que el boton del panel y el
+# menu muestren un icono real.
+if [ -f /usr/share/applications/nm-connection-editor.desktop ]; then
+    sed -i 's/^Icon=preferences-system-network$/Icon=nm-device-wired/' \
+        /usr/share/applications/nm-connection-editor.desktop
+fi
 
 # Asociaciones MIME (ROM/CAS/DSK) y lanzadores del escritorio
 update-mime-database /usr/share/mime

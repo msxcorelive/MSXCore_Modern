@@ -25,7 +25,7 @@ de disco usan firmware libre (zerobas, C-BIOS y C-BIOS Disk).
   (Firefox ESR) y la carpeta **Docs** con esta guia en ingles (`README.md`) y
   espanol (`README.es.md`).
 - Botones del panel inferior: `MSXMEDIA`, `openMSX 22`, `Install MSXCore`,
-  PCManFM y Firefox ESR.
+  PCManFM, Firefox ESR, Synaptic Package Manager y Network Connections.
 - El fondo se estira para llenar toda la pantalla y el panel usa el **tema
   del sistema** del escritorio (sin color solido superpuesto).
 
@@ -81,6 +81,14 @@ etiqueta.
   y edita archivos dentro de `MSXMEDIA`.
 - **Navegador:** Firefox ESR esta instalado y se puede iniciar desde el icono
   del escritorio, el panel inferior o el menu de aplicaciones.
+- **Aplicaciones:** Synaptic (`synaptic`) es el gestor grafico de paquetes
+  (disponible en el panel y en el menu de aplicaciones; pide autenticacion de
+  administrador para instalar o quitar software).
+- **Red:** el applet de NetworkManager se inicia en la bandeja del sistema y
+  *Network Connections* (`nm-connection-editor`, boton del panel) permite
+  editar tarjetas de red cableada y adaptadores/perfiles Wi-Fi. Usalos para
+  conectar el equipo a la red local y que Samba y el gestor web sean
+  accesibles desde otros dispositivos.
 - **Memorias USB:** se montan automaticamente; NTFS usa el driver `ntfs3` del
   kernel, con reintento en solo lectura si el volumen esta sucio.
 
@@ -101,7 +109,7 @@ etiqueta.
    El usuario instalado obtiene inicio automatico en LXDE, `sudo`, sus propios
    enlaces a `/home/msx/msx-media` y `/home/msx/.openMSX`, y conserva la
    carpeta `Docs` en el escritorio. El acceso directo *Install MSXCore* se
-   elimina.
+   elimina. Firefox ESR, Synaptic y las herramientas de red siguen instalados.
 
 ## Credenciales y consola
 

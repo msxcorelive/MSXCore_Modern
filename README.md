@@ -25,6 +25,8 @@ extension use free firmware (zerobas, C-BIOS and C-BIOS Disk).
 | File associations | Double-click MSX files in PCManFM to open them with openMSX 22 (`msx-open`) |
 | Installer | Calamares with a short sequence: welcome, locale, keyboard, disk, user, summary, install, finish; English by default (`en_US.UTF-8`); boot menu entry *Install MSXCore Modern (Calamares)* |
 | Browser | Firefox ESR (`firefox-esr`) with a desktop icon and panel launcher |
+| App manager | Synaptic (`synaptic`) with a panel launcher |
+| Network tools | NetworkManager tray applet (`nm-applet`) and Network Connections (`nm-connection-editor`) to configure wired and Wi-Fi adapters, with a panel launcher |
 | Language | System and installer UI default to English (`en_US.UTF-8`); Spanish (`es_ES.UTF-8`) is available in the installer language list |
 | Shared folder | FAT32 `MSXMEDIA` partition in the USB `.img`, also shared over SMB (guest read/write) |
 | Web manager | `http://msxcore.local/` with basic auth (`msx` / `msxcore`) to manage `MSXMEDIA` files from a browser |
@@ -58,7 +60,8 @@ explained below.
   PCManFM opens in `MSXMEDIA` and openMSX 22 starts automatically in
   fullscreen (F11/Alt+Enter toggles it); press F8 for the MSXCore menu. The
   bottom panel uses the desktop System theme and has buttons for `MSXMEDIA`,
-  `openMSX 22`, `Install MSXCore`, PCManFM and Firefox ESR.
+  `openMSX 22`, `Install MSXCore`, PCManFM, Firefox ESR, Synaptic Package
+  Manager and Network Connections.
 - **USB stick with data:** use `msxcore-modern-amd64.img`. It contains the
   `MSXMEDIA` FAT32 partition, mounted at `/home/msx/msx-media`, so you can
   copy ROMs/CAS/DSK files from any computer (Windows, macOS, Linux) and use
@@ -80,8 +83,15 @@ The live image autologs in as `msx` in an LXDE session (`LXDE` LightDM
 session). The desktop stretch-fills the MSXCore Modern wallpaper and includes:
 
 - Panel launchers: `MSXMEDIA`, `openMSX 22`, `Install MSXCore`, `pcmanfm`,
-  Firefox ESR. The panel uses the desktop *System theme* (not a solid colour
-  with opacity).
+  Firefox ESR, Synaptic Package Manager and Network Connections. The panel
+  uses the desktop *System theme* (not a solid colour with opacity). The
+  NetworkManager applet starts automatically in the system tray (wired and
+  Wi-Fi connections); *Network Connections* opens the full editor for network
+  cards and Wi-Fi profiles.
+- Software and network: Synaptic (`synaptic`) is the graphical application
+  manager, and `network-manager-gnome` provides the tray applet and
+  `nm-connection-editor` for Ethernet and Wi-Fi adapters; both remain
+  installed on the installed system.
 - Desktop icons: `MSXMEDIA`, `openMSX`, `Install MSXCore`, Firefox and the
   `Docs` folder with the user guide in English and Spanish.
 - The live system and installer default to English (`LANG=en_US.UTF-8`);
@@ -235,7 +245,8 @@ The installer erases the selected disk. On the installed system:
 - Calamares, `live-boot`, `live-config` and the other live-only packages are
   removed; the *Install MSXCore* shortcut is removed from the desktop, panel
   and applications. The desktop `Docs` folder, `MSXCore` cursor theme and
-  desktop settings are kept for the installed user. Firefox ESR remains
+  desktop settings are kept for the installed user. Firefox ESR, Synaptic and
+  the network tools (NetworkManager applet and Network Connections) remain
   installed.
 - `MSXMEDIA` lives in `/home/msx/msx-media` on the installed root filesystem
   (and can still be populated from Samba, the web manager or a `MSXMEDIA`
@@ -296,8 +307,9 @@ Use `-NoImg` to skip the IMG, `-DataMB 2048` to enlarge `MSXMEDIA` and
 ### Tests
 
 - `./tools/ver-iso.sh` — inspect the ISO/squashfs for openMSX 22, LXDE/LightDM,
-  Calamares, web manager, Samba, associations, free system ROMs and absence of
-  the old kiosk/proprietary ROMs.
+  Calamares (including the offline-safe package purge), Synaptic, the
+  NetworkManager applet/editor, web manager, Samba, associations, free system
+  ROMs and absence of the old kiosk/proprietary ROMs.
 - `./tools/test-iso.sh bios|uefi|stop` — boot the ISO in QEMU and capture/OCR
   the screen.
 - `./tools/test-usb.sh bios|uefi|stop` — boot the `.img` as a USB disk and wait
