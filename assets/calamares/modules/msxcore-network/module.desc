@@ -1,0 +1,8 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# MSXCore Modern: Python job module for Calamares.
+# Syntax: YAML 1.2
+---
+type:       "job"
+name:       "msxcore-network"
+interface:  "python"
+script:     "main.py"

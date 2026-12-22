@@ -1,17 +1,31 @@
-# Montaje automatico de medios USB extraibles
+# Montaje automatico de medios y discos
 #
 # La particion de datos del propio USB (etiqueta MSXMEDIA) se monta en la
-# carpeta de trabajo de openMSX. El resto de memorias USB se montan como una
-# carpeta mas dentro de msx-media, con el nombre de su etiqueta, para que
-# aparezcan junto a ROM, CAS, DSK y UTILES en el menu Media de openMSX.
-# Se excluye la particion "persistence" de live-boot y la particion ESP
-# (0xef / GUID de EFI) del propio medio de arranque.
+# carpeta de medios activa (/home/msx/msx-media en live; en el sistema
+# instalado, como subcarpeta USB-MSXMEDIA para no tapar la carpeta local del
+# usuario). El resto de memorias USB se montan como una carpeta mas dentro de
+# msx-media, con el nombre de su etiqueta, para que aparezcan junto a ROM,
+# CAS, DSK y UTILES en el menu Media de openMSX.
+# Las particiones de discos HDD/SSD locales (SATA, NVMe, virtio...) se montan
+# dentro de msx-media/LOCALDISK con el nombre de su etiqueta o dispositivo.
+# Se excluye la particion "persistence" de live-boot, la particion ESP
+# (0xef / GUID de EFI) y cualquier dispositivo que ya este montado (raiz,
+# /boot, /boot/efi, etc.).
 
-ACTION=="add", SUBSYSTEM=="block", KERNEL=="sd[a-z][0-9]*", ENV{ID_BUS}=="usb", ENV{ID_FS_LABEL}=="MSXMEDIA", RUN+="/usr/bin/systemd-mount --no-block --collect --options=uid=1000,gid=1000,umask=0000 /dev/%k /home/msx/msx-media"
+ACTION=="add", SUBSYSTEM=="block", KERNEL=="sd[a-z][0-9]*", ENV{ID_BUS}=="usb", ENV{ID_FS_LABEL}=="MSXMEDIA", RUN+="/usr/local/bin/msx-media-mount /dev/%k"
 
 ACTION=="add", SUBSYSTEM=="block", KERNEL=="sd[a-z][0-9]*", ENV{ID_BUS}=="usb", ENV{ID_FS_TYPE}=="vfat|exfat|ntfs|ext2|ext3|ext4", ENV{ID_FS_LABEL}!="persistence", ENV{ID_FS_LABEL}!="MSXMEDIA", ENV{ID_PART_ENTRY_TYPE}!="0xef", ENV{ID_PART_ENTRY_TYPE}!="c12a7328-f81f-11d2-ba4b-00a0c93ec93b", RUN+="/usr/local/bin/msx-usb-mount /dev/%k"
 
 # Memorias formateadas sin tabla de particiones (superfloppy)
 ACTION=="add", SUBSYSTEM=="block", KERNEL=="sd[a-z]", ENV{ID_BUS}=="usb", ENV{ID_FS_TYPE}=="vfat|exfat|ntfs|ext2|ext3|ext4", ENV{ID_FS_LABEL}!="persistence", ENV{ID_FS_LABEL}!="MSXMEDIA", RUN+="/usr/local/bin/msx-usb-mount /dev/%k"
 
-ACTION=="remove", SUBSYSTEM=="block", KERNEL=="sd[a-z]*", RUN+="/usr/local/bin/msx-usb-umount /dev/%k"
+# Discos HDD/SSD locales: todas las particiones con sistema de archivos
+# habitual, excepto USB (reglas anteriores), persistence y ESP.
+ACTION=="add", SUBSYSTEM=="block", ENV{DEVTYPE}=="partition", ENV{ID_BUS}!="usb", ENV{ID_CDROM}!="?*", ENV{ID_FS_USAGE}=="filesystem", ENV{ID_FS_TYPE}=="vfat|exfat|ntfs|ext2|ext3|ext4", ENV{ID_FS_LABEL}!="persistence", ENV{ID_FS_LABEL}!="MSXMEDIA", ENV{ID_PART_ENTRY_TYPE}!="0xef", ENV{ID_PART_ENTRY_TYPE}!="c12a7328-f81f-11d2-ba4b-00a0c93ec93b", RUN+="/usr/local/bin/msx-local-mount /dev/%k"
+
+# Discos HDD/SSD locales formateados sin tabla de particiones (superfloppy)
+ACTION=="add", SUBSYSTEM=="block", ENV{DEVTYPE}=="disk", KERNEL=="sd[a-z]|vd[a-z]|xvd[a-z]|hd[a-z]|nvme[0-9]n[0-9]|mmcblk[0-9]", ENV{ID_BUS}!="usb", ENV{ID_CDROM}!="?*", ENV{ID_FS_USAGE}=="filesystem", ENV{ID_FS_TYPE}=="vfat|exfat|ntfs|ext2|ext3|ext4", ENV{ID_FS_LABEL}!="persistence", ENV{ID_FS_LABEL}!="MSXMEDIA", RUN+="/usr/local/bin/msx-local-mount /dev/%k"
+
+# Al retirar o desconectar: se desmonta y se limpia la carpeta vacia
+ACTION=="remove", SUBSYSTEM=="block", ENV{DEVTYPE}=="partition", RUN+="/usr/local/bin/msx-usb-umount /dev/%k"
+ACTION=="remove", SUBSYSTEM=="block", ENV{DEVTYPE}=="disk", KERNEL=="sd[a-z]|vd[a-z]|xvd[a-z]|hd[a-z]|nvme[0-9]n[0-9]|mmcblk[0-9]", RUN+="/usr/local/bin/msx-usb-umount /dev/%k"

@@ -76,7 +76,9 @@ rm -rf "$PROJ"/config/hooks/live/0051-openmsx19.hook.chroot \
        "$INC"/usr/local/bin/msx-kiosk-start \
        "$INC"/home/msx/.xinitrc \
        "$INC"/home/msx/.bash_profile \
+       "$INC"/home/msx/.local/bin/start-openmsx.sh \
        "$INC"/home/msx/.config/openbox \
+       "$INC"/etc/msxcore/installed \
        "$INC"/etc/calamares \
        "$INC"/etc/lightdm \
        "$INC"/etc/samba \
@@ -86,7 +88,11 @@ rm -rf "$PROJ"/config/hooks/live/0051-openmsx19.hook.chroot \
        "$INC"/usr/local/bin/msx-sysbios \
        "$INC"/usr/local/bin/msx-open-media \
        "$INC"/usr/local/bin/msx-session-init \
+       "$INC"/usr/local/bin/msx-session-autostart \
        "$INC"/usr/local/bin/msx-mirror-displays \
+       "$INC"/usr/local/bin/start-openmsx.sh \
+       "$INC"/usr/local/bin/msx-media-mount \
+       "$INC"/usr/local/bin/msx-local-mount \
        "$INC"/usr/local/bin/msxweb.py \
        "$INC"/usr/local/bin/msxcore-postinstall.sh \
        "$INC"/usr/local/bin/msxcore-installer \
@@ -120,7 +126,14 @@ mkdir -p "$INC"/etc/X11/xorg.conf.d \
          "$INC"/usr/share/backgrounds \
          "$INC"/home/msx/.local/bin \
          "$INC"/etc/skel \
+         "$INC"/etc/msxcore \
          "$INC"/etc/udev/rules.d
+
+# Configuracion por defecto del usuario/carpeta de medios activos. En live es
+# la cuenta msx; el postinstalador la cambia al usuario creado por Calamares.
+printf '%s\n' '/home/msx/msx-media' > "$INC"/etc/msxcore/media-dir
+printf '%s\n' 'msx' > "$INC"/etc/msxcore/user
+chmod 644 "$INC"/etc/msxcore/media-dir "$INC"/etc/msxcore/user
 
 echo "[3/6] Lista de paquetes..."
 cat > "$PROJ"/config/package-lists/msx.list.chroot <<'EOF'
@@ -213,9 +226,11 @@ exfatprogs
 # Gestor grafico de aplicaciones
 synaptic
 
-# Gestor web de MSXMEDIA (Flask + Waitress)
+# Gestor web de MSXMEDIA (Flask + Waitress); python3-pam valida con PAM la
+# contrasena del usuario instalado en el sistema local
 python3-flask
 python3-waitress
+python3-pam
 
 # Navegador web
 firefox-esr
@@ -377,9 +392,10 @@ fi
 exit 0
 EOF
 
-# Memorias USB conectadas con el sistema ya arrancado: se montan como una
-# carpeta mas dentro de msx-media, con el nombre de su etiqueta.
-for s in msx-usb-mount msx-usb-umount msx-usb-clean msx-media-cleanup; do
+# Memorias USB y discos locales conectados con el sistema ya arrancado: se
+# montan como una carpeta mas dentro de msx-media (USB por etiqueta; discos
+# HDD/SSD locales dentro de LOCALDISK).
+for s in msx-usb-mount msx-usb-umount msx-usb-clean msx-media-cleanup msx-media-mount msx-local-mount; do
     cp "$PROJ"/assets/usb/"$s" "$INC"/usr/local/bin/"$s"
     chmod +x "$INC"/usr/local/bin/"$s"
 done
@@ -447,12 +463,16 @@ cp "$PROJ"/assets/scripts/msx-open.sh "$INC"/usr/local/bin/msx-open
 cp "$PROJ"/assets/scripts/msx-sysbios.sh "$INC"/usr/local/bin/msx-sysbios
 cp "$PROJ"/assets/scripts/msx-open-media.sh "$INC"/usr/local/bin/msx-open-media
 cp "$PROJ"/assets/scripts/msx-session-init.sh "$INC"/usr/local/bin/msx-session-init
+cp "$PROJ"/assets/scripts/msx-session-autostart.sh "$INC"/usr/local/bin/msx-session-autostart
 cp "$PROJ"/assets/scripts/msx-mirror-displays.sh "$INC"/usr/local/bin/msx-mirror-displays
+cp "$PROJ"/assets/scripts/start-openmsx.sh "$INC"/usr/local/bin/start-openmsx.sh
 cp "$PROJ"/assets/scripts/msxcore-postinstall.sh "$INC"/usr/local/bin/msxcore-postinstall.sh
 cp "$PROJ"/assets/scripts/msxcore-installer.sh "$INC"/usr/local/bin/msxcore-installer
 chmod +x "$INC"/usr/local/bin/msx-open "$INC"/usr/local/bin/msx-sysbios \
          "$INC"/usr/local/bin/msx-open-media "$INC"/usr/local/bin/msx-session-init \
+         "$INC"/usr/local/bin/msx-session-autostart \
          "$INC"/usr/local/bin/msx-mirror-displays \
+         "$INC"/usr/local/bin/start-openmsx.sh \
          "$INC"/usr/local/bin/msxcore-postinstall.sh "$INC"/usr/local/bin/msxcore-installer
 
 cp "$PROJ"/assets/associations/msx-open.desktop "$INC"/usr/share/applications/msx-open.desktop
@@ -511,50 +531,9 @@ for dest in /home/msx /etc/skel; do
        "$INC$dest/Desktop/Docs/"
 done
 
-# Lanzador de openMSX 22 para el escritorio (pantalla completa + menu F8)
-cat > "$INC"/home/msx/.local/bin/start-openmsx.sh <<'EOF'
-#!/bin/bash
-# Arranca openMSX 22 y pasa a pantalla completa automaticamente (menu F8).
-LOG="$HOME/openmsx.log"
-exec >>"$LOG" 2>&1
-
-say() {
-    echo "$*"
-    if [ -w /dev/ttyS0 ]; then echo "OPENMSX: $*" > /dev/ttyS0; fi
-}
-
-# El sistema al 100% (los portatiles suenan muy bajo); openMSX sigue a 75%
-/usr/local/bin/msx-volume-100.sh || true
-
-# Maquinas y ROMs extra de MSXMEDIA/SYSBIOS
-/usr/local/bin/msx-sysbios || true
-
-MENU="$HOME/.openMSX/share/scripts/msx_menu.tcl"
-# Pantalla completa a los 5 s (equivale a F11 y evita una capa negra si SDL
-# aun no tiene la ventana lista)
-CMD="set fullscreen off; set pause_on_lost_focus off; set scanline 0; after realtime 5 {set fullscreen on}; source $MENU"
-
-run_om() {
-    if command -v glxinfo >/dev/null 2>&1 && glxinfo -B >/dev/null 2>&1; then
-        openmsx "$@"
-    else
-        LIBGL_ALWAYS_SOFTWARE=1 openmsx "$@"
-    fi
-}
-
-say "=== $(date '+%F %T') arrancando openMSX 22 (DISPLAY=${DISPLAY:-?}) ==="
-run_om -machine MSX1_MSXCore -command "$CMD"
-RC=$?
-if [ "$RC" -ne 0 ]; then
-    say "MSX1_MSXCore termino con codigo $RC; probando C-BIOS_MSX1"
-    run_om -machine C-BIOS_MSX1 -command "$CMD"
-    RC=$?
-fi
-say "openMSX termino con codigo $RC"
-# Al salir de openMSX se reafirma el fondo de pantalla del escritorio.
-/usr/local/bin/msx-session-init >/dev/null 2>&1 || true
-exit $RC
-EOF
+# Lanzador de openMSX 22 (pantalla completa + menu F8): assets/scripts/start-openmsx.sh
+# se instala en /usr/local/bin/start-openmsx.sh y lo usan el autostart y los
+# accesos directos openMSX.
 
 # openMSX: perfiles de maquina, ROMs libres, menu F8, extension C-BIOS_Disk y
 # licencias. Se borran los destinos para no arrastrar ficheros de builds
@@ -756,12 +735,13 @@ chown -R msx:msx /home/msx
 chmod 755 /home/msx
 chmod 755 /usr/local/bin/msx-open /usr/local/bin/msx-sysbios \
           /usr/local/bin/msx-open-media /usr/local/bin/msx-session-init \
-          /usr/local/bin/msx-mirror-displays \
+          /usr/local/bin/msx-session-autostart \
+          /usr/local/bin/msx-mirror-displays /usr/local/bin/start-openmsx.sh \
           /usr/local/bin/msxcore-postinstall.sh /usr/local/bin/msxcore-installer \
           /usr/local/bin/msx-volume-100.sh \
           /usr/local/bin/msx-usb-mount /usr/local/bin/msx-usb-umount \
-          /usr/local/bin/msx-usb-clean /usr/local/bin/msx-media-cleanup
-chmod 755 /home/msx/.local/bin/start-openmsx.sh
+          /usr/local/bin/msx-usb-clean /usr/local/bin/msx-media-cleanup \
+          /usr/local/bin/msx-media-mount /usr/local/bin/msx-local-mount
 # Restos de builds incrementales: el lanzador del instalador se renombro a
 # Install MSXCore.desktop (en ingles).
 rm -f "/home/msx/Desktop/Instalar MSXCore.desktop" \

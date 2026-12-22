@@ -4,8 +4,9 @@
 # Se llama desde start-openmsx.sh, msx-open.sh y el autostart de LXDE.
 set -u
 
-MEDIA="/home/msx/msx-media"
-[ -d "$MEDIA/SYSBIOS" ] || MEDIA="$HOME/msx-media"
+MEDIA=$(head -n 1 /etc/msxcore/media-dir 2>/dev/null || true)
+[ -n "$MEDIA" ] || MEDIA="$HOME/msx-media"
+[ -d "$MEDIA" ] || MEDIA="/home/msx/msx-media"
 MACHINES="$HOME/.openMSX/share/machines"
 SYSTEMROMS="$HOME/.openMSX/share/systemroms"
 

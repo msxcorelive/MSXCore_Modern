@@ -3,5 +3,5 @@
 @lxpanel --profile LXDE
 @pcmanfm --desktop --profile LXDE
 /usr/local/bin/msx-session-init
-@/usr/local/bin/msx-open-media
+@/usr/local/bin/msx-session-autostart
 @/usr/local/bin/msx-volume-100.sh

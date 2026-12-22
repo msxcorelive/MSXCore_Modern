@@ -1,6 +1,6 @@
 #!/bin/bash
 # Genera msxcore-modern-amd64.img: ISO hibrida (BIOS+UEFI) + particion FAT32 "MSXMEDIA"
-# con las carpetas ROM/CAS/DSK/UTILES y SYSBIOS (maquinas alternativas),
+# con las carpetas ROM/CAS/DSK/UTILES, SYSBIOS (maquinas alternativas) y LOCALDISK,
 # montada en /home/msx/msx-media.
 #
 # Uso:  sudo ./tools/make-usb-img.sh
@@ -56,7 +56,7 @@ PY
 OFF=$((START * 512))
 export MTOOLS_SKIP_CHECK=1 TZ=UTC
 mformat -i "$IMG@@$OFF" -F -v "$LABEL" -T "$DATA_SECTORS" ::
-mmd -i "$IMG@@$OFF" ::/ROM ::/CAS ::/DSK ::/UTILES ::/SYSBIOS
+mmd -i "$IMG@@$OFF" ::/ROM ::/CAS ::/DSK ::/UTILES ::/SYSBIOS ::/LOCALDISK
 mmd -i "$IMG@@$OFF" ::/SYSBIOS/machines ::/SYSBIOS/systemroms
 mcopy -i "$IMG@@$OFF" "$PROJ"/assets/sysbios/LEEME.txt ::/SYSBIOS/LEEME.txt
 mcopy -i "$IMG@@$OFF" "$PROJ"/assets/sysbios/README.txt ::/SYSBIOS/README.txt
@@ -74,6 +74,7 @@ CAS/    Tapes (.cas)
 DSK/    Disk images (.dsk)
 UTILES/ Any other file
 SYSBIOS/ Alternative MSX machines (see SYSBIOS/README.txt)
+LOCALDISK/ Local HDD/SSD partitions mounted automatically
 
 Any other USB drive connected to the system appears as a subfolder
 inside msx-media, named after its volume label.
@@ -94,6 +95,7 @@ CAS/    cintas (.cas)
 DSK/    discos (.dsk)
 UTILES/ cualquier otro fichero
 SYSBIOS/ maquinas MSX alternativas (ver SYSBIOS/LEEME.txt)
+LOCALDISK/ particiones de discos HDD/SSD locales montadas automaticamente
 
 Otras memorias USB que conectes al sistema aparecen como carpetas
 dentro de msx-media, con el nombre de su etiqueta.

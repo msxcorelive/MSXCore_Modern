@@ -64,15 +64,18 @@ for f in \
     opt/openmsx22/share/systemroms/cbios-old/README \
     usr/local/bin/msxweb.py usr/local/bin/msx-open usr/local/bin/msx-sysbios \
     usr/local/bin/msx-open-media usr/local/bin/msx-session-init \
+    usr/local/bin/msx-session-autostart usr/local/bin/start-openmsx.sh \
     usr/local/bin/msx-mirror-displays \
     usr/local/bin/msxcore-postinstall.sh usr/local/bin/msxcore-installer \
     usr/local/bin/msx-volume-100.sh usr/local/bin/msx-usb-mount \
     usr/local/bin/msx-usb-umount usr/local/bin/msx-usb-clean \
-    usr/local/bin/msx-media-cleanup \
+    usr/local/bin/msx-media-cleanup usr/local/bin/msx-media-mount \
+    usr/local/bin/msx-local-mount \
     etc/systemd/system/msxweb.service \
     etc/systemd/system/msx-media-cleanup.service \
     etc/lightdm/lightdm.conf.d/50-msxcore.conf \
     etc/samba/smb.conf \
+    etc/msxcore/media-dir etc/msxcore/user \
     etc/udev/rules.d/99-usb-automount.rules \
     etc/calamares/settings.conf \
     etc/calamares/branding/msxcore/branding.desc \
@@ -83,6 +86,9 @@ for f in \
     etc/calamares/modules/shellprocess.conf \
     etc/calamares/modules/packages.conf \
     etc/calamares/modules/users.conf \
+    etc/calamares/modules/msxcore-network/main.py \
+    etc/calamares/modules/msxcore-network/module.desc \
+    etc/calamares/modules/msxcore-network.conf \
     usr/share/mime/packages/msxcore-msx.xml \
     usr/share/applications/msx-open.desktop \
     usr/share/applications/msxcore-media.desktop \
@@ -142,7 +148,9 @@ done
 echo "===== ICONO APROBADO Y EJECUCION DIRECTA ====="
 for spec in \
     "usr/share/applications/msxcore-openmsx.desktop|Icon=msxcore-live" \
+    "usr/share/applications/msxcore-openmsx.desktop|Exec=/usr/local/bin/start-openmsx.sh" \
     "home/msx/Desktop/openMSX.desktop|Icon=msxcore-live" \
+    "home/msx/Desktop/openMSX.desktop|Exec=/usr/local/bin/start-openmsx.sh" \
     "home/msx/.config/lxpanel/LXDE/panels/panel|image=/usr/share/lxde/images/msxcore-menu.png" \
     "home/msx/.config/libfm/libfm.conf|quick_exec=1" \
     "etc/xdg/libfm/libfm.conf|quick_exec=1" \
@@ -162,10 +170,25 @@ for spec in \
     "etc/calamares/modules/users.conf|allowWeakPasswords: true" \
     "etc/calamares/modules/users.conf|allowWeakPasswordsDefault: true" \
     "usr/local/bin/msxweb.py|MSXMEDIA Files" \
+    "usr/local/bin/msxweb.py|MSXWEB_PAM" \
+    "usr/local/bin/msxcore-postinstall.sh|MSXWEB_PAM=1" \
+    "usr/local/bin/msxcore-postinstall.sh|map to guest = never" \
+    "usr/local/bin/msxcore-postinstall.sh|LOCALDISK" \
+    "usr/local/bin/msxcore-postinstall.sh|passwd -l msx" \
+    "usr/local/bin/msx-local-mount|LOCALDISK" \
+    "etc/udev/rules.d/99-usb-automount.rules|msx-local-mount" \
+    "etc/calamares/settings.conf|msxcore-network" \
+    "etc/calamares/modules/msxcore-network/main.py|smbpasswd" \
     "usr/share/applications/msxcore-media.desktop|Exec=/usr/local/bin/msx-open-media" \
     "home/msx/Desktop/MSXMEDIA.desktop|Exec=/usr/local/bin/msx-open-media" \
     "home/msx/.config/lxsession/LXDE/autostart|@lxpolkit" \
     "home/msx/.config/lxsession/LXDE/autostart|msx-session-init" \
+    "home/msx/.config/lxsession/LXDE/autostart|@/usr/local/bin/msx-session-autostart" \
+    "etc/skel/.config/lxsession/LXDE/autostart|@/usr/local/bin/msx-session-autostart" \
+    "usr/local/bin/msx-session-autostart|MSXCORE_LXDE_READY" \
+    "usr/local/bin/msx-session-autostart|MSXCORE_INSTALLER_MODE" \
+    "usr/local/bin/msx-session-autostart|msxcore\\.installer=1" \
+    "usr/local/bin/msx-session-autostart|/usr/local/bin/start-openmsx.sh" \
     "home/msx/.config/lxsession/LXDE/desktop.conf|sGtk/CursorThemeName=MSXCore" \
     "etc/skel/.config/lxsession/LXDE/desktop.conf|sGtk/CursorThemeName=MSXCore" \
     "etc/xdg/lxsession/LXDE/desktop.conf|sGtk/CursorThemeName=MSXCore" \
@@ -179,7 +202,6 @@ for spec in \
     "home/msx/.config/pcmanfm/LXDE/desktop-items-0.conf|wallpaper_mode=stretch" \
     "home/msx/.config/pcmanfm/LXDE/pcmanfm.conf|wallpaper_mode=stretch" \
     "home/msx/.config/lxpanel/LXDE/panels/panel|background=0" \
-    "usr/local/bin/msx-open-media|msxcore\\.installer=1" \
     "usr/local/bin/msxcore-installer|sudo -n" \
     "etc/calamares/branding/msxcore/branding.desc|slideshow: \"show.qml\"" \
     "home/msx/Desktop/Docs/README.md|Wait cursor" \
@@ -193,6 +215,21 @@ for spec in \
         MISSING="$MISSING contenido:$f"
     fi
 done
+
+# El acceso directo MSXMEDIA solo abre el explorador (no lanza openMSX ni el
+# instalador); el autostart es el unico que abre openMSX en el inicio.
+if unsquashfs -cat "$SQ_SRC" usr/local/bin/msx-open-media 2>/dev/null | grep -qE 'start-openmsx|openmsx|msxcore\.installer=1|msxcore-installer'; then
+    echo "FALTA: msx-open-media no deberia lanzar openMSX ni el instalador"
+    MISSING="$MISSING msx-open-media-solo-carpeta"
+else
+    echo "OK    msx-open-media solo abre PCManFM en MSXMEDIA"
+fi
+if unsquashfs -cat "$SQ_SRC" home/msx/.config/lxsession/LXDE/autostart 2>/dev/null | grep -qF 'msx-open-media'; then
+    echo "FALTA: el autostart no deberia abrir PCManFM/MSXMEDIA"
+    MISSING="$MISSING autostart-sin-pcmanfm"
+else
+    echo "OK    autostart sin PCManFM/MSXMEDIA"
+fi
 
 if unsquashfs -cat "$SQ_SRC" etc/calamares/modules/users.conf 2>/dev/null | grep -qF 'libpwquality'; then
     echo "FALTA: users.conf no deberia contener libpwquality"
@@ -211,7 +248,7 @@ else
     MISSING="$MISSING packages-try-remove"
 fi
 unsquashfs -cat "$SQ_SRC" var/lib/dpkg/status > "$TMP/dpkg-status" 2>/dev/null || true
-for p in synaptic network-manager-gnome network-manager-applet nm-connection-editor; do
+for p in synaptic network-manager-gnome network-manager-applet nm-connection-editor python3-pam; do
     if grep -q "^Package: $p\$" "$TMP/dpkg-status"; then
         echo "OK    paquete instalado: $p"
     else
@@ -318,7 +355,7 @@ for f in \
     home/msx/.openMSX/share/machines/MSX1_MSXCore.xml \
     home/msx/.openMSX/share/machines/MSX2_MSXCore.xml \
     home/msx/.openMSX/share/scripts/msx_menu.tcl \
-    home/msx/.local/bin/start-openmsx.sh \
+    usr/local/bin/start-openmsx.sh \
     home/msx/.openMSX/share/extensions/C-BIOS_Disk.xml \
     home/msx/.openMSX/share/systemroms/cbios_disk_034.rom \
     home/msx/.openMSX/share/systemroms/zerobas-main-eu.rom \

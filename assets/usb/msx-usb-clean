@@ -1,18 +1,20 @@
 #!/bin/bash
-# Borra la carpeta que dejo una memoria USB en msx-media cuando ya no esta
-# montada. Se ejecuta de forma diferida desde msx-usb-umount, porque al
-# desconectar systemd puede tardar en desmontar y el rmdir inmediato falla.
+# Borra la carpeta que dejo una memoria USB o disco local en MSXMEDIA cuando
+# ya no esta montada. Se ejecuta de forma diferida desde msx-usb-umount,
+# porque al desconectar systemd puede tardar en desmontar y el rmdir inmediato
+# falla.
 set -u
 export PATH=/usr/sbin:/usr/bin:/sbin:/bin
 export LANG=C
 
-BASE="${MSX_MEDIA_DIR:-/home/msx/msx-media}"
+BASE=$(head -n 1 /etc/msxcore/media-dir 2>/dev/null || true)
+[ -n "$BASE" ] || BASE="/home/msx/msx-media"
 t="${1:-}"
 [ -n "$t" ] || exit 0
 
-# Nunca tocar las carpetas de datos ni la raiz
+# Nunca tocar las carpetas de datos, LOCALDISK ni la raiz
 case "$t" in
-    "$BASE"|"$BASE/ROM"|"$BASE/CAS"|"$BASE/DSK"|"$BASE/UTILES"|"$BASE/SYSBIOS") exit 0 ;;
+    "$BASE"|"$BASE/ROM"|"$BASE/CAS"|"$BASE/DSK"|"$BASE/UTILES"|"$BASE/SYSBIOS"|"$BASE/LOCALDISK") exit 0 ;;
     "$BASE"/*) ;;
     *) exit 0 ;;
 esac

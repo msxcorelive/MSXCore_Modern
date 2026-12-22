@@ -1,10 +1,12 @@
 #!/bin/bash
-# Desmonta una memoria USB y retira la carpeta vacia que dejo en msx-media
+# Desmonta una memoria USB o un disco local y retira la carpeta vacia que
+# dejo dentro de MSXMEDIA (o de MSXMEDIA/LOCALDISK).
 set -u
 export PATH=/usr/sbin:/usr/bin:/sbin:/bin
 export LANG=C
 
-BASE="${MSX_MEDIA_DIR:-/home/msx/msx-media}"
+BASE=$(head -n 1 /etc/msxcore/media-dir 2>/dev/null || true)
+[ -n "$BASE" ] || BASE="/home/msx/msx-media"
 DEV="${1:-}"
 [ -n "$DEV" ] || exit 0
 base="${DEV##*/}"
@@ -26,10 +28,11 @@ targets=$( { awk -v d="/dev/$base" '
 
 "${SYSTEMD_UMOUNT:-/usr/bin/systemd-umount}" "$DEV" >/dev/null 2>&1 || true
 
-# Solo se borran las carpetas de memorias, nunca las de datos ni la raiz
+# Solo se borran las carpetas de memorias/discos, nunca las de datos,
+# LOCALDISK ni la raiz de MSXMEDIA
 for t in $targets; do
     case "$t" in
-        "$BASE"|"$BASE/ROM"|"$BASE/CAS"|"$BASE/DSK"|"$BASE/UTILES"|"$BASE/SYSBIOS") continue ;;
+        "$BASE"|"$BASE/ROM"|"$BASE/CAS"|"$BASE/DSK"|"$BASE/UTILES"|"$BASE/SYSBIOS"|"$BASE/LOCALDISK") continue ;;
         "$BASE"/*) ;;
         *) continue ;;
     esac

@@ -19,7 +19,7 @@ extension use free firmware (zerobas, C-BIOS and C-BIOS Disk).
 | Disk support | `C-BIOS_Disk` extension with C-BIOS Disk ROM (`cbios_disk_034.rom`) for `.dsk`, `.dmk`, `.fdi` |
 | Desktop | LXDE + LightDM autologin, LXPanel (System theme), PCManFM, LXTerminal, Mousepad, LXPolkit |
 | Wallpaper | MSXCore background stretched to fill the whole screen |
-| File manager | PCManFM opens in `MSXMEDIA`; when it opens (and at session start) openMSX 22 launches automatically in fullscreen |
+| File manager | The `MSXMEDIA` shortcut opens the MSXMEDIA folder in PCManFM; at session start only openMSX 22 launches automatically in fullscreen |
 | Wait cursor | MSXCore cursor theme: the approved icon with its orange cursor blinking (slow for generic wait, fast while working) |
 | Docs folder | `Docs/` on the desktop with a user guide in English (`README.md`) and Spanish (`README.es.md`) |
 | File associations | Double-click MSX files in PCManFM to open them with openMSX 22 (`msx-open`) |
@@ -28,10 +28,10 @@ extension use free firmware (zerobas, C-BIOS and C-BIOS Disk).
 | App manager | Synaptic (`synaptic`) with a panel launcher |
 | Network tools | NetworkManager tray applet (`nm-applet`) and Network Connections (`nm-connection-editor`) to configure wired and Wi-Fi adapters, with a panel launcher |
 | Language | System and installer UI default to English (`en_US.UTF-8`); Spanish (`es_ES.UTF-8`) is available in the installer language list |
-| Shared folder | FAT32 `MSXMEDIA` partition in the USB `.img`, also shared over SMB (guest read/write) |
-| Web manager | `http://msxcore.local/` with basic auth (`msx` / `msxcore`) to manage `MSXMEDIA` files from a browser |
-| USB devices | udev auto-mount of `MSXMEDIA` and other USB sticks as subfolders; NTFS via kernel `ntfs3` |
-| Media folder | `ROM/`, `CAS/`, `DSK/`, `UTILES/` and `SYSBIOS/` (user machines and ROMs) |
+| Shared folder | FAT32 `MSXMEDIA` partition in the USB `.img`; live Samba share is guest read/write as `msx`, installed system requires the user created by the installer |
+| Web manager | `http://msxcore.local/` to manage `MSXMEDIA` files; live login `msx` / `msxcore`, installed system login is the user created by the installer |
+| USB and local disks | udev auto-mount of `MSXMEDIA` and other USB sticks as subfolders; NTFS via kernel `ntfs3`; local HDD/SSD partitions are mounted under `MSXMEDIA/LOCALDISK` |
+| Media folder | `ROM/`, `CAS/`, `DSK/`, `UTILES/`, `SYSBIOS/` (user machines and ROMs) and `LOCALDISK/` (local HDD/SSD partitions) |
 
 ## Downloads
 
@@ -57,11 +57,12 @@ explained below.
   the desktop/panel launcher, or run `sudo calamares`). The installer erases
   the selected disk and installs MSXCore Modern on it.
 - **Live session:** boot the `.iso` or the `.img` and wait for the LXDE desktop.
-  PCManFM opens in `MSXMEDIA` and openMSX 22 starts automatically in
-  fullscreen (F11/Alt+Enter toggles it); press F8 for the MSXCore menu. The
-  bottom panel uses the desktop System theme and has buttons for `MSXMEDIA`,
-  `openMSX 22`, `Install MSXCore`, PCManFM, Firefox ESR, Synaptic Package
-  Manager and Network Connections.
+  Only openMSX 22 starts automatically in fullscreen (F11/Alt+Enter toggles
+  it); press F8 for the MSXCore menu. The `MSXMEDIA` shortcut only opens the
+  MSXMEDIA folder in PCManFM, and the `openMSX 22` shortcut only starts
+  openMSX. The bottom panel uses the desktop System theme and has buttons for
+  `MSXMEDIA`, `openMSX 22`, `Install MSXCore`, PCManFM, Firefox ESR, Synaptic
+  Package Manager and Network Connections.
 - **USB stick with data:** use `msxcore-modern-amd64.img`. It contains the
   `MSXMEDIA` FAT32 partition, mounted at `/home/msx/msx-media`, so you can
   copy ROMs/CAS/DSK files from any computer (Windows, macOS, Linux) and use
@@ -121,16 +122,21 @@ session). The desktop stretch-fills the MSXCore Modern wallpaper and includes:
 - Binary: `/opt/openmsx22/bin/openmsx`; wrapper `/usr/bin/openmsx` exports
   `OPENMSX_SYSTEM_DATA=/opt/openmsx22/share`.
 - User data: `/home/msx/.openMSX/share` (openMSX default on Linux).
+- At session start, `/usr/local/bin/msx-session-autostart` launches only
+  openMSX 22 in fullscreen (it does not open PCManFM/MSXMEDIA). The `MSXMEDIA`
+  shortcut (`/usr/local/bin/msx-open-media`) only opens the MSXMEDIA folder in
+  PCManFM, and the `openMSX 22` shortcut (`/usr/local/bin/start-openmsx.sh`)
+  only starts openMSX.
 - The desktop *openMSX 22* shortcut runs
-  `/home/msx/.local/bin/start-openmsx.sh` directly on double click (no
+  `/usr/local/bin/start-openmsx.sh` directly on double click (no
   confirmation dialog): it raises the ALSA volume to 100%
   (openMSX then keeps its own level), synchronises `MSXMEDIA/SYSBIOS`, and
   starts `MSX1_MSXCore` with the F8 menu, switching automatically to
   fullscreen after 5 seconds (F11/Alt+Enter toggles it). It uses software GL
   if the machine has no working GLX.
-- Opening `MSXMEDIA` (from the desktop/panel icon or at session start) opens
-  the folder in PCManFM and launches openMSX 22 in fullscreen if no instance is
-  already running.
+- Opening `MSXMEDIA` (from the desktop/panel icon) opens the folder in
+  PCManFM and does not launch openMSX; use the `openMSX 22` shortcut or the
+  session autostart for the emulator.
 - **F8 only** opens the MSXCore menu: *MSX1 zerobas (default)*, *MSX2 C-BIOS*,
   *Reset MSX*, *Close menu* (no *General Menu* entry). If `MSXMEDIA/SYSBIOS`
   contains machines, a *More machines* submenu lists them and tags `MSXMEDIA`
@@ -159,59 +165,65 @@ controller with C-BIOS Disk ROM on `MSX1_MSXCore`.
 ### MSXMEDIA and SYSBIOS
 
 The FAT32 `MSXMEDIA` partition (or, on an installed system, the directory
-`/home/msx/msx-media`) contains:
+`/home/<user>/msx-media` of the user created by Calamares) contains:
 
-- `ROM/` — cartridge ROMs
-- `CAS/` — tapes
-- `DSK/` — disk images
-- `UTILES/` — other files (also the default Documents/Downloads folder)
-- `SYSBIOS/` — user machines: `machines/` (`*.xml` and optional subfolders)
+- `ROM/` - cartridge ROMs
+- `CAS/` - tapes
+- `DSK/` - disk images
+- `UTILES/` - other files (also the default Documents/Downloads folder)
+- `SYSBIOS/` - user machines: `machines/` (`*.xml` and optional subfolders)
   and `systemroms/` (ROMs). An example free machine, RainBIOS MSX1, is
   included. Every file in `SYSBIOS/machines` is linked into
   `~/.openMSX/share/machines`, and `SYSBIOS/systemroms` into
   `~/.openMSX/share/systemroms/SYSBIOS` when openMSX or the desktop starts.
   Use the F8 *More machines* submenu after adding files.
+- `LOCALDISK/` - local HDD/SSD partitions (SATA, NVMe, virtio...) mounted
+  automatically as subfolders named after their label or device, excluding
+  the system/root disk, ESP, swap and live-boot `persistence`. When a local
+  disk is unplugged its empty mount folder is removed.
 
-On live boot, udev mounts the partition labelled `MSXMEDIA` at
+On live boot, udev mounts the USB partition labelled `MSXMEDIA` at
 `/home/msx/msx-media`. Any other USB partition or superfloppy stick is mounted
 as a subfolder of `/home/msx/msx-media` named after its label (for example
-`/home/msx/msx-media/JUEGOS`). NTFS uses the kernel `ntfs3` driver with
-read/write; if the volume is dirty (for example Windows Fast Startup), it is
-retried read-only. Unplugging removes the mount and cleans the empty folder;
-`msx-media-cleanup.service` removes leftover empty folders on boot.
+`/home/msx/msx-media/JUEGOS`). On the installed system the active folder is
+the installed user's own `/home/<user>/msx-media`; a USB stick labelled
+`MSXMEDIA` is mounted there as `USB-MSXMEDIA` so it does not hide the local
+folder. NTFS uses the kernel `ntfs3` driver with read/write; if the volume is
+dirty (for example Windows Fast Startup), it is retried read-only. Unplugging
+removes the mount and cleans the empty folder; `msx-media-cleanup.service`
+removes leftover empty folders on boot.
 
 ### Samba share
 
-`smbd`, `nmbd` and `avahi-daemon` are enabled. `smb.conf` exposes `MSXMEDIA`
-as a guest-writable share (files are written as user `msx`):
+`smbd`, `nmbd` and `avahi-daemon` are enabled. On the live image `smb.conf`
+exposes `MSXMEDIA` as a guest-writable share (files are written as user `msx`).
+On the installed system the share uses `security = user` with no guest access:
+log in with the user created during installation and its password, and the
+share shows that user's `/home/<user>/msx-media` folder.
 
 - Windows: `\\MSXCORE\MSXMEDIA` or `\\msxcore.local\MSXMEDIA`
 - Linux/macOS: `smb://msxcore.local/MSXMEDIA`
 
-If Windows 10/11 refuses guest access, enable *Allow insecure guest logons*
-or use the web manager. The share is intended for the local network only.
+The share is intended for the local network only.
 
 ### Web manager
 
-`msxweb.service` runs `msxweb.py` (Flask + Waitress) on port 80 as user `msx`.
-Open one of these from any device on the same network:
+`msxweb.service` runs `msxweb.py` (Flask + Waitress) on port 80. On the live
+image it runs as user `msx` and uses HTTP basic auth with `msx` / `msxcore`.
+On the installed system it runs as the user created by the installer, serves
+that user's `/home/<user>/msx-media` folder and validates that user's system
+password with PAM (no fixed `msxcore` password). Open one of these from any
+device on the same network:
 
 - `http://msxcore.local/` (mDNS/Avahi)
 - `http://<IP-of-the-MSXCore-machine>/`
 
-Default credentials: user `msx`, password `msxcore` (HTTP basic auth).
 The web manager lists, uploads, downloads, renames, deletes and creates
-folders, and edits small text files inside `/home/msx/msx-media`. It refuses
-paths outside that folder and rejects symlink escapes. It is protected only
-by the default password over plain HTTP, so keep it on a trusted LAN and
-change the password with a systemd drop-in if needed:
-
-```bash
-sudo systemctl edit msxweb.service
-# [Service]
-# Environment=MSXWEB_PASSWORD=nueva-clave
-sudo systemctl restart msxweb.service
-```
+folders, and edits small text files inside the active `msx-media` folder. It
+refuses paths outside that folder and rejects symlink escapes. It is protected
+only by basic auth over plain HTTP, so keep it on a trusted LAN and change the
+system password with `passwd` if needed (in the live image, use a systemd
+drop-in for `MSXWEB_PASSWORD` on `msxweb.service`).
 
 ## Installer (Calamares)
 
@@ -237,20 +249,27 @@ no polkit prompt is needed; LXPolkit is also started in the session), choose
 The installer erases the selected disk. On the installed system:
 
 - The user created in step 4 has `sudo` and logs in automatically to LXDE via
-  LightDM (the live `msx` account keeps running Samba, udev automount and the
-  web server, with its password locked and without sudo).
-- `/home/<user>/msx-media` is a symlink to `/home/msx/msx-media` and
-  `/home/<user>/.openMSX` is a symlink to `/home/msx/.openMSX`, so the chosen
-  user and the services share the same media folder and openMSX data.
+  LightDM. The live `msx` account has its password locked, shell set to
+  `nologin`, no sudo/sudoers entry and no supplementary/privileged groups, so
+  control of the system belongs to the installed user.
+- `/home/<user>/msx-media` and `/home/<user>/.openMSX` are real folders owned
+  by the installed user (copied from the live data, not symlinks). udev
+  automount, Samba and the web manager all use `/etc/msxcore/user` and
+  `/etc/msxcore/media-dir`, which point to the installed user and their
+  folder. Local HDD/SSD partitions appear in `/home/<user>/msx-media/LOCALDISK`.
+- Samba on the installed system requires the installed user's name and
+  password (no guest access) and shows their `msx-media` folder. The Calamares
+  job `msxcore-network` registers that password in Samba's passdb during
+  installation (the password is not stored in any file).
+- The web manager on the installed system runs as the installed user, serves
+  their `msx-media` folder and authenticates with their system password via
+  PAM (`/etc/pam.d/msxweb`, `python3-pam`).
 - Calamares, `live-boot`, `live-config` and the other live-only packages are
   removed; the *Install MSXCore* shortcut is removed from the desktop, panel
   and applications. The desktop `Docs` folder, `MSXCore` cursor theme and
   desktop settings are kept for the installed user. Firefox ESR, Synaptic and
   the network tools (NetworkManager applet and Network Connections) remain
   installed.
-- `MSXMEDIA` lives in `/home/msx/msx-media` on the installed root filesystem
-  (and can still be populated from Samba, the web manager or a `MSXMEDIA`
-  labelled USB stick).
 - The maintenance console on tty2 uses the installed user account.
 
 The Calamares configuration is in `assets/calamares/` and is copied to
@@ -271,7 +290,7 @@ sudo ./tools/make-usb-img.sh       # builds msxcore-modern-amd64.img + .sha256
 ```
 
 `tools/make-usb-img.sh` creates the FAT32 `MSXMEDIA` partition with
-`ROM/CAS/DSK/UTILES/SYSBIOS` and the RainBIOS example. Set `DATA_MB` to change
+`ROM/CAS/DSK/UTILES/SYSBIOS/LOCALDISK` and the RainBIOS example. Set `DATA_MB` to change
 its size (default 1024 MiB):
 
 ```bash
@@ -357,12 +376,13 @@ assets/
   machines/                  MSX1_MSXCore.xml, MSX2_MSXCore.xml
   samba/                     smb.conf
   scripts/                   msx-open.sh, msx-sysbios.sh, msx-open-media.sh,
+                             msx-session-autostart.sh, start-openmsx.sh,
                              msx-mirror-displays.sh, msxcore-postinstall.sh,
                              msxcore-installer.sh, msx_menu.tcl
   sysbios/                   example user machine (RainBIOS MSX1)
   systemroms/                free ROMs (zerobas, C-BIOS, C-BIOS Disk)
-  udev/                      USB automount rules
-  usb/                       USB mount/umount/cleanup helpers
+  udev/                      automount rules for USB and local HDD/SSD partitions
+  usb/                       USB/local mount/umount/cleanup helpers
   web/                       msxweb.py
 vendor/openmsx22/            official openMSX 22.0 Linux x86_64 zip
 vendor/usbutils/             usbutils .deb for lsusb
@@ -383,6 +403,10 @@ tools/                       image builder, verifier, QEMU tests, release script
 | openMSX user data | `/home/msx/.openMSX/share` |
 | openMSX profiles | `MSX1_MSXCore`, `MSX2_MSXCore` |
 | Boot menus | syslinux (BIOS) and GRUB (UEFI), 5 s timeout |
+
+On an installed system the desktop, console, web manager and Samba all use the
+user created in Calamares and its password, and the media folder is
+`/home/<user>/msx-media`; the live `msx` account is locked and has no sudo.
 
 ## Licenses
 

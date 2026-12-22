@@ -1,10 +1,14 @@
 #!/usr/bin/env python3
-"""MSXCore Modern: simple web manager for the MSXMEDIA partition.
+"""MSXCore Modern: simple web manager for the MSXMEDIA folder.
 
 Served by waitress on port 80 (systemd service msxweb.service). It can list,
 upload, download, rename, delete, create folders and edit text files inside
-/home/msx/msx-media. It does not allow escaping that folder (absolute paths,
-'..' and symbolic links are checked).
+MSXWEB_ROOT (the MSXMEDIA folder of the active user). It does not allow
+escaping that folder (absolute paths, '..' and symbolic links are checked).
+
+Authentication is HTTP basic: on the live image it uses MSXWEB_USER and
+MSXWEB_PASSWORD; on an installed system (MSXWEB_PAM=1) it checks the system
+account password with PAM (service MSXWEB_PAM_SERVICE, default "msxweb").
 """
 
 import hmac
@@ -21,6 +25,8 @@ from flask import Flask, Response, abort, redirect, render_template_string, requ
 ROOT = Path(os.environ.get("MSXWEB_ROOT", "/home/msx/msx-media")).resolve()
 WEB_USER = os.environ.get("MSXWEB_USER", "msx")
 WEB_PASSWORD = os.environ.get("MSXWEB_PASSWORD", "msxcore")
+PAM_MODE = os.environ.get("MSXWEB_PAM", "").strip().lower() in ("1", "true", "yes", "on")
+PAM_SERVICE = os.environ.get("MSXWEB_PAM_SERVICE", "msxweb")
 
 TEXT_EXT = {".txt", ".md", ".bas", ".asm", ".c", ".h", ".cfg", ".conf", ".ini",
             ".json", ".xml", ".tcl", ".sh", ".py", ".log", ".csv", ".dtd"}
@@ -55,12 +61,44 @@ def relative(path: Path) -> str:
     return "" if value == "." else value
 
 
+def pam_check(username: str, password: str) -> bool:
+    try:
+        import PAM
+    except Exception:
+        return False
+
+    def pam_conv(auth, query_list, user_data):
+        responses = []
+        for query, query_type in query_list:
+            if query_type in (PAM.PAM_PROMPT_ECHO_OFF, PAM.PAM_PROMPT_ECHO_ON):
+                responses.append((password, 0))
+            elif query_type in (PAM.PAM_ERROR_MSG, PAM.PAM_TEXT_INFO):
+                responses.append(("", 0))
+            else:
+                return None
+        return responses
+
+    try:
+        auth = PAM.pam()
+        auth.start(PAM_SERVICE)
+        auth.set_item(PAM.PAM_USER, username)
+        auth.set_item(PAM.PAM_CONV, pam_conv)
+        auth.authenticate()
+        auth.acct_mgmt()
+        return True
+    except Exception:
+        return False
+
+
 def check_auth() -> bool:
     auth = request.authorization
     if not auth or not auth.username or auth.password is None:
         return False
-    return (hmac.compare_digest(auth.username, WEB_USER)
-            and hmac.compare_digest(auth.password, WEB_PASSWORD))
+    if not hmac.compare_digest(auth.username, WEB_USER):
+        return False
+    if PAM_MODE:
+        return pam_check(auth.username, auth.password)
+    return hmac.compare_digest(auth.password, WEB_PASSWORD)
 
 
 def requires_auth(view):

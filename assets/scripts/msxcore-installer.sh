@@ -22,6 +22,26 @@ fail() {
 
 [ -x "$CALAMARES" ] || fail "$CALAMARES not found"
 
+SUDO=""
+[ "$(id -u)" = "0" ] || SUDO="sudo -n"
+
+# Antes de abrir el instalador se desmontan los discos locales que se hayan
+# podido montar en MSXMEDIA/LOCALDISK durante la sesion live, para que
+# Calamares pueda reparticionar sin dispositivos ocupados.
+unmount_localdisks() {
+    local media ldir m
+    media=$(head -n 1 /etc/msxcore/media-dir 2>/dev/null || true)
+    [ -n "$media" ] || media="/home/msx/msx-media"
+    ldir="$media/LOCALDISK"
+    [ -d "$ldir" ] || return 0
+    $SUDO findmnt -rn -o TARGET 2>/dev/null | grep -F "$ldir/" | sort -r | \
+    while IFS= read -r m; do
+        [ -n "$m" ] || continue
+        $SUDO umount "$m" >/dev/null 2>&1 || $SUDO umount -l "$m" >/dev/null 2>&1 || true
+    done
+}
+unmount_localdisks
+
 if [ "$(id -u)" = "0" ]; then
     exec "$CALAMARES"
 fi

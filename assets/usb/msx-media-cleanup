@@ -1,9 +1,10 @@
 #!/bin/bash
-# Limpia carpetas residuales en la particion MSXMEDIA al arrancar.
+# Limpia carpetas residuales en la particion MSXMEDIA al arrancar (live).
 #
 # Se conservan:
 #   - las carpetas de datos por defecto (ROM, CAS, DSK, UTILES, SYSBIOS)
-#   - las carpetas que son un punto de montaje activo (memoria USB conectada)
+#   - LOCALDISK (discos HDD/SSD locales montados automaticamente)
+#   - las carpetas que son un punto de montaje activo (memoria/disco montado)
 #   - las carpetas que tienen cualquier contenido
 # Solo se borran carpetas VACIAS que no encajan en lo anterior: restos que
 # dejan las memorias USB montadas en ejecuciones anteriores.
@@ -11,7 +12,12 @@ set -u
 export PATH=/usr/sbin:/usr/bin:/sbin:/bin
 export LANG=C
 
-BASE="${MSX_MEDIA_DIR:-/home/msx/msx-media}"
+# En el sistema instalado MSXMEDIA es una carpeta del sistema raiz (no la
+# particion FAT32 live) y no hay restos de montajes que limpiar.
+[ -e /etc/msxcore/installed ] && exit 0
+
+BASE=$(head -n 1 /etc/msxcore/media-dir 2>/dev/null || true)
+[ -n "$BASE" ] || BASE="/home/msx/msx-media"
 
 # MSXMEDIA la monta udev al detectar el USB. Hasta que sea un montaje real de
 # tipo vfat, /home/msx/msx-media es una carpeta del sistema raiz: no se toca.
@@ -29,9 +35,9 @@ for d in "$BASE"/*/; do
     [ -d "$d" ] || continue
     name=$(basename "$d")
 
-    # Carpetas de datos del sistema: nunca se tocan
+    # Carpetas de datos del sistema y LOCALDISK: nunca se tocan
     case "$name" in
-        ROM|CAS|DSK|UTILES|SYSBIOS) continue ;;
+        ROM|CAS|DSK|UTILES|SYSBIOS|LOCALDISK) continue ;;
     esac
 
     # Memoria montada en este momento: se conserva

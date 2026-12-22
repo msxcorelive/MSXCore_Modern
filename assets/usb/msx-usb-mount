@@ -4,16 +4,25 @@ set -u
 export PATH=/usr/sbin:/usr/bin:/sbin:/bin
 export LANG=C
 
-BASE="${MSX_MEDIA_DIR:-/home/msx/msx-media}"
+BASE=$(head -n 1 /etc/msxcore/media-dir 2>/dev/null || true)
+[ -n "$BASE" ] || BASE="/home/msx/msx-media"
+MSX_USER=$(head -n 1 /etc/msxcore/user 2>/dev/null || true)
+[ -n "$MSX_USER" ] || MSX_USER="msx"
+OWNER_UID=$(id -u "$MSX_USER" 2>/dev/null || echo 1000)
+OWNER_GID=$(id -g "$MSX_USER" 2>/dev/null || echo 1000)
 DEV="${1:-}"
 [ -n "$DEV" ] || exit 0
 DEVNAME="${DEV##*/}"
 
-# En el arranque, la particion MSXMEDIA puede tardar un momento en montarse.
-# Se espera antes de crear la carpeta para que no quede debajo de ella y
-# desaparezca al montarse MSXMEDIA encima.
+# En el arranque live, la particion MSXMEDIA puede tardar un momento en
+# montarse. En un sistema instalado la carpeta MSXMEDIA ya es local, asi que
+# no hay que esperar ningun montaje.
+media_ready() {
+    [ -e /etc/msxcore/installed ] && [ -d "$BASE" ] && return 0
+    mountpoint -q "$BASE"
+}
 n=0
-while ! mountpoint -q "$BASE" && [ "$n" -lt 40 ]; do
+while ! media_ready && [ "$n" -lt 40 ]; do
     sleep 0.25
     n=$((n + 1))
 done
@@ -27,7 +36,7 @@ name=$(printf '%s' "$label" | tr -c 'A-Za-z0-9._-' '-' | sed -e 's/^[-.]*//' -e 
 # No tapar las carpetas de datos que ya hay en MSXMEDIA (FAT no distingue
 # mayusculas, asi que la comprobacion tambien las ignora)
 case "${name^^}" in
-    ROM|CAS|DSK|UTILES|SYSBIOS) name="USB-$name" ;;
+    ROM|CAS|DSK|UTILES|SYSBIOS|LOCALDISK) name="USB-$name" ;;
 esac
 
 # Si el nombre ya esta usado por otra memoria, se numera
@@ -42,7 +51,7 @@ while [ -e "$mp" ]; do
 done
 
 mkdir -p "$mp" 2>/dev/null || exit 1
-chown 1000:1000 "$mp" 2>/dev/null || true
+chown "$OWNER_UID:$OWNER_GID" "$mp" 2>/dev/null || true
 
 # Se recuerda el punto de montaje: al desconectar, systemd puede desmontar
 # antes de que corra la regla udev de "remove" y ya no apareceria en mountinfo.
@@ -61,11 +70,11 @@ ntfs=0
 case "$fs" in
     vfat|exfat)
         typeopt="--type=$fs"
-        opts="--options=uid=1000,gid=1000,umask=0000"
+        opts="--options=uid=$OWNER_UID,gid=$OWNER_GID,umask=0000"
         ;;
     ntfs|ntfs3)
         typeopt="--type=ntfs3"
-        opts="--options=uid=1000,gid=1000,umask=0000"
+        opts="--options=uid=$OWNER_UID,gid=$OWNER_GID,umask=0000"
         ntfs=1
         ;;
     ext4|ext3|ext2)
@@ -85,7 +94,7 @@ esac
 if [ "$ntfs" = 1 ]; then
     systemd-run --no-block --collect --on-active=6 \
         --unit="msx-usb-ro-$DEVNAME-$$" \
-        /bin/sh -c "mountpoint -q '$mp' || mount -t ntfs3 -o ro,uid=1000,gid=1000,umask=0000 '$DEV' '$mp'" \
+        /bin/sh -c "mountpoint -q '$mp' || mount -t ntfs3 -o ro,uid=$OWNER_UID,gid=$OWNER_GID,umask=0000 '$DEV' '$mp'" \
         >/dev/null 2>&1 || true
 fi
 

@@ -17,10 +17,13 @@ de disco usan firmware libre (zerobas, C-BIOS y C-BIOS Disk).
   arranca el sistema live y abre el instalador automaticamente. El sistema y
   el instalador usan ingles por defecto; el espanol esta disponible en la
   lista de idiomas del instalador.
-- Al iniciar sesion (automaticamente como usuario `msx`), se abre la carpeta
-  `MSXMEDIA` en PCManFM y **openMSX 22 arranca solo a pantalla completa** si
-  no habia ya una instancia. Pulsa `F11` o `Alt+Enter` para salir o volver a
-  pantalla completa; cierra openMSX para usar el escritorio con normalidad.
+- Al iniciar sesion (automaticamente como usuario `msx`), **solo openMSX 22
+  arranca automaticamente a pantalla completa** si no habia ya una instancia;
+  PCManFM/`MSXMEDIA` no se abre solo. Pulsa `F11` o `Alt+Enter` para salir o
+  volver a pantalla completa; cierra openMSX para usar el escritorio con
+  normalidad.
+- El acceso directo `MSXMEDIA` abre solo la carpeta `MSXMEDIA` en PCManFM; el
+  acceso directo `openMSX 22` arranca solo openMSX.
 - Iconos del escritorio: `MSXMEDIA`, `openMSX`, `Install MSXCore`, `Firefox`
   (Firefox ESR) y la carpeta **Docs** con esta guia en ingles (`README.md`) y
   espanol (`README.es.md`).
@@ -37,10 +40,10 @@ de disco usan firmware libre (zerobas, C-BIOS y C-BIOS Disk).
   `MSX2_MSXCore` (C-BIOS 0.29, V9938, 512 KiB).
 - La extension `C-BIOS_Disk` anade una controladora de disco WD2793 con la ROM
   de disco C-BIOS para imagenes `.dsk`, `.dmk` y `.fdi`.
-- Al pulsar el icono `MSXMEDIA` (o al iniciar la sesion) se abre la carpeta y
-  se lanza openMSX 22 a pantalla completa si no hay ya una instancia. Abrir
-  un archivo MSX compatible desde PCManFM tambien lo lanza a pantalla
-  completa.
+- Al pulsar el icono `MSXMEDIA` se abre solo la carpeta en PCManFM y no se
+  lanza openMSX. El icono `openMSX 22` (o el autostart de la sesion) lanza
+  openMSX 22 a pantalla completa. Abrir un archivo MSX compatible desde
+  PCManFM tambien lo lanza a pantalla completa.
 - openMSX 22 arranca sin ningun panel desplegado: la ventana *Quick Setup
   Editor* se desactiva en el `imgui.ini` inicial y la barra de menu superior
   se desvanece sola, dejando limpia la pantalla MSX.
@@ -69,16 +72,21 @@ resto de cursores se heredan de Adwaita.
 ## MSXMEDIA, SYSBIOS, Samba y gestor web
 
 `MSXMEDIA` es una particion FAT32 de la IMG montada en
-`/home/msx/msx-media`. Contiene `ROM/`, `CAS/`, `DSK/`, `UTILES/` y
-`SYSBIOS/` (maquinas y ROMs extra). Copia archivos desde cualquier sistema, o
-conecta otra memoria USB: aparece como una subcarpeta con el nombre de su
-etiqueta.
+`/home/msx/msx-media` en live (o la carpeta propia `/home/<usuario>/msx-media`
+del usuario instalado tras la instalacion). Contiene `ROM/`, `CAS/`, `DSK/`,
+`UTILES/`, `SYSBIOS/` (maquinas y ROMs extra) y `LOCALDISK/` (particiones de
+discos HDD/SSD locales montadas automaticamente). Copia archivos desde
+cualquier sistema, o conecta otra memoria USB: aparece como una subcarpeta con
+el nombre de su etiqueta.
 
-- **Samba:** `\\MSXCORE\MSXMEDIA` o `smb://msxcore.local/MSXMEDIA` (invitado
-  lectura/escritura, red local).
-- **Gestor web:** `http://msxcore.local/` o `http://<IP-del-equipo>/`,
-  usuario `msx`, contrasena `msxcore`. Lista, sube, descarga, renombra, borra
-  y edita archivos dentro de `MSXMEDIA`.
+- **Samba:** `\\MSXCORE\MSXMEDIA` o `smb://msxcore.local/MSXMEDIA`. En live
+  permite invitado lectura/escritura (red local). En el sistema instalado
+  exige el usuario creado por el instalador y su contrasena (sin invitado) y
+  muestra la carpeta `msx-media` de ese usuario.
+- **Gestor web:** `http://msxcore.local/` o `http://<IP-del-equipo>/`. En live
+  se entra con `msx` / `msxcore`; en el sistema instalado usa el usuario creado
+  por el instalador y su contrasena de sistema. Lista, sube, descarga,
+  renombra, borra y edita archivos dentro de la carpeta `MSXMEDIA` activa.
 - **Navegador:** Firefox ESR esta instalado y se puede iniciar desde el icono
   del escritorio, el panel inferior o el menu de aplicaciones.
 - **Aplicaciones:** Synaptic (`synaptic`) es el gestor grafico de paquetes
@@ -89,8 +97,11 @@ etiqueta.
   editar tarjetas de red cableada y adaptadores/perfiles Wi-Fi. Usalos para
   conectar el equipo a la red local y que Samba y el gestor web sean
   accesibles desde otros dispositivos.
-- **Memorias USB:** se montan automaticamente; NTFS usa el driver `ntfs3` del
-  kernel, con reintento en solo lectura si el volumen esta sucio.
+- **Memorias USB y discos locales:** las memorias USB se montan
+  automaticamente; NTFS usa el driver `ntfs3` del kernel, con reintento en
+  solo lectura si el volumen esta sucio. Las particiones de discos HDD/SSD
+  locales (excepto el disco del sistema) se montan automaticamente dentro de
+  `MSXMEDIA/LOCALDISK`.
 
 ## Instalar en el disco interno
 
@@ -106,21 +117,27 @@ etiqueta.
    otro nombre.
 4. Al terminar, Calamares copia el sistema live, instala GRUB, quita los
    paquetes live/Calamares y ejecuta `/usr/local/bin/msxcore-postinstall.sh`.
-   El usuario instalado obtiene inicio automatico en LXDE, `sudo`, sus propios
-   enlaces a `/home/msx/msx-media` y `/home/msx/.openMSX`, y conserva la
-   carpeta `Docs` en el escritorio. El acceso directo *Install MSXCore* se
-   elimina. Firefox ESR, Synaptic y las herramientas de red siguen instalados.
+   El usuario instalado obtiene inicio automatico en LXDE y `sudo`; el control
+   del sistema pasa a ese usuario, mientras la cuenta live `msx` queda
+   bloqueada, sin sudo y sin grupos privilegiados. El usuario instalado tiene
+   carpetas reales `/home/<usuario>/msx-media` y `/home/<usuario>/.openMSX` (no
+   enlaces simbolicos) y conserva la carpeta `Docs` en el escritorio. En el
+   sistema instalado Samba y el gestor web usan ese usuario y su contrasena y
+   muestran su carpeta. El acceso directo *Install MSXCore* se elimina.
+   Firefox ESR, Synaptic y las herramientas de red siguen instalados.
 
 ## Credenciales y consola
 
-| Uso | Usuario / contrasena |
-| --- | --- |
-| Escritorio live y consola de mantenimiento (`Ctrl+Alt+F2`, tty2) | `msx` / `msxcore` |
-| Gestor web | `msx` / `msxcore` |
-| Comparticion Samba `MSXMEDIA` | invitado (lectura/escritura en red local) |
+| Uso | Sistema live | Sistema instalado |
+| --- | --- | --- |
+| Escritorio y consola de mantenimiento (`Ctrl+Alt+F2`, tty2) | `msx` / `msxcore` | usuario creado por el instalador / su contrasena |
+| Gestor web | `msx` / `msxcore` | usuario creado por el instalador / su contrasena de sistema |
+| Comparticion Samba `MSXMEDIA` | invitado (lectura/escritura en red local) | usuario creado por el instalador / su contrasena |
 
-La cuenta live tiene `sudo` sin contrasena. Guarda copias de seguridad de los
-archivos que pongas en `MSXMEDIA`: el sistema raiz live es volatil.
+La cuenta live tiene `sudo` sin contrasena; en el sistema instalado la cuenta
+`msx` queda bloqueada, no puede iniciar sesion y no tiene sudo. Guarda copias
+de seguridad de los archivos que pongas en `MSXMEDIA`: el sistema raiz live es
+volatil.
 
 ## Notas y licencias
 
@@ -128,6 +145,7 @@ MSXCore Modern no redistribuye BIOS/ROMs propietarias de MSX. Consulta
 `SYSBIOS/README.txt` y los archivos de licencia incluidos en la imagen
 (zerobas BSD 2-Clause, C-BIOS 0.29, C-BIOS Disk 0.34, ejemplo RainBIOS BSD
 3-Clause; openMSX 22.0 se distribuye bajo GNU GPL; los paquetes Debian y el
-firmware mantienen sus propias licencias). La comparticion Samba y el gestor
-web usan credenciales por defecto sencillas y estan pensados solo para redes
-locales de confianza.
+firmware mantienen sus propias licencias). En el sistema live la comparticion
+Samba y el gestor web usan credenciales por defecto sencillas y estan pensados
+solo para redes locales de confianza; en el sistema instalado usan el usuario
+creado durante la instalacion.

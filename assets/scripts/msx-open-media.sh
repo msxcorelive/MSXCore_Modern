@@ -1,52 +1,34 @@
 #!/bin/bash
-# MSXCore Modern: abre el explorador de archivos (PCManFM) en MSXMEDIA y,
-# justo despues, carga openMSX 22 a pantalla completa. Se lanza desde el
-# autostart de LXDE y desde los accesos directos de la carpeta MSXMEDIA.
-# Si se arranco desde la entrada "Install MSXCore Modern" del menu de
-# arranque (parametro msxcore.installer=1), abre Calamares en su lugar.
+# MSXCore Modern: abre el explorador de archivos (PCManFM) en la carpeta
+# MSXMEDIA del usuario actual. Es el acceso directo/boton MSXMEDIA; no lanza
+# openMSX (para eso esta el lanzador openMSX 22 o el autostart de la sesion).
 set -u
+PATH="$PATH:/usr/sbin:/sbin:/usr/local/sbin"
 
-BASE="/home/msx/msx-media"
-n=0
-while [ "$n" -lt 12 ]; do
-    if mountpoint -q "$BASE" 2>/dev/null || [ -n "$(ls -A "$BASE" 2>/dev/null)" ]; then
-        break
+MEDIA=$(head -n 1 /etc/msxcore/media-dir 2>/dev/null || true)
+if [ -z "$MEDIA" ]; then
+    if [ -d "$HOME/msx-media" ]; then
+        MEDIA="$HOME/msx-media"
+    else
+        MEDIA="/home/msx/msx-media"
     fi
-    sleep 0.25
-    n=$((n + 1))
-done
-
-# Si no hay particion MSXMEDIA montada pero existe la carpeta en /, se usa.
-[ -d "$BASE" ] || mkdir -p "$BASE" 2>/dev/null || true
-
-# Aviso en el puerto serie (util para las pruebas automaticas en QEMU)
-if [ -w /dev/ttyS0 ]; then
-    echo "MSXCORE_LXDE_READY" > /dev/ttyS0 2>/dev/null || true
 fi
 
-# Entrada de instalacion del menu de arranque: Calamares a pantalla completa
-if grep -qw 'msxcore\.installer=1' /proc/cmdline 2>/dev/null; then
-    if [ -w /dev/ttyS0 ]; then
-        echo "MSXCORE_INSTALLER_MODE" > /dev/ttyS0 2>/dev/null || true
-    fi
-    exec /usr/local/bin/msxcore-installer
-fi
-
-# 1) Abrir la carpeta MSXMEDIA (la ventana queda disponible en el escritorio)
-pcmanfm "$BASE" >/dev/null 2>&1 &
-sleep 1
-
-# 2) Cargar openMSX 22 a pantalla completa si no hay ya una instancia
-openmsx_running() {
-    local p u
-    u="$(id -u)"
-    for p in /proc/[0-9]*; do
-        [ "$(cat "$p/comm" 2>/dev/null)" = "openmsx" ] || continue
-        [ "$(stat -c %u "$p" 2>/dev/null)" = "$u" ] && return 0
+if [ ! -e /etc/msxcore/installed ]; then
+    n=0
+    while [ "$n" -lt 40 ]; do
+        mountpoint -q "$MEDIA" 2>/dev/null && break
+        if ! blkid -o device -t LABEL=MSXMEDIA 2>/dev/null | grep -q .; then
+            break   # live ISO sin particion de datos MSXMEDIA
+        fi
+        sleep 0.25
+        n=$((n + 1))
     done
-    return 1
-}
-if ! openmsx_running; then
-    setsid /home/msx/.local/bin/start-openmsx.sh >/dev/null 2>&1 &
+fi
+[ -d "$MEDIA" ] || mkdir -p "$MEDIA" 2>/dev/null || true
+
+# Solo la ventana de PCManFM en la carpeta de medios del usuario.
+if command -v pcmanfm >/dev/null 2>&1; then
+    pcmanfm "$MEDIA" >/dev/null 2>&1 &
 fi
 exit 0

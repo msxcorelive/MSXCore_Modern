@@ -1,0 +1,135 @@
+#!/bin/bash
+# Monta una particion de disco local (HDD/SSD SATA, NVMe, virtio, etc.) como
+# una carpeta dentro de MSXMEDIA/LOCALDISK, con el nombre de su etiqueta o
+# del dispositivo. Se excluyen el disco de arranque/sistema y los medios USB
+# (esos los gestiona msx-usb-mount / msx-media-mount).
+set -u
+export PATH=/usr/sbin:/usr/bin:/sbin:/bin
+export LANG=C
+
+BASE=$(head -n 1 /etc/msxcore/media-dir 2>/dev/null || true)
+[ -n "$BASE" ] || BASE="/home/msx/msx-media"
+MSX_USER=$(head -n 1 /etc/msxcore/user 2>/dev/null || true)
+[ -n "$MSX_USER" ] || MSX_USER="msx"
+OWNER_UID=$(id -u "$MSX_USER" 2>/dev/null || echo 1000)
+OWNER_GID=$(id -g "$MSX_USER" 2>/dev/null || echo 1000)
+DEV="${1:-}"
+[ -n "$DEV" ] || exit 0
+DEVNAME="${DEV##*/}"
+
+# Durante la instalacion (sesion de arranque con msxcore.installer=1 o
+# Calamares en ejecucion) no se montan discos locales: Calamares crea y
+# formatea particiones en el disco destino y no deben quedar ocupadas.
+if grep -qw 'msxcore\.installer=1' /proc/cmdline 2>/dev/null \
+   || pgrep -x calamares >/dev/null 2>&1; then
+    exit 0
+fi
+
+# Si el dispositivo ya esta montado (raiz, /boot, /boot/efi, /home, etc.) no
+# se duplica dentro de MSXMEDIA.
+if findmnt -rn -S "$DEV" -o TARGET 2>/dev/null | grep -q .; then
+    exit 0
+fi
+DEVREAL=$(readlink -f "$DEV" 2>/dev/null || echo "$DEV")
+for mnt in / /boot /boot/efi /usr /var /home /var/lib; do
+    src=$(findmnt -no SOURCE "$mnt" 2>/dev/null || true)
+    [ -n "$src" ] || continue
+    if [ "$src" = "$DEV" ] || [ "$(readlink -f "$src" 2>/dev/null || echo "$src")" = "$DEVREAL" ]; then
+        exit 0
+    fi
+done
+
+# Particiones declaradas en fstab (raiz, /home, etc.) que aun no se hayan
+# montado en el momento del evento udev: no deben aparecer como disco extra.
+if [ -r /etc/fstab ]; then
+    uuid=$(blkid -o value -s UUID "$DEV" 2>/dev/null || true)
+    partuuid=$(blkid -o value -s PARTUUID "$DEV" 2>/dev/null || true)
+    if [ -n "$uuid" ] && grep -qE "^[^#]*UUID=\"?$uuid\"?" /etc/fstab 2>/dev/null; then
+        exit 0
+    fi
+    if [ -n "$partuuid" ] && grep -qE "^[^#]*PARTUUID=\"?$partuuid\"?" /etc/fstab 2>/dev/null; then
+        exit 0
+    fi
+    if grep -qE "^[[:space:]]*$DEV[[:space:]]" /etc/fstab 2>/dev/null; then
+        exit 0
+    fi
+fi
+
+# En el sistema instalado MSXMEDIA es una carpeta local. En live se espera a
+# que udev monte la particion MSXMEDIA (cuando existe) para no montar debajo
+# de la carpeta raiz oculta; si es un live ISO sin particion MSXMEDIA, la
+# carpeta /home/msx/msx-media es local y se puede usar directamente.
+if [ ! -e /etc/msxcore/installed ]; then
+    if ! mountpoint -q "$BASE" 2>/dev/null; then
+        if blkid -o device -t LABEL=MSXMEDIA 2>/dev/null | grep -q .; then
+            n=0
+            while [ "$n" -lt 60 ]; do
+                mountpoint -q "$BASE" 2>/dev/null && break
+                sleep 0.25
+                n=$((n + 1))
+            done
+            mountpoint -q "$BASE" 2>/dev/null || exit 0
+        fi
+        # Live ISO sin particion MSXMEDIA: usar la carpeta local.
+    fi
+fi
+
+LOCAL="$BASE/LOCALDISK"
+mkdir -p "$LOCAL" 2>/dev/null || exit 1
+chown "$OWNER_UID:$OWNER_GID" "$LOCAL" 2>/dev/null || true
+
+label="${ID_FS_LABEL:-}"
+name=$(printf '%s' "$label" | tr -c 'A-Za-z0-9._-' '-' | sed -e 's/^[-.]*//' -e 's/[-.]*$//')
+[ -n "$name" ] || name="$DEVNAME"
+
+mp="$LOCAL/$name"
+i=2
+while [ -e "$mp" ]; do
+    if [ -d "$mp" ] && ! mountpoint -q "$mp" && [ -z "$(ls -A "$mp" 2>/dev/null)" ]; then
+        break
+    fi
+    mp="$LOCAL/$name-$i"
+    i=$((i + 1))
+done
+
+mkdir -p "$mp" 2>/dev/null || exit 1
+chown "$OWNER_UID:$OWNER_GID" "$mp" 2>/dev/null || true
+
+mkdir -p /run/msx-usb 2>/dev/null || true
+printf '%s\n' "$mp" > "/run/msx-usb/$DEVNAME" 2>/dev/null || true
+
+fs="${ID_FS_TYPE:-}"
+[ -n "$fs" ] || fs=$(blkid -o value -s TYPE "$DEV" 2>/dev/null || true)
+
+typeopt=""
+opts=""
+ntfs=0
+case "$fs" in
+    vfat|exfat)
+        typeopt="--type=$fs"
+        opts="--options=uid=$OWNER_UID,gid=$OWNER_GID,umask=0000"
+        ;;
+    ntfs|ntfs3)
+        typeopt="--type=ntfs3"
+        opts="--options=uid=$OWNER_UID,gid=$OWNER_GID,umask=0000"
+        ntfs=1
+        ;;
+    ext4|ext3|ext2)
+        typeopt="--type=$fs"
+        opts="--options=noatime"
+        ;;
+    *)
+        exit 0
+        ;;
+esac
+
+"${SYSTEMD_MOUNT:-/usr/bin/systemd-mount}" --no-block --collect \
+    $typeopt $opts "$DEV" "$mp"
+
+if [ "$ntfs" = 1 ]; then
+    systemd-run --no-block --collect --on-active=6 \
+        --unit="msx-local-ro-$DEVNAME-$$" \
+        /bin/sh -c "mountpoint -q '$mp' || mount -t ntfs3 -o ro,uid=$OWNER_UID,gid=$OWNER_GID,umask=0000 '$DEV' '$mp'" \
+        >/dev/null 2>&1 || true
+fi
+exit 0
