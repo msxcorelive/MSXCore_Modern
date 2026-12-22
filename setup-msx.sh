@@ -752,6 +752,8 @@ chmod 755 /home/msx/.local/bin/start-openmsx.sh
 # Install MSXCore.desktop (en ingles).
 rm -f "/home/msx/Desktop/Instalar MSXCore.desktop" \
       "/etc/skel/Desktop/Instalar MSXCore.desktop" 2>/dev/null || true
+# Sin cache ni perfil de Firefox heredados de compilaciones/pruebas
+rm -rf /home/msx/.cache /home/msx/.config/mozilla /home/msx/.mozilla 2>/dev/null || true
 chmod 755 /home/msx/Desktop/*.desktop /etc/skel/Desktop/*.desktop 2>/dev/null || true
 
 # Cursores MSXCore como tema por defecto de Xcursor (GTK, Qt, LXDE)

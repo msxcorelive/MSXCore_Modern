@@ -215,7 +215,8 @@ no polkit prompt is needed; LXPolkit is also started in the session), choose
 2. **Language** and **keyboard**
 3. **Disk**: the default is *Erase disk* with a single `ext4` root partition;
    BIOS and UEFI installation are supported (Secure Boot disabled)
-4. **User**: full name, login name and password. The login name `msx` is
+4. **User**: full name, login name and password. Any non-empty password is
+   accepted (no dictionary or strength checks). The login name `msx` is
    reserved for the live/service account and is rejected by the installer;
    choose any other name.
 5. **Summary**

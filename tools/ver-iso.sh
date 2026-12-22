@@ -147,6 +147,8 @@ for spec in \
     "home/msx/.config/lxpanel/LXDE/panels/panel|id=firefox-esr.desktop" \
     "etc/default/locale|LANG=en_US.UTF-8" \
     "etc/calamares/branding/msxcore/show.qml|Installing MSXCore Modern" \
+    "etc/calamares/modules/users.conf|allowWeakPasswords: true" \
+    "etc/calamares/modules/users.conf|allowWeakPasswordsDefault: true" \
     "usr/local/bin/msxweb.py|MSXMEDIA Files" \
     "usr/share/applications/msxcore-media.desktop|Exec=/usr/local/bin/msx-open-media" \
     "home/msx/Desktop/MSXMEDIA.desktop|Exec=/usr/local/bin/msx-open-media" \
@@ -179,6 +181,13 @@ for spec in \
         MISSING="$MISSING contenido:$f"
     fi
 done
+
+if unsquashfs -cat "$SQ_SRC" etc/calamares/modules/users.conf 2>/dev/null | grep -qF 'libpwquality'; then
+    echo "FALTA: users.conf no deberia contener libpwquality"
+    MISSING="$MISSING users-sin-pwquality"
+else
+    echo "OK    users.conf sin libpwquality (cualquier contrasena no vacia)"
+fi
 
 echo "===== MENU F8, PANEL Y CURSORES ====="
 # El menu F8 ya no abre con la tecla Windows/Start ni tiene General Menu

@@ -230,9 +230,10 @@ intencionadamente corto:
 2. **Idioma** y **teclado**
 3. **Disco**: por defecto *Borrar disco* con una sola particion raiz `ext4`;
    soporta instalacion BIOS y UEFI (Secure Boot desactivado)
-4. **Usuario**: nombre completo, nombre de usuario y contrasena. El nombre de
-   usuario `msx` esta reservado para la cuenta live/servicios y el instalador
-   lo rechaza; elige otro nombre.
+4. **Usuario**: nombre completo, nombre de usuario y contrasena. Se acepta
+   cualquier contrasena no vacia (sin comprobacion de diccionario ni
+   fortaleza). El nombre de usuario `msx` esta reservado para la cuenta
+   live/servicios y el instalador lo rechaza; elige otro nombre.
 5. **Resumen**
 6. Instalacion: copia el sistema live, configura GRUB, quita los paquetes
    live/Calamares y ejecuta `/usr/local/bin/msxcore-postinstall.sh`
