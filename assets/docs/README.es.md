@@ -39,6 +39,9 @@ de disco usan firmware libre (zerobas, C-BIOS y C-BIOS Disk).
   se lanza openMSX 22 a pantalla completa si no hay ya una instancia. Abrir
   un archivo MSX compatible desde PCManFM tambien lo lanza a pantalla
   completa.
+- openMSX 22 arranca sin ningun panel desplegado: la ventana *Quick Setup
+  Editor* se desactiva en el `imgui.ini` inicial y la barra de menu superior
+  se desvanece sola, dejando limpia la pantalla MSX.
 - **F8** abre el menu de MSXCore: *MSX1 zerobas (default)*, *MSX2 C-BIOS*,
   *More machines* (si hay maquinas extra), *Reset MSX* y *Close menu*. No hay
   entrada *General Menu*; la tecla Windows/Inicio conserva su funcion normal

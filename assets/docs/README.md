@@ -38,6 +38,9 @@ extension use free firmware (zerobas, C-BIOS and C-BIOS Disk).
 - Clicking the `MSXMEDIA` icon (or starting the session) opens the folder and
   launches openMSX 22 in full screen when no instance is running. Opening a
   compatible MSX file from PCManFM also launches it in full screen.
+- openMSX 22 starts without any unfolded panel: the *Quick Setup Editor*
+  window is disabled in the initial `imgui.ini` and the top menu bar fades
+  out by itself, leaving the MSX screen clean.
 - **F8** opens the MSXCore menu: *MSX1 zerobas (default)*, *MSX2 C-BIOS*,
   *More machines* (when extra machines exist), *Reset MSX* and *Close menu*.
   There is no *General Menu* entry; the Windows/Start key keeps its normal

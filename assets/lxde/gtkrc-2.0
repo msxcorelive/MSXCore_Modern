@@ -1,0 +1,4 @@
+# MSXCore Modern: tema de cursores para aplicaciones GTK 2 (lxsession,
+# lxpanel, openbox-lxde...). GTK 3 lo lee de /etc/gtk-3.0/settings.ini.
+gtk-cursor-theme-name="MSXCore"
+gtk-cursor-theme-size=24

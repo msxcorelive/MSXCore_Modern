@@ -40,6 +40,41 @@ systemctl enable nmbd.service >/dev/null 2>&1 || true
 systemctl enable avahi-daemon.service >/dev/null 2>&1 || true
 systemctl enable getty@tty2.service >/dev/null 2>&1 || true
 
+# Escritorio, cursores y fondo: garantizar en el usuario instalado y en msx
+# los mismos ajustes que en /etc/skel (por si el home venia de una version
+# anterior o Calamares no copio algun fichero oculto).
+for home in /home/msx "/home/$USER_NAME" /etc/skel; do
+    [ -d "$home" ] || continue
+    [ -f "$home/.gtkrc-2.0" ] || cp /etc/skel/.gtkrc-2.0 "$home/.gtkrc-2.0" 2>/dev/null || true
+    [ -f "$home/.Xresources" ] || cp /etc/skel/.Xresources "$home/.Xresources" 2>/dev/null || true
+    dc="$home/.config/lxsession/LXDE/desktop.conf"
+    if [ ! -f "$dc" ] && [ -f /etc/skel/.config/lxsession/LXDE/desktop.conf ]; then
+        mkdir -p "$(dirname "$dc")"
+        cp /etc/skel/.config/lxsession/LXDE/desktop.conf "$dc"
+    fi
+    if [ -f "$dc" ]; then
+        sed -i -e '/^sNet\/CursorThemeName=/d' \
+               -e 's/^sGtk\/CursorThemeName=.*/sGtk\/CursorThemeName=MSXCore/' "$dc" 2>/dev/null || true
+        if ! grep -q '^sGtk/CursorThemeName=' "$dc" 2>/dev/null; then
+            sed -i '/^\[GTK\]/a sGtk/CursorThemeName=MSXCore' "$dc" 2>/dev/null || true
+        fi
+    fi
+    cfg="$home/.config/pcmanfm/LXDE"
+    if ! grep -qF 'wallpaper=/usr/share/backgrounds/msxcore-wallpaper.png' \
+            "$cfg/desktop-items-0.conf" 2>/dev/null; then
+        mkdir -p "$cfg"
+        cp /etc/skel/.config/pcmanfm/LXDE/desktop-items-0.conf \
+           "$cfg/desktop-items-0.conf" 2>/dev/null || true
+    fi
+    if ! grep -qF 'wallpaper=/usr/share/backgrounds/msxcore-wallpaper.png' \
+            "$cfg/pcmanfm.conf" 2>/dev/null; then
+        cp /etc/skel/.config/pcmanfm/LXDE/pcmanfm.conf \
+           "$cfg/pcmanfm.conf" 2>/dev/null || true
+    fi
+done
+chown -R msx:msx /home/msx/.config /home/msx/.gtkrc-2.0 \
+    /home/msx/.Xresources 2>/dev/null || true
+
 # El usuario elegido comparte MSXMEDIA y la configuracion de openMSX con la
 # cuenta msx (la usan el montaje udev, Samba y el servidor web).
 if [ "$USER_NAME" != "msx" ]; then

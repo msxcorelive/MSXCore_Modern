@@ -114,7 +114,7 @@ if ($missing) {
 
 Write-Step "Sincronizando $proj -> $LinuxDir"
 $src = ConvertTo-WslPath $proj
-Invoke-Wsl "mkdir -p '$LinuxDir' && rsync -a --delete --exclude=.git --exclude=download --exclude=config --exclude=cache --exclude=binary --exclude=chroot --exclude=.build --exclude=.test --exclude='msxcore-modern-*' '$src/' '$LinuxDir/'"
+Invoke-Wsl "mkdir -p '$LinuxDir' && rsync -a --delete --exclude=/.git --exclude=/download --exclude=/config --exclude=/cache --exclude=/binary --exclude=/chroot --exclude=/.build --exclude=/.test --exclude='/msxcore-modern-*' '$src/' '$LinuxDir/'"
 Write-Host '   Proyecto sincronizado (cache/ y chroot/ de Linux se conservan)'
 
 if ($Setup) {

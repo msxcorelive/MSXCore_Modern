@@ -55,7 +55,8 @@ for f in \
     opt/openmsx22/share/extensions/fmpac.xml \
     opt/openmsx22/share/systemroms/cbios-old/README \
     usr/local/bin/msxweb.py usr/local/bin/msx-open usr/local/bin/msx-sysbios \
-    usr/local/bin/msx-open-media usr/local/bin/msx-mirror-displays \
+    usr/local/bin/msx-open-media usr/local/bin/msx-session-init \
+    usr/local/bin/msx-mirror-displays \
     usr/local/bin/msxcore-postinstall.sh usr/local/bin/msxcore-installer \
     usr/local/bin/msx-volume-100.sh usr/local/bin/msx-usb-mount \
     usr/local/bin/msx-usb-umount usr/local/bin/msx-usb-clean \
@@ -87,6 +88,7 @@ for f in \
     usr/share/icons/hicolor/256x256/apps/msxcore-live.png \
     usr/share/icons/hicolor/512x512/apps/msxcore-live.png \
     usr/share/icons/MSXCore/cursor.theme \
+    usr/share/icons/MSXCore/default.theme \
     usr/share/icons/MSXCore/index.theme \
     usr/share/icons/MSXCore/cursors/wait \
     usr/share/icons/MSXCore/cursors/watch \
@@ -106,6 +108,9 @@ for f in \
     home/msx/.config/lxsession/LXDE/autostart \
     home/msx/.config/lxsession/LXDE/desktop.conf \
     home/msx/.gtk-bookmarks \
+    home/msx/.gtkrc-2.0 \
+    home/msx/.Xresources \
+    home/msx/.openMSX/share/imgui.ini \
     home/msx/Desktop/MSXMEDIA.desktop \
     home/msx/Desktop/openMSX.desktop \
     home/msx/Desktop/Instalar\ MSXCore.desktop \
@@ -113,6 +118,8 @@ for f in \
     home/msx/Desktop/Docs/README.es.md \
     etc/skel/.config/lxsession/LXDE/autostart \
     etc/skel/.config/lxsession/LXDE/desktop.conf \
+    etc/skel/.gtkrc-2.0 \
+    etc/skel/.Xresources \
     etc/skel/Desktop/MSXMEDIA.desktop \
     etc/skel/Desktop/Docs/README.md \
     etc/skel/Desktop/Docs/README.es.md; do
@@ -132,10 +139,16 @@ for spec in \
     "usr/share/applications/msxcore-media.desktop|Exec=/usr/local/bin/msx-open-media" \
     "home/msx/Desktop/MSXMEDIA.desktop|Exec=/usr/local/bin/msx-open-media" \
     "home/msx/.config/lxsession/LXDE/autostart|@lxpolkit" \
-    "home/msx/.config/lxsession/LXDE/desktop.conf|sNet/CursorThemeName=MSXCore" \
-    "etc/skel/.config/lxsession/LXDE/desktop.conf|sNet/CursorThemeName=MSXCore" \
-    "etc/xdg/lxsession/LXDE/desktop.conf|sNet/CursorThemeName=MSXCore" \
+    "home/msx/.config/lxsession/LXDE/autostart|msx-session-init" \
+    "home/msx/.config/lxsession/LXDE/desktop.conf|sGtk/CursorThemeName=MSXCore" \
+    "etc/skel/.config/lxsession/LXDE/desktop.conf|sGtk/CursorThemeName=MSXCore" \
+    "etc/xdg/lxsession/LXDE/desktop.conf|sGtk/CursorThemeName=MSXCore" \
+    "home/msx/.gtkrc-2.0|gtk-cursor-theme-name=\"MSXCore\"" \
+    "home/msx/.Xresources|Xcursor.theme: MSXCore" \
     "etc/gtk-3.0/settings.ini|gtk-cursor-theme-name=MSXCore" \
+    "usr/share/icons/MSXCore/default.theme|Inherits=MSXCore" \
+    "usr/local/bin/msx-session-init|--set-wallpaper" \
+    "home/msx/.openMSX/share/imgui.ini|showQuickSetupEditor=0" \
     "home/msx/.openMSX/share/scripts/msx_menu.tcl|bind F8 msxmenu::open" \
     "home/msx/.config/pcmanfm/LXDE/desktop-items-0.conf|wallpaper_mode=stretch" \
     "home/msx/.config/pcmanfm/LXDE/pcmanfm.conf|wallpaper_mode=stretch" \
@@ -174,13 +187,27 @@ for needle in 'background=1' 'backgroundfile='; do
         echo "OK    panel sin $needle"
     fi
 done
-# Xcursor usa el tema MSXCore por defecto (alternativa x-cursor-theme)
-if grep -qE 'etc/alternatives/x-cursor-theme -> /usr/share/icons/MSXCore/cursor.theme' "$TMP/sq.txt"; then
-    echo "OK    x-cursor-theme apunta a MSXCore"
+# Xcursor usa el tema MSXCore por defecto (alternativa x-cursor-theme).
+# default.theme hereda de MSXCore: asi el tema "default" de libXcursor
+# resuelve al cursor de espera MSXCore y no a Adwaita/DMZ-White.
+if grep -qE 'etc/alternatives/x-cursor-theme -> /usr/share/icons/MSXCore/default.theme' "$TMP/sq.txt" \
+   && unsquashfs -cat "$SQ_SRC" usr/share/icons/MSXCore/default.theme 2>/dev/null | grep -qF 'Inherits=MSXCore'; then
+    echo "OK    x-cursor-theme apunta a MSXCore (default.theme)"
 else
-    echo "FALTA: x-cursor-theme no apunta a /usr/share/icons/MSXCore/cursor.theme"
+    echo "FALTA: x-cursor-theme no apunta a /usr/share/icons/MSXCore/default.theme"
     MISSING="$MISSING alternativa-xcursor"
 fi
+# lxsession solo lee sGtk/CursorThemeName; sNet/ era la clave erronea
+for f in home/msx/.config/lxsession/LXDE/desktop.conf \
+         etc/skel/.config/lxsession/LXDE/desktop.conf \
+         etc/xdg/lxsession/LXDE/desktop.conf; do
+    if unsquashfs -cat "$SQ_SRC" "$f" 2>/dev/null | grep -qF 'sNet/CursorThemeName'; then
+        echo "FALTA: $f conserva sNet/CursorThemeName"
+        MISSING="$MISSING cursor-snet:$f"
+    else
+        echo "OK    $f sin sNet/CursorThemeName"
+    fi
+done
 
 echo "===== MENU DE ARRANQUE (GRUB Y SYSLINUX) ====="
 xorriso -osirrox on -indev "$ISO" -extract /boot/grub/grub.cfg "$TMP/grub.cfg" 2>/dev/null || true

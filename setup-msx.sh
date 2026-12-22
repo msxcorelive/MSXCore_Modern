@@ -85,6 +85,7 @@ rm -rf "$PROJ"/config/hooks/live/0051-openmsx19.hook.chroot \
        "$INC"/usr/local/bin/msx-open \
        "$INC"/usr/local/bin/msx-sysbios \
        "$INC"/usr/local/bin/msx-open-media \
+       "$INC"/usr/local/bin/msx-session-init \
        "$INC"/usr/local/bin/msx-mirror-displays \
        "$INC"/usr/local/bin/msxweb.py \
        "$INC"/usr/local/bin/msxcore-postinstall.sh \
@@ -433,11 +434,13 @@ cp "$PROJ"/assets/samba/smb.conf "$INC"/etc/samba/smb.conf
 cp "$PROJ"/assets/scripts/msx-open.sh "$INC"/usr/local/bin/msx-open
 cp "$PROJ"/assets/scripts/msx-sysbios.sh "$INC"/usr/local/bin/msx-sysbios
 cp "$PROJ"/assets/scripts/msx-open-media.sh "$INC"/usr/local/bin/msx-open-media
+cp "$PROJ"/assets/scripts/msx-session-init.sh "$INC"/usr/local/bin/msx-session-init
 cp "$PROJ"/assets/scripts/msx-mirror-displays.sh "$INC"/usr/local/bin/msx-mirror-displays
 cp "$PROJ"/assets/scripts/msxcore-postinstall.sh "$INC"/usr/local/bin/msxcore-postinstall.sh
 cp "$PROJ"/assets/scripts/msxcore-installer.sh "$INC"/usr/local/bin/msxcore-installer
 chmod +x "$INC"/usr/local/bin/msx-open "$INC"/usr/local/bin/msx-sysbios \
-         "$INC"/usr/local/bin/msx-open-media "$INC"/usr/local/bin/msx-mirror-displays \
+         "$INC"/usr/local/bin/msx-open-media "$INC"/usr/local/bin/msx-session-init \
+         "$INC"/usr/local/bin/msx-mirror-displays \
          "$INC"/usr/local/bin/msxcore-postinstall.sh "$INC"/usr/local/bin/msxcore-installer
 
 cp "$PROJ"/assets/associations/msx-open.desktop "$INC"/usr/share/applications/msx-open.desktop
@@ -481,12 +484,14 @@ cp "$PROJ"/assets/lxde/config/libfm/libfm.conf "$INC"/etc/xdg/libfm/libfm.conf
 
 # Escritorio LXDE: configuracion de msx y plantilla para usuarios nuevos (skel)
 for dest in /home/msx /etc/skel; do
-    rm -rf "$INC$dest/.config" "$INC$dest/Desktop" "$INC$dest/.gtk-bookmarks" \
-           "$INC$dest/.gtkrc-2.0"
+    rm -rf "$INC$dest/.config" "$INC$dest/Desktop" "$INC$dest/.gtk-bookmarks"
+    rm -f "$INC$dest/.gtkrc-2.0" "$INC$dest/.Xresources"
     mkdir -p "$INC$dest"
     cp -a "$PROJ"/assets/lxde/config "$INC$dest/.config"
     cp -a "$PROJ"/assets/lxde/Desktop "$INC$dest/Desktop"
     cp "$PROJ"/assets/lxde/gtk-bookmarks "$INC$dest/.gtk-bookmarks"
+    cp "$PROJ"/assets/lxde/gtkrc-2.0 "$INC$dest/.gtkrc-2.0"
+    cp "$PROJ"/assets/lxde/Xresources "$INC$dest/.Xresources"
     chmod +x "$INC$dest"/Desktop/*.desktop
     # Guia de usuario en el escritorio: carpeta Docs con README en ingles y espanol
     mkdir -p "$INC$dest/Desktop/Docs"
@@ -534,6 +539,8 @@ if [ "$RC" -ne 0 ]; then
     RC=$?
 fi
 say "openMSX termino con codigo $RC"
+# Al salir de openMSX se reafirma el fondo de pantalla del escritorio.
+/usr/local/bin/msx-session-init >/dev/null 2>&1 || true
 exit $RC
 EOF
 
@@ -552,6 +559,10 @@ cp "$PROJ"/assets/machines/*.xml "$INC"/home/msx/.openMSX/share/machines/
 cp "$PROJ"/assets/scripts/msx_menu.tcl "$INC"/home/msx/.openMSX/share/scripts/
 cp "$PROJ"/assets/extensions/*.xml "$INC"/home/msx/.openMSX/share/extensions/
 cp "$PROJ"/assets/licenses/* "$INC"/home/msx/.openMSX/share/licenses/
+# openMSX 22: estado inicial de Dear ImGui. Sin esto el primer arranque abre
+# la ventana "Quick Setup Editor" y la barra de menu superior se queda fija.
+# Con showQuickSetupEditor=0 el area MSX tiene el foco y la barra se desvanece.
+cp "$PROJ"/assets/openmsx/imgui.ini "$INC"/home/msx/.openMSX/share/imgui.ini
 mkdir -p "$INC"/home/msx/msx-media
 if [ "$SKIP_LB" != "1" ]; then
     chown -R 1000:1000 "$INC"/home/msx
@@ -723,7 +734,8 @@ mkdir -p /home/msx/msx-media
 chown -R msx:msx /home/msx
 chmod 755 /home/msx
 chmod 755 /usr/local/bin/msx-open /usr/local/bin/msx-sysbios \
-          /usr/local/bin/msx-open-media /usr/local/bin/msx-mirror-displays \
+          /usr/local/bin/msx-open-media /usr/local/bin/msx-session-init \
+          /usr/local/bin/msx-mirror-displays \
           /usr/local/bin/msxcore-postinstall.sh /usr/local/bin/msxcore-installer \
           /usr/local/bin/msx-volume-100.sh \
           /usr/local/bin/msx-usb-mount /usr/local/bin/msx-usb-umount \
@@ -732,10 +744,12 @@ chmod 755 /home/msx/.local/bin/start-openmsx.sh
 chmod 755 /home/msx/Desktop/*.desktop /etc/skel/Desktop/*.desktop 2>/dev/null || true
 
 # Cursores MSXCore como tema por defecto de Xcursor (GTK, Qt, LXDE)
-if [ -f /usr/share/icons/MSXCore/cursor.theme ] && command -v update-alternatives >/dev/null 2>&1; then
+# default.theme contiene "Inherits=MSXCore": asi el tema "default" de
+# libXcursor resuelve al cursor de espera MSXCore y no a Adwaita/DMZ-White.
+if [ -f /usr/share/icons/MSXCore/default.theme ] && command -v update-alternatives >/dev/null 2>&1; then
     update-alternatives --install /usr/share/icons/default/index.theme x-cursor-theme \
-        /usr/share/icons/MSXCore/cursor.theme 100 >/dev/null 2>&1 || true
-    update-alternatives --set x-cursor-theme /usr/share/icons/MSXCore/cursor.theme >/dev/null 2>&1 || true
+        /usr/share/icons/MSXCore/default.theme 100 >/dev/null 2>&1 || true
+    update-alternatives --set x-cursor-theme /usr/share/icons/MSXCore/default.theme >/dev/null 2>&1 || true
 fi
 
 # Contrasena fija de la cuenta msx (Debian 13 exige una contrasena robusta)
