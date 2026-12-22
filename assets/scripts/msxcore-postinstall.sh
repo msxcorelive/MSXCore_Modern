@@ -10,10 +10,10 @@ export DEBIAN_FRONTEND=noninteractive
 # rechaza con forbidden_names en users.conf y nunca llega hasta aqui.
 USER_NAME=$(awk -F: '$1 != "msx" && $3 >= 1000 && $3 < 60000 { u=$1 } END { print u }' /etc/passwd)
 if [ -z "$USER_NAME" ]; then
-    echo "ERROR: no se encontro el usuario creado por el instalador" >&2
+    echo "ERROR: user created by the installer not found" >&2
     exit 1
 fi
-echo "MSXCore postinstall: usuario del sistema instalado = $USER_NAME"
+echo "MSXCore postinstall: installed system user = $USER_NAME"
 
 # Grupo y autologin de LightDM en la sesion LXDE
 groupadd -f autologin || true
@@ -98,7 +98,8 @@ fi
 rm -f /usr/share/applications/msxcore-install.desktop
 rm -rf /etc/calamares /usr/share/calamares 2>/dev/null || true
 for home in /home/msx "/home/$USER_NAME" /etc/skel; do
-    rm -f "$home/Desktop/Instalar MSXCore.desktop" 2>/dev/null || true
+    rm -f "$home/Desktop/Install MSXCore.desktop" \
+          "$home/Desktop/Instalar MSXCore.desktop" 2>/dev/null || true
     p="$home/.config/lxpanel/LXDE/panels/panel"
     [ -f "$p" ] || continue
     python3 - "$p" <<'PY' 2>/dev/null || true
@@ -116,5 +117,5 @@ done
 update-mime-database /usr/share/mime >/dev/null 2>&1 || true
 update-desktop-database /usr/share/applications >/dev/null 2>&1 || true
 
-echo "MSXCore postinstall: listo"
+echo "MSXCore postinstall: done"
 exit 0

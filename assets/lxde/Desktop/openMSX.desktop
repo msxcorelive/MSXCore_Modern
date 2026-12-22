@@ -2,7 +2,7 @@
 Type=Application
 Version=1.0
 Name=openMSX 22
-Comment=Arranca openMSX 22 (MSX1 zerobas por defecto, menu F8)
+Comment=Start openMSX 22 (MSX1 zerobas by default, F8 menu)
 Exec=/home/msx/.local/bin/start-openmsx.sh
 Icon=msxcore-live
 Terminal=false

@@ -6,7 +6,7 @@ set -u
 
 FILE="${1:-}"
 if [ -z "$FILE" ] || [ ! -f "$FILE" ]; then
-    MSG="No se encontro el archivo MSX: ${FILE:-<vacio>}"
+    MSG="MSX file not found: ${FILE:-<empty>}"
     command -v notify-send >/dev/null 2>&1 && notify-send -i dialog-error "MSXCore Modern" "$MSG" || true
     echo "$MSG" >&2
     exit 1

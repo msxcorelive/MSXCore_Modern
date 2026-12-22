@@ -50,6 +50,8 @@ for f in \
     usr/bin/Xorg usr/bin/startx usr/bin/fc-cache \
     usr/sbin/lightdm usr/bin/startlxde usr/bin/lxpanel usr/bin/pcmanfm \
     usr/bin/calamares usr/bin/pkexec usr/bin/openmsx \
+    usr/bin/firefox-esr usr/lib/firefox-esr/firefox-esr \
+    usr/share/applications/firefox-esr.desktop \
     opt/openmsx22/bin/openmsx \
     opt/openmsx22/share/scripts/osd_menu.tcl \
     opt/openmsx22/share/extensions/fmpac.xml \
@@ -97,6 +99,8 @@ for f in \
     usr/share/icons/MSXCore/cursors/half-busy \
     usr/share/lxde/images/msxcore-menu.png \
     etc/gtk-3.0/settings.ini \
+    etc/default/locale \
+    etc/locale.conf \
     etc/xdg/lxsession/LXDE/desktop.conf \
     etc/xdg/libfm/libfm.conf \
     etc/xdg/mimeapps.list \
@@ -113,7 +117,8 @@ for f in \
     home/msx/.openMSX/share/imgui.ini \
     home/msx/Desktop/MSXMEDIA.desktop \
     home/msx/Desktop/openMSX.desktop \
-    home/msx/Desktop/Instalar\ MSXCore.desktop \
+    home/msx/Desktop/Firefox.desktop \
+    home/msx/Desktop/Install\ MSXCore.desktop \
     home/msx/Desktop/Docs/README.md \
     home/msx/Desktop/Docs/README.es.md \
     etc/skel/.config/lxsession/LXDE/autostart \
@@ -121,6 +126,7 @@ for f in \
     etc/skel/.gtkrc-2.0 \
     etc/skel/.Xresources \
     etc/skel/Desktop/MSXMEDIA.desktop \
+    etc/skel/Desktop/Firefox.desktop \
     etc/skel/Desktop/Docs/README.md \
     etc/skel/Desktop/Docs/README.es.md; do
     check_file "$f"
@@ -135,7 +141,13 @@ for spec in \
     "etc/xdg/libfm/libfm.conf|quick_exec=1" \
     "etc/skel/.config/libfm/libfm.conf|quick_exec=1" \
     "usr/share/applications/msxcore-install.desktop|Exec=/usr/local/bin/msxcore-installer" \
-    "home/msx/Desktop/Instalar MSXCore.desktop|Exec=/usr/local/bin/msxcore-installer" \
+    "usr/share/applications/msxcore-install.desktop|Name=Install MSXCore Modern" \
+    "home/msx/Desktop/Install MSXCore.desktop|Exec=/usr/local/bin/msxcore-installer" \
+    "home/msx/Desktop/Firefox.desktop|Exec=firefox-esr" \
+    "home/msx/.config/lxpanel/LXDE/panels/panel|id=firefox-esr.desktop" \
+    "etc/default/locale|LANG=en_US.UTF-8" \
+    "etc/calamares/branding/msxcore/show.qml|Installing MSXCore Modern" \
+    "usr/local/bin/msxweb.py|MSXMEDIA Files" \
     "usr/share/applications/msxcore-media.desktop|Exec=/usr/local/bin/msx-open-media" \
     "home/msx/Desktop/MSXMEDIA.desktop|Exec=/usr/local/bin/msx-open-media" \
     "home/msx/.config/lxsession/LXDE/autostart|@lxpolkit" \
@@ -211,11 +223,12 @@ done
 
 echo "===== MENU DE ARRANQUE (GRUB Y SYSLINUX) ====="
 xorriso -osirrox on -indev "$ISO" -extract /boot/grub/grub.cfg "$TMP/grub.cfg" 2>/dev/null || true
-if [ -s "$TMP/grub.cfg" ] && grep -qF 'Instalar MSXCore Modern' "$TMP/grub.cfg" \
-   && grep -qF 'msxcore.installer=1' "$TMP/grub.cfg"; then
-    echo "OK    GRUB incluye Instalar MSXCore Modern (msxcore.installer=1)"
+if [ -s "$TMP/grub.cfg" ] && grep -qF 'Install MSXCore Modern' "$TMP/grub.cfg" \
+   && grep -qF 'msxcore.installer=1' "$TMP/grub.cfg" \
+   && ! grep -qF 'Instalar MSXCore' "$TMP/grub.cfg"; then
+    echo "OK    GRUB incluye Install MSXCore Modern (msxcore.installer=1)"
 else
-    echo "FALTA: GRUB no incluye la entrada Instalar MSXCore Modern"
+    echo "FALTA: GRUB no incluye la entrada en ingles Install MSXCore Modern"
     MISSING="$MISSING grub-installer"
 fi
 if [ -s "$TMP/grub.cfg" ] && grep -qF 'menuentry "MSXCore Modern"' "$TMP/grub.cfg"; then
@@ -225,13 +238,32 @@ else
     MISSING="$MISSING grub-normal"
 fi
 xorriso -osirrox on -indev "$ISO" -extract /isolinux/live.cfg "$TMP/live.cfg" 2>/dev/null || true
-if [ -s "$TMP/live.cfg" ] && grep -qF 'Instalar MSXCore Modern' "$TMP/live.cfg" \
-   && grep -qF 'msxcore.installer=1' "$TMP/live.cfg"; then
-    echo "OK    syslinux incluye Instalar MSXCore Modern (msxcore.installer=1)"
+if [ -s "$TMP/live.cfg" ] && grep -qF 'Install MSXCore Modern' "$TMP/live.cfg" \
+   && grep -qF 'msxcore.installer=1' "$TMP/live.cfg" \
+   && ! grep -qF 'Instalar MSXCore' "$TMP/live.cfg"; then
+    echo "OK    syslinux incluye Install MSXCore Modern (msxcore.installer=1)"
 else
-    echo "FALTA: syslinux no incluye la entrada Instalar MSXCore Modern"
+    echo "FALTA: syslinux no incluye la entrada en ingles Install MSXCore Modern"
     MISSING="$MISSING syslinux-installer"
 fi
+# Textos visibles del sistema por defecto en ingles (sin restos en espanol)
+for f in usr/share/applications/msxcore-install.desktop \
+         usr/share/applications/msxcore-media.desktop \
+         usr/share/applications/msxcore-openmsx.desktop \
+         usr/share/applications/msx-open.desktop \
+         home/msx/Desktop/Install\ MSXCore.desktop \
+         home/msx/Desktop/MSXMEDIA.desktop \
+         home/msx/Desktop/openMSX.desktop \
+         etc/calamares/branding/msxcore/show.qml \
+         usr/local/bin/msx-open usr/local/bin/msxcore-installer \
+         usr/local/bin/msxweb.py etc/calamares/branding/msxcore/branding.desc; do
+    if unsquashfs -cat "$SQ_SRC" "$f" 2>/dev/null | grep -qE 'Instalar|Instalando|Instala MSXCore|Abre MSXMEDIA|Arranca openMSX|Carpeta de archivos|Emulador de MSX|Archivos MSXMEDIA|Servidor web local|Subir archivos|Nueva carpeta|Descargar|Renombrar|Borrar|Guardar|Cancelar|No se encontro|Autenticacion requerida'; then
+        echo "FALTA: $f aun contiene textos visibles en espanol"
+        MISSING="$MISSING texto-es:$f"
+    else
+        echo "OK    $f sin textos visibles en espanol"
+    fi
+done
 
 echo "===== FIRMWARE LIBRE Y PERFILES DE MAQUINA ====="
 for f in \
@@ -258,6 +290,8 @@ done
 for f in home/msx/.xinitrc home/msx/.bash_profile \
          etc/systemd/system/msx-kiosk.service usr/local/bin/msx-kiosk-start \
          home/msx/.config/openbox/autostart \
+         home/msx/Desktop/Instalar\ MSXCore.desktop \
+         etc/skel/Desktop/Instalar\ MSXCore.desktop \
          home/msx/.openMSX/share/systemroms/MSX.ROM \
          home/msx/.openMSX/share/systemroms/MSX2.ROM \
          home/msx/.openMSX/share/systemroms/MSX2EXT.ROM \

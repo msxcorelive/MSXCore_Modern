@@ -14,21 +14,21 @@ log() {
 fail() {
     log "ERROR: $*"
     if command -v notify-send >/dev/null 2>&1; then
-        notify-send -i dialog-error "Instalar MSXCore Modern" "$* (ver $LOG)" || true
+        notify-send -i dialog-error "Install MSXCore Modern" "$* (see $LOG)" || true
     fi
     echo "msxcore-installer: $*" >&2
     exit 1
 }
 
-[ -x "$CALAMARES" ] || fail "no se encontro $CALAMARES"
+[ -x "$CALAMARES" ] || fail "$CALAMARES not found"
 
 if [ "$(id -u)" = "0" ]; then
     exec "$CALAMARES"
 fi
 
-log "=== inicio (usuario=$(id -un) DISPLAY=${DISPLAY:-?} XAUTHORITY=${XAUTHORITY:-})"
+log "=== start (user=$(id -un) DISPLAY=${DISPLAY:-?} XAUTHORITY=${XAUTHORITY:-})"
 
-[ -n "${DISPLAY:-}" ] || fail "no hay sesion grafica (DISPLAY vacio)"
+[ -n "${DISPLAY:-}" ] || fail "no graphical session (DISPLAY is empty)"
 
 # Cookie X de la sesion de msx (LightDM puede guardarlo en .Xauthority o en
 # un fichero por display). Sin XAUTHORITY root no puede abrir la ventana.
@@ -43,15 +43,15 @@ if [ -z "${XAUTHORITY:-}" ]; then
     done
 fi
 XAUTHORITY="${XAUTHORITY:-$HOME/.Xauthority}"
-log "usando XAUTHORITY=$XAUTHORITY"
+log "using XAUTHORITY=$XAUTHORITY"
 
-# sudo -n: msx tiene NOPASSWD en /etc/sudoers.d/msx
+# sudo -n: msx has NOPASSWD in /etc/sudoers.d/msx
 sudo -n env HOME=/home/msx DISPLAY="$DISPLAY" XAUTHORITY="$XAUTHORITY" \
-    LANG="${LANG:-es_ES.UTF-8}" LC_ALL="${LC_ALL:-}" \
+    LANG="${LANG:-en_US.UTF-8}" LC_ALL="${LC_ALL:-}" \
     QT_QPA_PLATFORM=xcb "$CALAMARES" >> "$LOG" 2>&1
 RC=$?
-log "=== fin codigo=$RC"
+log "=== end code=$RC"
 if [ "$RC" -ne 0 ]; then
-    fail "Calamares termino con codigo $RC"
+    fail "Calamares exited with code $RC"
 fi
 exit 0

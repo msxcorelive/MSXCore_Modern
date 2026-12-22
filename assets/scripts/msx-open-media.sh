@@ -2,7 +2,7 @@
 # MSXCore Modern: abre el explorador de archivos (PCManFM) en MSXMEDIA y,
 # justo despues, carga openMSX 22 a pantalla completa. Se lanza desde el
 # autostart de LXDE y desde los accesos directos de la carpeta MSXMEDIA.
-# Si se arranco desde la entrada "Instalar MSXCore Modern" del menu de
+# Si se arranco desde la entrada "Install MSXCore Modern" del menu de
 # arranque (parametro msxcore.installer=1), abre Calamares en su lugar.
 set -u
 

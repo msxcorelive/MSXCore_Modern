@@ -13,17 +13,19 @@ de disco usan firmware libre (zerobas, C-BIOS y C-BIOS Disk).
 
 - **Sesion live:** arranca la ISO o la IMG desde CD/DVD o USB (BIOS y UEFI).
   El menu de arranque espera 5 segundos y elige *MSXCore Modern* por defecto.
-  Tambien tiene la entrada **Instalar MSXCore Modern (Calamares)**, que
-  arranca el sistema live y abre el instalador automaticamente.
+  Tambien tiene la entrada **Install MSXCore Modern (Calamares)**, que
+  arranca el sistema live y abre el instalador automaticamente. El sistema y
+  el instalador usan ingles por defecto; el espanol esta disponible en la
+  lista de idiomas del instalador.
 - Al iniciar sesion (automaticamente como usuario `msx`), se abre la carpeta
   `MSXMEDIA` en PCManFM y **openMSX 22 arranca solo a pantalla completa** si
   no habia ya una instancia. Pulsa `F11` o `Alt+Enter` para salir o volver a
   pantalla completa; cierra openMSX para usar el escritorio con normalidad.
-- Iconos del escritorio: `MSXMEDIA`, `openMSX`, `Instalar MSXCore` y la
-  carpeta **Docs** con esta guia en ingles (`README.md`) y espanol
-  (`README.es.md`).
-- Botones del panel inferior: `MSXMEDIA`, `openMSX 22`, `Instalar MSXCore` y
-  PCManFM.
+- Iconos del escritorio: `MSXMEDIA`, `openMSX`, `Install MSXCore`, `Firefox`
+  (Firefox ESR) y la carpeta **Docs** con esta guia en ingles (`README.md`) y
+  espanol (`README.es.md`).
+- Botones del panel inferior: `MSXMEDIA`, `openMSX 22`, `Install MSXCore`,
+  PCManFM y Firefox ESR.
 - El fondo se estira para llenar toda la pantalla y el panel usa el **tema
   del sistema** del escritorio (sin color solido superpuesto).
 
@@ -77,17 +79,20 @@ etiqueta.
 - **Gestor web:** `http://msxcore.local/` o `http://<IP-del-equipo>/`,
   usuario `msx`, contrasena `msxcore`. Lista, sube, descarga, renombra, borra
   y edita archivos dentro de `MSXMEDIA`.
+- **Navegador:** Firefox ESR esta instalado y se puede iniciar desde el icono
+  del escritorio, el panel inferior o el menu de aplicaciones.
 - **Memorias USB:** se montan automaticamente; NTFS usa el driver `ntfs3` del
   kernel, con reintento en solo lectura si el volumen esta sucio.
 
 ## Instalar en el disco interno
 
-1. Ejecuta *Instalar MSXCore* desde el escritorio o el panel, elige esa
+1. Ejecuta *Install MSXCore* desde el escritorio o el panel, elige esa
    entrada en el menu de arranque, o ejecuta `sudo calamares` en una terminal.
    El lanzador ejecuta Calamares como root con `sudo -n` (sin peticion de
    polkit).
 2. Sigue los pasos de Calamares: bienvenida, idioma, teclado, disco (una sola
-   particion raiz ext4, BIOS o UEFI), usuario y resumen.
+   particion raiz ext4, BIOS o UEFI), usuario y resumen. El idioma por
+   defecto es ingles.
 3. **Se borra el disco seleccionado.** El nombre de usuario `msx` esta
    reservado para la cuenta live/servicios y el instalador lo rechaza; elige
    otro nombre.
@@ -95,7 +100,7 @@ etiqueta.
    paquetes live/Calamares y ejecuta `/usr/local/bin/msxcore-postinstall.sh`.
    El usuario instalado obtiene inicio automatico en LXDE, `sudo`, sus propios
    enlaces a `/home/msx/msx-media` y `/home/msx/.openMSX`, y conserva la
-   carpeta `Docs` en el escritorio. El acceso directo *Instalar MSXCore* se
+   carpeta `Docs` en el escritorio. El acceso directo *Install MSXCore* se
    elimina.
 
 ## Credenciales y consola

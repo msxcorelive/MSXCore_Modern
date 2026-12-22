@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""MSXCore Modern: gestor web sencillo para la particion MSXMEDIA.
+"""MSXCore Modern: simple web manager for the MSXMEDIA partition.
 
-Se sirve con waitress en el puerto 80 (servicio systemd msxweb.service) y
-permite listar, subir, descargar, renombrar, borrar, crear carpetas y editar
-ficheros de texto dentro de /home/msx/msx-media. No permite salir de esa
-carpeta (se comprueban rutas absolutas, '..' y enlaces simbolicos).
+Served by waitress on port 80 (systemd service msxweb.service). It can list,
+upload, download, rename, delete, create folders and edit text files inside
+/home/msx/msx-media. It does not allow escaping that folder (absolute paths,
+'..' and symbolic links are checked).
 """
 
 import hmac
@@ -67,7 +67,7 @@ def requires_auth(view):
     @wraps(view)
     def wrapped(*args, **kwargs):
         if not check_auth():
-            return Response("Autenticacion requerida\n", 401,
+            return Response("Authentication required\n", 401,
                             {"WWW-Authenticate": 'Basic realm="MSXCore MSXMEDIA"'})
         return view(*args, **kwargs)
     return wrapped
@@ -98,11 +98,11 @@ def file_icon(entry) -> str:
 
 
 TEMPLATE = r"""<!doctype html>
-<html lang="es">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>MSXCore Modern - Archivos MSXMEDIA</title>
+<title>MSXCore Modern - MSXMEDIA Files</title>
 <link rel="icon" type="image/png" href="{{ url_for('favicon') }}">
 <style>
 :root { color-scheme: dark; }
@@ -157,8 +157,8 @@ input[type=text] { background: #101621; color: #e7edf7; border: 1px solid #33455
 </head>
 <body>
 <header>
-  <h1><img src="{{ url_for('favicon') }}" alt="">MSXCore <span>Modern</span> · Archivos MSXMEDIA</h1>
-  <div class="meta">Servidor web local · <strong>MSXMEDIA</strong></div>
+  <h1><img src="{{ url_for('favicon') }}" alt="">MSXCore <span>Modern</span> · MSXMEDIA Files</h1>
+  <div class="meta">Local web server · <strong>MSXMEDIA</strong></div>
 </header>
 <main>
 {% if error %}<div class="panel error">{{ error }}</div>{% endif %}
@@ -172,21 +172,21 @@ input[type=text] { background: #101621; color: #e7edf7; border: 1px solid #33455
     <form action="{{ url_for('upload') }}" method="post" enctype="multipart/form-data">
       <input type="hidden" name="path" value="{{ path }}">
       <input type="file" name="files" multiple required>
-      <button type="submit">⬆ Subir archivos</button>
+      <button type="submit">⬆ Upload files</button>
     </form>
-    <form action="{{ url_for('mkdir') }}" method="post" onsubmit="return askName(this, 'Nombre de la nueva carpeta:');">
+    <form action="{{ url_for('mkdir') }}" method="post" onsubmit="return askName(this, 'New folder name:');">
       <input type="hidden" name="path" value="{{ path }}">
       <input type="hidden" name="name">
-      <button type="submit">📁 Nueva carpeta</button>
+      <button type="submit">📁 New folder</button>
     </form>
-    <span class="meta">Libre: {{ usage.free }} de {{ usage.total }}</span>
+    <span class="meta">Free: {{ usage.free }} of {{ usage.total }}</span>
   </div>
   <div class="panel">
     <table>
-      <thead><tr><th>Nombre</th><th>Tamaño</th><th class="date">Modificado</th><th style="text-align:right">Acciones</th></tr></thead>
+      <thead><tr><th>Name</th><th>Size</th><th class="date">Modified</th><th style="text-align:right">Actions</th></tr></thead>
       <tbody>
       {% if path %}
-      <tr><td class="name" colspan="4"><span class="icon">⬆</span><a href="{{ url_for('index', path=parent) }}">.. (subir)</a></td></tr>
+      <tr><td class="name" colspan="4"><span class="icon">⬆</span><a href="{{ url_for('index', path=parent) }}">.. (up)</a></td></tr>
       {% endif %}
       {% for e in entries %}
       <tr>
@@ -202,15 +202,15 @@ input[type=text] { background: #101621; color: #e7edf7; border: 1px solid #33455
         <td class="date">{{ e.date }}</td>
         <td class="actions">
           {% if not e.is_dir %}
-            <a class="btn small" href="{{ url_for('download', path=e.rel) }}">Descargar</a>
-            {% if e.editable %}<a class="btn small" href="{{ url_for('edit', path=e.rel) }}">Editar</a>{% endif %}
+            <a class="btn small" href="{{ url_for('download', path=e.rel) }}">Download</a>
+            {% if e.editable %}<a class="btn small" href="{{ url_for('edit', path=e.rel) }}">Edit</a>{% endif %}
           {% endif %}
-          <button type="button" class="small" onclick='renameItem({{ e.rel|tojson }}, {{ e.name|tojson }})'>Renombrar</button>
-          <button type="button" class="small danger" onclick='deleteItem({{ e.rel|tojson }}, {{ e.name|tojson }}, {{ "true" if e.is_dir else "false" }})'>Borrar</button>
+          <button type="button" class="small" onclick='renameItem({{ e.rel|tojson }}, {{ e.name|tojson }})'>Rename</button>
+          <button type="button" class="small danger" onclick='deleteItem({{ e.rel|tojson }}, {{ e.name|tojson }}, {{ "true" if e.is_dir else "false" }})'>Delete</button>
         </td>
       </tr>
       {% else %}
-      <tr><td colspan="4" class="empty">Carpeta vacía. Sube archivos o crea una carpeta.</td></tr>
+      <tr><td colspan="4" class="empty">Folder is empty. Upload files or create a folder.</td></tr>
       {% endfor %}
       </tbody>
     </table>
@@ -229,7 +229,7 @@ input[type=text] { background: #101621; color: #e7edf7; border: 1px solid #33455
     return true;
   }
   function renameItem(rel, current) {
-    var name = prompt('Nuevo nombre para "' + current + '":', current);
+    var name = prompt('New name for "' + current + '":', current);
     if (!name || name === current) return;
     var f = document.getElementById('rename-form');
     f.querySelector('input[name=path]').value = rel;
@@ -237,7 +237,7 @@ input[type=text] { background: #101621; color: #e7edf7; border: 1px solid #33455
     f.submit();
   }
   function deleteItem(rel, name, isDir) {
-    var msg = '¿Borrar ' + (isDir ? 'la carpeta "' + name + '" y todo su contenido' : 'el archivo "' + name + '"') + '?';
+    var msg = 'Delete ' + (isDir ? 'the folder "' + name + '" and all its contents' : 'the file "' + name + '"') + '?';
     if (!confirm(msg)) return;
     var f = document.getElementById('delete-form');
     f.querySelector('input[name=path]').value = rel;
@@ -255,8 +255,8 @@ input[type=text] { background: #101621; color: #e7edf7; border: 1px solid #33455
       <input type="hidden" name="path" value="{{ path }}">
       <textarea name="content" spellcheck="false">{{ content }}</textarea>
       <div class="toolbar" style="margin-top:10px">
-        <button type="submit">💾 Guardar</button>
-        <a class="btn" href="{{ url_for('index', path=parent) }}">Cancelar</a>
+        <button type="submit">💾 Save</button>
+        <a class="btn" href="{{ url_for('index', path=parent) }}">Cancel</a>
       </div>
     </form>
   </div>
@@ -292,7 +292,7 @@ def index():
     if path.exists() and path.is_file():
         return redirect(url_for("index", path=relative(path.parent)))
     if not path.exists() or not path.is_dir():
-        return render_page(mode="list", error="La carpeta no existe.", path="", entries=[], crumbs=[],
+        return render_page(mode="list", error="The folder does not exist.", path="", entries=[], crumbs=[],
                            parent="", usage={"free": "?", "total": "?"}, message=None), 404
 
     entries = []
@@ -367,7 +367,7 @@ def upload():
             continue
         item.save(dest)
         saved += 1
-    return redirect(url_for("index", path=rel, message=f"{saved} archivo(s) subido(s)"))
+    return redirect(url_for("index", path=rel, message=f"{saved} file(s) uploaded"))
 
 
 @app.route("/mkdir", methods=["POST"])
@@ -377,17 +377,17 @@ def mkdir():
     folder = safe_path(rel)
     name = (request.form.get("name") or "").strip()
     if not name or "/" in name or "\\" in name or name in (".", "..") or "\x00" in name:
-        return redirect(url_for("index", path=rel, error="Nombre de carpeta no valido"))
+        return redirect(url_for("index", path=rel, error="Invalid folder name"))
     if not folder.is_dir():
         abort(404)
     dest = folder / name
     try:
         dest.mkdir()
     except FileExistsError:
-        return redirect(url_for("index", path=rel, error="La carpeta ya existe"))
+        return redirect(url_for("index", path=rel, error="The folder already exists"))
     except OSError as exc:
-        return redirect(url_for("index", path=rel, error=f"No se pudo crear: {exc}"))
-    return redirect(url_for("index", path=rel, message="Carpeta creada"))
+        return redirect(url_for("index", path=rel, error=f"Could not create: {exc}"))
+    return redirect(url_for("index", path=rel, message="Folder created"))
 
 
 @app.route("/rename", methods=["POST"])
@@ -399,15 +399,15 @@ def rename():
         abort(400)
     name = (request.form.get("name") or "").strip()
     if not name or "/" in name or "\\" in name or name in (".", "..") or "\x00" in name:
-        return redirect(url_for("index", path=relative(target.parent), error="Nombre no valido"))
+        return redirect(url_for("index", path=relative(target.parent), error="Invalid name"))
     dest = target.parent / name
     if dest.exists():
-        return redirect(url_for("index", path=relative(target.parent), error="Ya existe un archivo o carpeta con ese nombre"))
+        return redirect(url_for("index", path=relative(target.parent), error="A file or folder with that name already exists"))
     try:
         target.rename(dest)
     except OSError as exc:
-        return redirect(url_for("index", path=relative(target.parent), error=f"No se pudo renombrar: {exc}"))
-    return redirect(url_for("index", path=relative(target.parent), message="Renombrado"))
+        return redirect(url_for("index", path=relative(target.parent), error=f"Could not rename: {exc}"))
+    return redirect(url_for("index", path=relative(target.parent), message="Renamed"))
 
 
 @app.route("/delete", methods=["POST"])
@@ -424,8 +424,8 @@ def delete():
         else:
             target.unlink()
     except OSError as exc:
-        return redirect(url_for("index", path=parent, error=f"No se pudo borrar: {exc}"))
-    return redirect(url_for("index", path=parent, message="Borrado"))
+        return redirect(url_for("index", path=parent, error=f"Could not delete: {exc}"))
+    return redirect(url_for("index", path=parent, message="Deleted"))
 
 
 @app.route("/edit", methods=["GET", "POST"])
@@ -442,14 +442,14 @@ def edit():
         try:
             target.write_text(content, encoding="utf-8", newline="")
         except OSError as exc:
-            return render_page(mode="edit", error=f"No se pudo guardar: {exc}", path=rel,
+            return render_page(mode="edit", error=f"Could not save: {exc}", path=rel,
                                parent=relative(target.parent), name=target.name, content=content,
                                crumbs=[], entries=[], usage={}, message=None, user="")
-        return redirect(url_for("index", path=relative(target.parent), message="Archivo guardado"))
+        return redirect(url_for("index", path=relative(target.parent), message="File saved"))
     try:
         content = target.read_text(encoding="utf-8", errors="replace")
     except OSError as exc:
-        return redirect(url_for("index", path=relative(target.parent), error=f"No se pudo leer: {exc}"))
+        return redirect(url_for("index", path=relative(target.parent), error=f"Could not read: {exc}"))
     return render_page(mode="edit", path=rel, parent=relative(target.parent), name=target.name,
                        content=content, errors=None)
 
@@ -463,7 +463,7 @@ def save():
         abort(400)
     target.parent.mkdir(parents=True, exist_ok=True)
     target.write_text(request.form.get("content", ""), encoding="utf-8", newline="")
-    return redirect(url_for("index", path=relative(target.parent), message="Archivo guardado"))
+    return redirect(url_for("index", path=relative(target.parent), message="File saved"))
 
 
 if __name__ == "__main__":

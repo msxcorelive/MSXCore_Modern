@@ -212,6 +212,9 @@ exfatprogs
 python3-flask
 python3-waitress
 
+# Navegador web
+firefox-esr
+
 # Instalador Calamares en el sistema live
 calamares
 squashfs-tools
@@ -297,13 +300,17 @@ EndSection
 EOF
 
 cat > "$INC"/etc/default/locale <<'EOF'
-LANG=es_ES.UTF-8
-LANGUAGE=es_ES:es
+LANG=en_US.UTF-8
+LANGUAGE=en_US:en
+EOF
+
+cat > "$INC"/etc/locale.conf <<'EOF'
+LANG=en_US.UTF-8
 EOF
 
 cat > "$INC"/etc/locale.gen <<'EOF'
-es_ES.UTF-8 UTF-8
 en_US.UTF-8 UTF-8
+es_ES.UTF-8 UTF-8
 EOF
 
 cat > "$INC"/etc/timezone <<'EOF'
@@ -576,7 +583,7 @@ cp -a "$PROJ"/assets/calamares "$INC"/etc/calamares
 
 mkdir -p "$PROJ"/config/bootloaders/syslinux_common
 cp "$PROJ"/assets/bootloaders/live.cfg.in "$PROJ"/config/bootloaders/syslinux_common/live.cfg.in
-# Entrada "Instalar MSXCore Modern (Calamares)" en el menu GRUB (UEFI)
+# Entrada "Install MSXCore Modern (Calamares)" en el menu GRUB (UEFI)
 mkdir -p "$PROJ"/config/bootloaders/grub-pc
 cp "$PROJ"/assets/bootloaders/grub.cfg "$PROJ"/config/bootloaders/grub-pc/grub.cfg
 
@@ -741,6 +748,10 @@ chmod 755 /usr/local/bin/msx-open /usr/local/bin/msx-sysbios \
           /usr/local/bin/msx-usb-mount /usr/local/bin/msx-usb-umount \
           /usr/local/bin/msx-usb-clean /usr/local/bin/msx-media-cleanup
 chmod 755 /home/msx/.local/bin/start-openmsx.sh
+# Restos de builds incrementales: el lanzador del instalador se renombro a
+# Install MSXCore.desktop (en ingles).
+rm -f "/home/msx/Desktop/Instalar MSXCore.desktop" \
+      "/etc/skel/Desktop/Instalar MSXCore.desktop" 2>/dev/null || true
 chmod 755 /home/msx/Desktop/*.desktop /etc/skel/Desktop/*.desktop 2>/dev/null || true
 
 # Cursores MSXCore como tema por defecto de Xcursor (GTK, Qt, LXDE)
@@ -772,9 +783,25 @@ rm -f /etc/apt/apt.conf.d/*proxy* /etc/apt/apt.conf.d/*Proxy* 2>/dev/null || tru
 rm -f /etc/console-setup/cached_*
 EOF
 
+# El hook de live-build 1020-create-locales-files se ejecuta despues de
+# 0100-msx y escribe LANG=C.UTF-8 en /etc/default/locale. Este hook posterior
+# restaura el idioma por defecto en ingles (el espanol sigue en locale.gen).
+cat > "$PROJ"/config/hooks/normal/1030-msx-locale.hook.chroot <<'EOF'
+#!/bin/sh
+set -e
+cat > /etc/default/locale <<'EOL'
+LANG=en_US.UTF-8
+LANGUAGE=en_US:en
+EOL
+cat > /etc/locale.conf <<'EOL'
+LANG=en_US.UTF-8
+EOL
+EOF
+
 chmod +x "$PROJ"/config/hooks/normal/0051-openmsx22.hook.chroot \
          "$PROJ"/config/hooks/normal/0052-usbutils.hook.chroot \
-         "$PROJ"/config/hooks/normal/0100-msx.hook.chroot
+         "$PROJ"/config/hooks/normal/0100-msx.hook.chroot \
+         "$PROJ"/config/hooks/normal/1030-msx-locale.hook.chroot
 rm -f "$PROJ"/config/hooks/normal/0100-msx.hook.chroot.bak 2>/dev/null || true
 
 # Workaround de live-build 20250505: su chroot_hooks solo ejecuta los hooks si

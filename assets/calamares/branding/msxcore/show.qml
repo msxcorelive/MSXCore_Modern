@@ -1,4 +1,4 @@
-// Diapositivas de MSXCore Modern durante la instalacion (Calamares 3.3)
+// MSXCore Modern slideshow during installation (Calamares 3.3)
 import QtQuick 2.0;
 import calamares.slideshow 1.0;
 
@@ -33,7 +33,7 @@ Presentation
     }
 
     Slide {
-        centeredText: qsTr("Instalando MSXCore Modern...")
+        centeredText: qsTr("Installing MSXCore Modern...")
     }
 
     function onActivate() {

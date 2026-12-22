@@ -24,7 +24,9 @@ de disco usan firmware libre (zerobas, C-BIOS y C-BIOS Disk).
 | Cursor de espera | Tema de cursores MSXCore: icono aprobado con el cursor naranja parpadeando (lento en espera, rapido mientras trabaja) |
 | Carpeta Docs | `Docs/` en el escritorio con guia de usuario en ingles (`README.md`) y espanol (`README.es.md`) |
 | Asociaciones | Doble clic en archivos MSX desde PCManFM para abrirlos con openMSX 22 (`msx-open`) |
-| Instalador | Calamares con pocos pasos: bienvenida, idioma, teclado, disco, usuario, resumen, instalar, fin; entrada *Instalar MSXCore Modern (Calamares)* en el menu de arranque |
+| Instalador | Calamares con pocos pasos: bienvenida, idioma, teclado, disco, usuario, resumen, instalar, fin; en ingles por defecto (`en_US.UTF-8`); entrada *Install MSXCore Modern (Calamares)* en el menu de arranque |
+| Navegador | Firefox ESR (`firefox-esr`) con icono en el escritorio y boton en el panel |
+| Idioma | La interfaz del sistema y del instalador usa ingles por defecto (`en_US.UTF-8`); el espanol (`es_ES.UTF-8`) esta disponible en la lista de idiomas del instalador |
 | Carpeta compartida | Particion FAT32 `MSXMEDIA` en la `.img` de USB, tambien compartida por SMB (invitado lectura/escritura) |
 | Gestor web | `http://msxcore.local/` con autenticacion basica (`msx` / `msxcore`) para gestionar `MSXMEDIA` desde el navegador |
 | USB | Montaje automatico con udev de `MSXMEDIA` y de otras memorias USB como subcarpetas; NTFS con `ntfs3` del kernel |
@@ -50,7 +52,7 @@ se explica abajo.
 ## Inicio rapido
 
 - **Disco interno:** graba `msxcore-modern-amd64.iso` en una memoria USB,
-  arranca desde ella y elige *Instalar MSXCore Modern (Calamares)* en el menu
+  arranca desde ella y elige *Install MSXCore Modern (Calamares)* en el menu
   de arranque (o usa el lanzador del escritorio/panel, o ejecuta
   `sudo calamares`). El instalador borra el disco seleccionado e instala
   MSXCore Modern en el.
@@ -58,7 +60,8 @@ se explica abajo.
   PCManFM se abre en `MSXMEDIA` y openMSX 22 arranca automaticamente a
   pantalla completa (F11/Alt+Enter lo alterna); pulsa F8 para el menu de
   MSXCore. El panel inferior usa el tema del sistema del escritorio y tiene
-  botones para `MSXMEDIA`, `openMSX 22`, `Instalar MSXCore` y PCManFM.
+  botones para `MSXMEDIA`, `openMSX 22`, `Install MSXCore`, PCManFM y
+  Firefox ESR.
 - **Memoria USB con datos:** usa `msxcore-modern-amd64.img`. Incluye la
   particion FAT32 `MSXMEDIA`, montada en `/home/msx/msx-media`, para copiar
   ROMs/CAS/DSK desde cualquier equipo (Windows, macOS, Linux) y usarlas
@@ -80,11 +83,14 @@ La imagen live entra automaticamente como `msx` en una sesion LXDE (sesion
 `LXDE` de LightDM). El fondo de MSXCore Modern se estira para llenar toda la
 pantalla y el escritorio incluye:
 
-- Botones del panel: `MSXMEDIA`, `openMSX 22`, `Instalar MSXCore`, `pcmanfm`.
-  El panel usa el *tema del sistema* del escritorio (sin color solido con
-  opacidad).
-- Iconos del escritorio: `MSXMEDIA`, `openMSX`, `Instalar MSXCore` y la carpeta
-  `Docs` con la guia de usuario en ingles y espanol.
+- Botones del panel: `MSXMEDIA`, `openMSX 22`, `Install MSXCore`, `pcmanfm`,
+  Firefox ESR. El panel usa el *tema del sistema* del escritorio (sin color
+  solido con opacidad).
+- Iconos del escritorio: `MSXMEDIA`, `openMSX`, `Install MSXCore`, Firefox y la
+  carpeta `Docs` con la guia de usuario en ingles y espanol.
+- El sistema live y el instalador usan ingles por defecto
+  (`LANG=en_US.UTF-8`); el espanol sigue generado para la lista de idiomas del
+  instalador.
 - Cursor de espera: el tema Xcursor `MSXCore` usa el icono aprobado MSX Pixel +
   Live Cursor como cursor de espera/ocupado; su cursor naranja parpadea
   despacio en una espera generica (`wait`/`watch`) y mas rapido mientras una
@@ -213,10 +219,10 @@ sudo systemctl restart msxweb.service
 
 ## Instalador (Calamares)
 
-Ejecuta *Instalar MSXCore* desde el escritorio o el panel (el lanzador
+Ejecuta *Install MSXCore* desde el escritorio o el panel (el lanzador
 `/usr/local/bin/msxcore-installer` ejecuta Calamares como root con `sudo -n`,
 sin peticion de polkit; LXPolkit tambien se inicia en la sesion), elige
-*Instalar MSXCore Modern (Calamares)* en el menu de arranque GRUB/syslinux, o
+*Install MSXCore Modern (Calamares)* en el menu de arranque GRUB/syslinux, o
 ejecuta `sudo calamares` en la consola tty2. El instalador es
 intencionadamente corto:
 
@@ -242,10 +248,10 @@ El instalador borra el disco seleccionado. En el sistema instalado:
   para que el usuario elegido y los servicios compartan la misma carpeta de
   medios y los mismos datos de openMSX.
 - Se eliminan Calamares, `live-boot`, `live-config` y el resto de paquetes
-  exclusivos del sistema live; el acceso directo *Instalar MSXCore* se quita
+  exclusivos del sistema live; el acceso directo *Install MSXCore* se quita
   del escritorio, del panel y de las aplicaciones. La carpeta `Docs` del
   escritorio, el tema de cursores `MSXCore` y la configuracion del escritorio
-  se conservan para el usuario instalado.
+  se conservan para el usuario instalado. Firefox ESR sigue instalado.
 - `MSXMEDIA` vive en `/home/msx/msx-media` dentro del sistema de archivos
   raiz instalado (y se puede llenar desde Samba, el gestor web o una memoria
   USB etiquetada `MSXMEDIA`).

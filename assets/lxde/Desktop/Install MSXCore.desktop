@@ -1,8 +1,8 @@
 [Desktop Entry]
 Type=Application
 Version=1.0
-Name=Instalar MSXCore Modern
-Comment=Instala MSXCore Modern en el disco interno (Calamares)
+Name=Install MSXCore Modern
+Comment=Install MSXCore Modern to the internal disk (Calamares)
 Exec=/usr/local/bin/msxcore-installer
 Icon=system-software-install
 Terminal=false

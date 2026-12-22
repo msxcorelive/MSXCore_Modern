@@ -1,25 +1,25 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <mime-info xmlns="http://www.freedesktop.org/standards/shared-mime-info">
   <mime-type type="application/x-msx-rom">
-    <comment>Cartucho ROM de MSX</comment>
+    <comment>MSX ROM cartridge</comment>
     <glob pattern="*.rom" case-sensitive="false"/>
     <glob pattern="*.mx1" case-sensitive="false"/>
     <glob pattern="*.mx2" case-sensitive="false"/>
     <glob pattern="*.ri" case-sensitive="false"/>
   </mime-type>
   <mime-type type="application/x-msx-cas">
-    <comment>Cinta CAS/TSX de MSX</comment>
+    <comment>MSX CAS/TSX tape</comment>
     <glob pattern="*.cas" case-sensitive="false"/>
     <glob pattern="*.tsx" case-sensitive="false"/>
   </mime-type>
   <mime-type type="application/x-msx-disk">
-    <comment>Imagen de disco de MSX</comment>
+    <comment>MSX disk image</comment>
     <glob pattern="*.dsk" case-sensitive="false"/>
     <glob pattern="*.dmk" case-sensitive="false"/>
     <glob pattern="*.fdi" case-sensitive="false"/>
   </mime-type>
   <mime-type type="application/x-msx-hdd">
-    <comment>Disco duro de MSX</comment>
+    <comment>MSX hard disk</comment>
     <glob pattern="*.hda" case-sensitive="false"/>
     <glob pattern="*.hdd" case-sensitive="false"/>
   </mime-type>

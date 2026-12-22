@@ -65,6 +65,26 @@ mcopy -i "$IMG@@$OFF" "$PROJ"/assets/sysbios/machines/* ::/SYSBIOS/machines/
 mcopy -i "$IMG@@$OFF" "$PROJ"/assets/sysbios/systemroms/* ::/SYSBIOS/systemroms/
 mcopy -i "$IMG@@$OFF" "$PROJ"/assets/licenses/RainBIOS-LICENSES.txt ::/SYSBIOS/RainBIOS-LICENSES.txt
 
+README=$(mktemp)
+cat > "$README" <<'TXT'
+Folders for openMSX
+===================
+ROM/    Cartridge ROMs (.rom)
+CAS/    Tapes (.cas)
+DSK/    Disk images (.dsk)
+UTILES/ Any other file
+SYSBIOS/ Alternative MSX machines (see SYSBIOS/README.txt)
+
+Any other USB drive connected to the system appears as a subfolder
+inside msx-media, named after its volume label.
+
+Copy files here from any operating system (FAT32).
+Inside the MSX they are in /home/msx/msx-media and can be loaded from
+the Media menu.
+TXT
+mcopy -i "$IMG@@$OFF" "$README" ::/README.TXT
+rm -f "$README"
+
 LEEME=$(mktemp)
 cat > "$LEEME" <<'TXT'
 Carpetas para openMSX
