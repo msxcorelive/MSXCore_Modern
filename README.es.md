@@ -45,14 +45,26 @@ Las compilaciones se publican en los Releases de GitHub de
 | `msxcore-modern-amd64.img` | Imagen de USB arrancable: la ISO mas una particion FAT32 `MSXMEDIA` |
 | `msxcore-modern-amd64.img.sha256` | Suma SHA-256 de la `.img` |
 | `build.log` | Log de compilacion adjunto en los releases de CI |
+| `MSXCore-WinStaller-modern-amd64.exe` | Instalador Windows para MSXCore Modern (sincronizado desde MSXCoreInstalers cuando existe) |
+| `MSXCore-LinuxStaller-modern-amd64.AppImage` | Instalador Linux para MSXCore Modern (sincronizado desde MSXCoreInstalers cuando existe) |
 
-Las etiquetas de release usan el formato `modern-AAAAMMDD-HHMMSS`. Los
-releases de `WinStaller`/`LinuxStaller` pertenecen a los repositorios clasicos
-de MSXCore; para MSXCore Modern graba directamente la `.iso` o la `.img` como
-se explica abajo.
+Las etiquetas de release usan el formato `modern-AAAAMMDD-HHMMSS`. Las
+variantes WinStaller y LinuxStaller para MSXCore Modern se compilan en
+[`msxcorelive/MSXCoreInstalers`](https://github.com/msxcorelive/MSXCoreInstalers);
+los workflows de sincronizacion diaria copian sus assets a cada Release
+`modern-*` correspondiente de este repositorio solo si el asset no existe ya.
+Tambien se puede grabar la `.iso` o la `.img` directamente como se explica
+abajo.
 
 ## Inicio rapido
 
+- **Instalador Windows/Linux:** si esta disponible en el Release, usa
+  `MSXCore-WinStaller-modern-amd64.exe` o
+  `MSXCore-LinuxStaller-modern-amd64.AppImage` para grabar MSXCore Modern en
+  una memoria USB o disco interno; regeneran `MSXMEDIA` con el arbol nuevo
+  (`ROM/CAS/DSK/UTILES/SYSBIOS/LOCALDISK`, `README.TXT`/`LEEME.TXT`,
+  `SYSBIOS/extensions`, `SYSBIOS/README.TXT` bilingue y el ejemplo RainBIOS) y
+  pueden anadir persistencia ext2 opcional.
 - **Disco interno:** graba `msxcore-modern-amd64.iso` en una memoria USB,
   arranca desde ella y elige *Install MSXCore Modern (Calamares)* en el menu
   de arranque (o usa el lanzador del escritorio/panel, o ejecuta
@@ -381,12 +393,25 @@ con estas entradas:
 - `ntfs_test` - ejecuta la prueba QEMU de conexion NTFS antes de publicar (true por defecto)
 
 El runner compila la ISO y la `.img`, verifica la ISO, sube artefactos y
-publica el Release. Los antiguos workflows de sincronizacion con
-Winstaller/LinuxStaller no forman parte de este repositorio.
+publica el Release. Otros dos workflows mantienen este repositorio alineado
+con los repositorios clasicos de MSXCore:
+
+- `.github/workflows/sync-winstaller.yml` se ejecuta a diario a las 05:00 UTC y
+  copia `MSXCore-WinStaller-modern-amd64.exe`, su `.sha256` y
+  `BUILD-INFO-modern-amd64.txt` desde los releases publicos correspondientes de
+  `msxcorelive/MSXCoreInstalers` al Release `modern-*` indicado en esa info de
+  build, solo si el asset no existe ya.
+- `.github/workflows/sync-linuxstaller.yml` se ejecuta a diario a las 05:15 UTC
+  y copia `MSXCore-LinuxStaller-modern-amd64.AppImage`, su `.AppImage.sha256` y
+  `BUILD-INFO-linuxstaller-modern-amd64.txt` de la misma forma.
+
+Ambos se pueden lanzar a mano desde la pestana Actions y usan solo el
+`GITHUB_TOKEN` de este repositorio (no hace falta PAT).
 
 ## Estructura del proyecto
 
 ```text
+.github/workflows/             build-iso.yml, sync-winstaller.yml, sync-linuxstaller.yml
 setup-msx.sh                 genera config/ y configura live-build
 build-msx.sh                 ejecuta lb build y renombra la ISO
 assets/
