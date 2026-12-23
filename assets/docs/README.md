@@ -46,11 +46,20 @@ extension use free firmware (zerobas, C-BIOS and C-BIOS Disk).
 - openMSX 22 starts without any unfolded panel: the *Quick Setup Editor*
   window is disabled in the initial `imgui.ini` and the top menu bar fades
   out by itself, leaving the MSX screen clean.
-- **F8** opens the MSXCore menu: *MSX1 zerobas (default)*, *MSX2 C-BIOS*,
-  *More machines* and *More extensions* (when extra entries exist), *Reset
-  MSX* and *Close menu*. There is no *General Menu* entry; the Windows/Start
+- **F8** opens the MSXCore menu: *MSX1 zerobas*, *MSX2 C-BIOS*, *More
+  machines* and *More extensions* (when extra entries exist), *Default: ...*
+  (default-machine selector), *Reset MSX* and *Close menu*. The active default
+  is marked `[default]`. There is no *General Menu* entry; the Windows/Start
   key keeps its normal desktop function. The standard openMSX OSD menu
   remains available.
+- *Default: ...* opens the *Default machine* submenu with every machine shown
+  in F8 (the built-in MSX1/MSX2 and the SYSBIOS machines) and the current one
+  marked `[default]`. Selecting one saves `MSXMEDIA/SYSBIOS/default-machine.txt`
+  and updates the marks; *MSX1 zerobas* there restores `MSX1_MSXCore`. The
+  choice is used on the next openMSX start. On a volatile live system the menu
+  shows `Default: <id> (session)` and *Default machine (not persistent)*.
+  The file holds one machine ID (for example `RainBIOS_MSX1`); see
+  `SYSBIOS/README.TXT` for its format, fallback and persistence rules.
 
 ### File associations
 
@@ -79,7 +88,11 @@ from Adwaita.
 `LOCALDISK/` (local HDD/SSD partitions mounted automatically). Copy files into
 it from any system, or connect another USB drive: it appears as a subfolder
 named after its label. The RainBIOS MSX1 example is included in
-`SYSBIOS/machines` and `SYSBIOS/systemroms`.
+`SYSBIOS/machines` and `SYSBIOS/systemroms`. `SYSBIOS/default-machine.txt`
+(one line such as `RainBIOS_MSX1`, written by the F8 *Default: ...* submenu)
+selects the machine started automatically; an invalid or unavailable choice
+is logged and falls back to `MSX1_MSXCore`, then to `C-BIOS_MSX1` if it fails
+to start. On a volatile live system the selection is marked `(session)`.
 
 - **Samba:** `\\MSXCORE\MSXMEDIA` or `smb://msxcore.local/MSXMEDIA`. On the
   live system it allows guest read/write (local network). On the installed

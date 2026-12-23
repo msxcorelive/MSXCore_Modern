@@ -47,11 +47,21 @@ de disco usan firmware libre (zerobas, C-BIOS y C-BIOS Disk).
 - openMSX 22 arranca sin ningun panel desplegado: la ventana *Quick Setup
   Editor* se desactiva en el `imgui.ini` inicial y la barra de menu superior
   se desvanece sola, dejando limpia la pantalla MSX.
-- **F8** abre el menu de MSXCore: *MSX1 zerobas (default)*, *MSX2 C-BIOS*,
-  *More machines* y *More extensions* (si hay entradas extra), *Reset MSX* y
-  *Close menu*. No hay entrada *General Menu*; la tecla Windows/Inicio conserva
-  su funcion normal del escritorio. El menu OSD estandar de openMSX sigue
-  disponible.
+- **F8** abre el menu de MSXCore: *MSX1 zerobas*, *MSX2 C-BIOS*, *More
+  machines* y *More extensions* (si hay entradas extra), *Default: ...*
+  (selector de maquina predeterminada), *Reset MSX* y *Close menu*. La maquina
+  predeterminada activa se marca como `[default]`. No hay entrada *General
+  Menu*; la tecla Windows/Inicio conserva su funcion normal del escritorio. El
+  menu OSD estandar de openMSX sigue disponible.
+- *Default: ...* abre el submenu *Default machine* con todas las maquinas que
+  aparecen en F8 (las integradas MSX1/MSX2 y las de SYSBIOS) y la actual
+  marcada `[default]`. Al elegir una se guarda
+  `MSXMEDIA/SYSBIOS/default-machine.txt` y se actualizan las marcas; *MSX1
+  zerobas* ahi restaura `MSX1_MSXCore`. La eleccion se usa en el siguiente
+  arranque de openMSX. En un live volatil el menu muestra `Default: <id>
+  (session)` y *Default machine (not persistent)*. El fichero contiene un ID
+  de maquina (por ejemplo `RainBIOS_MSX1`); consulta `SYSBIOS/README.TXT`
+  para su formato, respaldo y persistencia.
 
 ### Asociaciones de archivos
 
@@ -80,7 +90,11 @@ ver `SYSBIOS/README.TXT` bilingue) y `LOCALDISK/` (particiones de discos
 HDD/SSD locales montadas automaticamente). Copia archivos desde cualquier
 sistema, o conecta otra memoria USB: aparece como una subcarpeta con el nombre
 de su etiqueta. El ejemplo RainBIOS MSX1 esta incluido en `SYSBIOS/machines` y
-`SYSBIOS/systemroms`.
+`SYSBIOS/systemroms`. `SYSBIOS/default-machine.txt` (una linea como
+`RainBIOS_MSX1`, escrito por el submenu F8 *Default: ...*) selecciona la
+maquina que arranca automaticamente; una eleccion invalida o no disponible se
+anota en el log y cae a `MSX1_MSXCore`, y luego a `C-BIOS_MSX1` si esta falla
+al arrancar. En un live volatil la seleccion se marca como `(session)`.
 
 - **Samba:** `\\MSXCORE\MSXMEDIA` o `smb://msxcore.local/MSXMEDIA`. En live
   permite invitado lectura/escritura (red local). En el sistema instalado

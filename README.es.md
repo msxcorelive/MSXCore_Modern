@@ -150,18 +150,26 @@ pantalla y el escritorio incluye:
   `/usr/local/bin/start-openmsx.sh` directamente con doble clic (sin
   dialogo de confirmacion): sube el volumen ALSA al 100%
   (openMSX mantiene luego su propio nivel), sincroniza `MSXMEDIA/SYSBIOS` y
-  arranca `MSX1_MSXCore` con el menu F8, pasando automaticamente a pantalla
-  completa a los 5 s (F11/Alt+Enter lo alterna). Usa GL por software si el
-  equipo no tiene GLX funcional.
+  arranca la maquina predeterminada de `MSXMEDIA/SYSBIOS/default-machine.txt`
+  (o `MSX1_MSXCore` si no hay una eleccion valida) con el menu F8, pasando
+  automaticamente a pantalla completa a los 5 s (F11/Alt+Enter lo alterna).
+  Si esa maquina falla al arrancar, cae a `MSX1_MSXCore` y luego a
+  `C-BIOS_MSX1`. Usa GL por software si el equipo no tiene GLX funcional.
 - Al abrir `MSXMEDIA` (desde el icono del escritorio/panel) se abre la carpeta
   en PCManFM y no se lanza openMSX; usa el acceso `openMSX 22` o el autostart
   de la sesion para el emulador.
-- **Solo F8** abre el menu de MSXCore: *MSX1 zerobas (default)*, *MSX2
-  C-BIOS*, *Reset MSX*, *Close menu* (sin entrada *General Menu*). Si
-  `MSXMEDIA/SYSBIOS` tiene maquinas o extensiones, aparecen los submenus
-  *More machines* y *More extensions*, que las listan y marcan como
-  `MSXMEDIA`. La tecla Windows/Inicio conserva su funcion normal del
-  escritorio.
+- **Solo F8** abre el menu de MSXCore (sin entrada *General Menu*): *MSX1
+  zerobas*, *MSX2 C-BIOS*, *More machines* y *More extensions* si
+  `MSXMEDIA/SYSBIOS` tiene entradas extra, *Default: ...* (selector de
+  maquina predeterminada), *Reset MSX* y *Close menu*. La maquina
+  predeterminada activa aparece marcada como `[default]`. *Default: ...* abre
+  el submenu *Default machine* con todas las maquinas listadas en F8 y la
+  actual marcada `[default]`; al elegir una se guarda
+  `MSXMEDIA/SYSBIOS/default-machine.txt` (se usa en el siguiente arranque) y
+  se actualizan las marcas. Elegir *MSX1 zerobas* ahi restaura `MSX1_MSXCore`.
+  En un live volatil el menu muestra `Default: <id> (session)` y *Default
+  machine (not persistent)* porque los cambios se perderan al reiniciar. La
+  tecla Windows/Inicio conserva su funcion normal del escritorio.
 - Para cambiar de maquina o de dispositivos usa el menu OSD de openMSX o el
   menu F8. El menu OSD completo de openMSX 22 sigue disponible.
 
@@ -204,6 +212,18 @@ La particion FAT32 `MSXMEDIA` (o, en un sistema instalado, la carpeta
   En el sistema instalado tambien se lee `USB-MSXMEDIA/SYSBIOS` como respaldo
   de menor prioridad. Tras anadir archivos, usa los submenus *More machines* y
   *More extensions* del menu F8.
+- `SYSBIOS/default-machine.txt` guarda la maquina predeterminada opcional: una
+  linea con su ID exacto, por ejemplo `RainBIOS_MSX1` (sufijo `.xml`
+  opcional, se ignoran lineas vacias y comentarios `#`; maximo 64 caracteres,
+  letras y digitos ASCII, `_`, `.` y `-`, nunca una ruta ni codigo). Se lee
+  primero el fichero local y `USB-MSXMEDIA/SYSBIOS/default-machine.txt` es el
+  respaldo del sistema instalado. Si falta, es invalido o la maquina no esta
+  disponible se anota en el log y se usa `MSX1_MSXCore`; si la maquina
+  predeterminada falla al arrancar, openMSX prueba `MSX1_MSXCore` y luego
+  mantiene `C-BIOS_MSX1`. El submenu F8 *Default: ...* crea o reemplaza este
+  fichero. En instalado es persistente; en live solo lo es con persistencia
+  de live-boot o con la particion USB `MSXMEDIA` escribible (si no, el menu lo
+  marca como `(session)`).
 - `LOCALDISK/` - particiones de discos HDD/SSD locales (SATA, NVMe, virtio...)
   montadas automaticamente como subcarpetas con el nombre de su etiqueta o
   dispositivo, excluyendo el disco del sistema, la ESP, la swap y la particion

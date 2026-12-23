@@ -142,17 +142,26 @@ session). The desktop stretch-fills the MSXCore Modern wallpaper and includes:
   `/usr/local/bin/start-openmsx.sh` directly on double click (no
   confirmation dialog): it raises the ALSA volume to 100%
   (openMSX then keeps its own level), synchronises `MSXMEDIA/SYSBIOS`, and
-  starts `MSX1_MSXCore` with the F8 menu, switching automatically to
-  fullscreen after 5 seconds (F11/Alt+Enter toggles it). It uses software GL
-  if the machine has no working GLX.
+  starts the default machine from `MSXMEDIA/SYSBIOS/default-machine.txt`
+  (or `MSX1_MSXCore` when there is no valid choice) with the F8 menu,
+  switching automatically to fullscreen after 5 seconds (F11/Alt+Enter
+  toggles it). If that machine fails to start it falls back to
+  `MSX1_MSXCore`, and then to `C-BIOS_MSX1`. It uses software GL if the
+  machine has no working GLX.
 - Opening `MSXMEDIA` (from the desktop/panel icon) opens the folder in
   PCManFM and does not launch openMSX; use the `openMSX 22` shortcut or the
   session autostart for the emulator.
-- **F8 only** opens the MSXCore menu: *MSX1 zerobas (default)*, *MSX2 C-BIOS*,
-  *Reset MSX*, *Close menu* (no *General Menu* entry). If `MSXMEDIA/SYSBIOS`
-  contains machines or extensions, *More machines* and *More extensions*
-  submenus list them and tag `MSXMEDIA` entries. The Windows/Start key keeps
-  its normal desktop function.
+- **F8 only** opens the MSXCore menu (no *General Menu* entry): *MSX1
+  zerobas*, *MSX2 C-BIOS*, *More machines* and *More extensions* when
+  `MSXMEDIA/SYSBIOS` has extra entries, *Default: ...* (default-machine
+  selector), *Reset MSX* and *Close menu*. The active default is marked
+  `[default]`. *Default: ...* opens the *Default machine* submenu with every
+  machine listed in F8 and the current one marked `[default]`; selecting one
+  saves `MSXMEDIA/SYSBIOS/default-machine.txt` (used from the next start) and
+  updates the marks. Choosing *MSX1 zerobas* there restores `MSX1_MSXCore`.
+  On a volatile live system the menu shows `Default: <id> (session)` and
+  *Default machine (not persistent)* because changes will be lost on reboot.
+  The Windows/Start key keeps its normal desktop function.
 - To change machines or devices, use the openMSX OSD menu or the F8 menu.
   The full openMSX 22 OSD menu remains available.
 
@@ -193,6 +202,17 @@ The FAT32 `MSXMEDIA` partition (or, on an installed system, the directory
   or the desktop starts. On the installed system `USB-MSXMEDIA/SYSBIOS` is
   also read as a lower-priority fallback. Use the F8 *More machines* and
   *More extensions* submenus after adding files.
+- `SYSBIOS/default-machine.txt` stores the optional default machine: one line
+  with its exact ID, for example `RainBIOS_MSX1` (optional `.xml` suffix,
+  blank lines and `#` comments ignored; maximum 64 characters, ASCII letters,
+  digits, `_`, `.` and `-`, never a path or code). The local file is read
+  first and `USB-MSXMEDIA/SYSBIOS/default-machine.txt` is the installed-system
+  fallback. A missing, invalid or unavailable choice is logged and
+  `MSX1_MSXCore` is used; if the default machine fails to start, openMSX tries
+  `MSX1_MSXCore` and then keeps `C-BIOS_MSX1`. The F8 *Default: ...* submenu
+  creates or replaces this file. On an installed system it is persistent; on
+  live it is persistent only with live-boot persistence or the writable
+  `MSXMEDIA` USB partition (otherwise the menu marks it `(session)`).
 - `LOCALDISK/` - local HDD/SSD partitions (SATA, NVMe, virtio...) mounted
   automatically as subfolders named after their label or device, excluding
   the system/root disk, ESP, swap and live-boot `persistence`. When a local
