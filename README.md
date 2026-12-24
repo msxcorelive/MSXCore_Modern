@@ -62,7 +62,10 @@ also write `.iso` or `.img` directly as explained below.
   drive or internal disk; they rebuild `MSXMEDIA` with the new tree
   (`ROM/CAS/DSK/UTILES/SYSBIOS/LOCALDISK`, `README.TXT`/`LEEME.TXT`,
   `SYSBIOS/extensions`, bilingual `SYSBIOS/README.TXT` and the RainBIOS
-  example) and can add optional ext2 `persistence`.
+  device) and can add optional ext2 `msxpersistence`.
+- **Optional persistence:** the installers can create an ext2 `msxpersistence`
+  partition. To use persistence efficiently, prefer a high-speed USB device
+  (USB 3 or higher); without persistence, any USB device can be used.
 - **Internal disk:** write `msxcore-modern-amd64.iso` to a USB stick, boot it
   and choose *Install MSXCore Modern (Calamares)* in the boot menu (or use
   the desktop/panel launcher, or run `sudo calamares`). The installer erases
@@ -215,8 +218,8 @@ The FAT32 `MSXMEDIA` partition (or, on an installed system, the directory
   `MSXMEDIA` USB partition (otherwise the menu marks it `(session)`).
 - `LOCALDISK/` - local HDD/SSD partitions (SATA, NVMe, virtio...) mounted
   automatically as subfolders named after their label or device, excluding
-  the system/root disk, ESP, swap and live-boot `persistence`. When a local
-  disk is unplugged its empty mount folder is removed.
+  the system/root disk, ESP, swap and live-boot `msxpersistence` (or the
+  legacy `persistence`). When a local disk is unplugged its empty mount folder is removed.
 
 On live boot, udev mounts the USB partition labelled `MSXMEDIA` at
 `/home/msx/msx-media`. Any other USB partition or superfloppy stick is mounted

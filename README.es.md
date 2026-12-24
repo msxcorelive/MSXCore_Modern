@@ -64,7 +64,11 @@ abajo.
   una memoria USB o disco interno; regeneran `MSXMEDIA` con el arbol nuevo
   (`ROM/CAS/DSK/UTILES/SYSBIOS/LOCALDISK`, `README.TXT`/`LEEME.TXT`,
   `SYSBIOS/extensions`, `SYSBIOS/README.TXT` bilingue y el ejemplo RainBIOS) y
-  pueden anadir persistencia ext2 opcional.
+  pueden anadir persistencia ext2 opcional (particion `msxpersistence`).
+- **Persistencia opcional:** los instaladores pueden crear una particion ext2
+  `msxpersistence`. Para usar la persistencia de forma eficiente se recomienda
+  preferentemente un dispositivo de alta velocidad (USB 3 o superior); sin
+  persistencia se puede usar cualquier tipo de dispositivo USB.
 - **Disco interno:** graba `msxcore-modern-amd64.iso` en una memoria USB,
   arranca desde ella y elige *Install MSXCore Modern (Calamares)* en el menu
   de arranque (o usa el lanzador del escritorio/panel, o ejecuta
@@ -227,7 +231,7 @@ La particion FAT32 `MSXMEDIA` (o, en un sistema instalado, la carpeta
 - `LOCALDISK/` - particiones de discos HDD/SSD locales (SATA, NVMe, virtio...)
   montadas automaticamente como subcarpetas con el nombre de su etiqueta o
   dispositivo, excluyendo el disco del sistema, la ESP, la swap y la particion
-  `persistence` de live-boot. Al desconectar un disco se elimina su carpeta
+  `msxpersistence` (o la antigua `persistence`) de live-boot. Al desconectar un disco se elimina su carpeta
   vacia de montaje.
 
 Al arrancar en live, udev monta la particion USB etiquetada `MSXMEDIA` en

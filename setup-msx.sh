@@ -835,13 +835,6 @@ if [ "$SKIP_LB" != "1" ]; then
 rm -rf "$PROJ"/config/binary "$PROJ"/config/bootstrap "$PROJ"/config/chroot \
        "$PROJ"/config/common "$PROJ"/config/source "$PROJ"/config/archives
 
-# Etiquetas de GRUB: "MSXCore Modern" en lugar de "Live system"
-GRUBSCRIPT=/usr/lib/live/build/binary_grub_cfg
-if [ -f "$GRUBSCRIPT" ]; then
-    sed -i 's/Grub_live_menu_entry "Live system (${_FLAVOUR})"/Grub_live_menu_entry "MSXCore Modern"/' "$GRUBSCRIPT"
-    sed -i 's/Grub_live_menu_entry "Live system (${_FLAVOUR} fail-safe mode)"/Grub_live_menu_entry "MSXCore Modern (safe mode)"/' "$GRUBSCRIPT"
-fi
-
 # (el instalador de Debian esta desactivado en esta imagen)
 lb config \
   --mode debian \

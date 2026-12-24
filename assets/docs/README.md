@@ -26,6 +26,9 @@ extension use free firmware (zerobas, C-BIOS and C-BIOS Disk).
 - Desktop icons: `MSXMEDIA`, `openMSX`, `Install MSXCore`, `Firefox` (Firefox
   ESR) and the **Docs** folder with this guide in English (`README.md`) and
   Spanish (`README.es.md`).
+- **Optional persistence:** when using a USB stick with the optional
+  `msxpersistence` partition, prefer a high-speed device (USB 3 or higher)
+  for efficient operation. Without persistence, any USB device can be used.
 - Bottom panel buttons: `MSXMEDIA`, `openMSX 22`, `Install MSXCore`,
   PCManFM, Firefox ESR, Synaptic Package Manager and Network Connections.
 - The wallpaper is stretched to fill the whole screen, and the panel uses the

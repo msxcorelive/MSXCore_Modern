@@ -27,6 +27,10 @@ de disco usan firmware libre (zerobas, C-BIOS y C-BIOS Disk).
 - Iconos del escritorio: `MSXMEDIA`, `openMSX`, `Install MSXCore`, `Firefox`
   (Firefox ESR) y la carpeta **Docs** con esta guia en ingles (`README.md`) y
   espanol (`README.es.md`).
+- **Persistencia opcional:** si usas una memoria USB con la particion opcional
+  `msxpersistence`, se recomienda preferentemente un dispositivo de alta
+  velocidad (USB 3 o superior) para un uso eficiente. Sin persistencia se
+  puede usar cualquier tipo de dispositivo USB.
 - Botones del panel inferior: `MSXMEDIA`, `openMSX 22`, `Install MSXCore`,
   PCManFM, Firefox ESR, Synaptic Package Manager y Network Connections.
 - El fondo se estira para llenar toda la pantalla y el panel usa el **tema
