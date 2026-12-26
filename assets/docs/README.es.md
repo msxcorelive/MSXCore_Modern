@@ -9,6 +9,24 @@ los archivos de `MSXMEDIA`.
 No incluye ROMs propietarias de MSX: las maquinas integradas y la extension
 de disco usan firmware libre (zerobas, C-BIOS y C-BIOS Disk).
 
+## Otras variantes de MSXCore
+
+MSXCore tiene tres variantes segun la arquitectura y el tipo de equipo:
+
+- **MSXCore amd64** ([msxcorelive/MSXCore](https://github.com/msxcorelive/MSXCore)):
+  kiosco minimalista de 64 bits basado en Debian 13 con **openMSX 19.1**, pensado
+  para PC de 64 bits a partir de 2012 y compatible con equipos sin OpenGL 2 (Mesa
+  llvmpipe). Es un sistema live sin escritorio; su instalador integrado en modo
+  texto del menu de arranque graba la imagen en una memoria USB o un disco
+  interno. Arranca en BIOS legacy y UEFI x64.
+- **MSXCore x86** ([msxcorelive/MSXCore_x86](https://github.com/msxcorelive/MSXCore_x86)):
+  kiosco minimalista de 32 bits basado en Debian 12 con **openMSX 19.1**, pensado
+  para hardware muy antiguo (desde Socket 478 / Pentium 4) y compatible con
+  equipos sin OpenGL 2 (Mesa llvmpipe). Es un sistema live sin escritorio; su
+  instalador integrado en modo texto del menu de arranque graba la imagen en una
+  memoria USB o un disco interno. Arranca en BIOS legacy y UEFI de 32 bits
+  (IA32).
+
 ## Iniciar MSXCore Modern
 
 - **Sesion live:** arranca la ISO o la IMG desde CD/DVD o USB (BIOS y UEFI).
@@ -124,19 +142,33 @@ al arrancar. En un live volatil la seleccion se marca como `(session)`.
   locales (excepto el disco del sistema) se montan automaticamente dentro de
   `MSXMEDIA/LOCALDISK`.
 
-## Instalar en el disco interno
+## Instalador integrado (Calamares)
 
-1. Ejecuta *Install MSXCore* desde el escritorio o el panel, elige esa
-   entrada en el menu de arranque, o ejecuta `sudo calamares` en una terminal.
-   El lanzador ejecuta Calamares como root con `sudo -n` (sin peticion de
-   polkit).
-2. Sigue los pasos de Calamares: bienvenida, idioma, teclado, disco (una sola
-   particion raiz ext4, BIOS o UEFI), usuario y resumen. El idioma por
-   defecto es ingles.
-3. **Se borra el disco seleccionado.** El nombre de usuario `msx` esta
-   reservado para la cuenta live/servicios y el instalador lo rechaza; elige
-   otro nombre.
-4. Al terminar, Calamares copia el sistema live, instala GRUB, quita los
+MSXCore Modern incluye **Calamares** como instalador integrado. A diferencia de
+las variantes kiosco minimalistas (MSXCore amd64 y MSXCore x86), que copian la
+imagen live con un script en modo texto desde el menu de arranque, Calamares
+instala un sistema MSXCore Modern completo en un disco interno, con la cuenta de
+usuario, el escritorio, Samba y el gestor web configurados.
+
+### Como iniciarlo
+
+- Desde el escritorio o el panel inferior: pulsa *Install MSXCore*.
+- Desde el menu de arranque de la ISO: elige *Install MSXCore Modern
+  (Calamares)*.
+- Desde una terminal o la consola tty2: ejecuta `sudo calamares`.
+
+El lanzador del escritorio ejecuta Calamares como root con `sudo -n` (sin
+peticion de polkit).
+
+### Pasos
+
+1. Sigue los pasos de Calamares: bienvenida, idioma, teclado, disco (una sola
+   particion raiz ext4, BIOS o UEFI), usuario y resumen. El idioma por defecto
+   es ingles; el espanol esta disponible en la lista de idiomas.
+2. **Se borra el disco seleccionado.** Haz copia de seguridad antes. El nombre
+   de usuario `msx` esta reservado para la cuenta live/servicios y el
+   instalador lo rechaza; elige otro nombre.
+3. Al terminar, Calamares copia el sistema live, instala GRUB, quita los
    paquetes live/Calamares y ejecuta `/usr/local/bin/msxcore-postinstall.sh`.
    El usuario instalado obtiene inicio automatico en LXDE y `sudo`; el control
    del sistema pasa a ese usuario, mientras la cuenta live `msx` queda

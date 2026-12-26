@@ -1,5 +1,7 @@
 # MSXCore Modern
 
+**English** | [Español](README.es.md)
+
 MSXCore Modern is a Debian 13 (`trixie`) live system and installer for MSX
 emulation on 64-bit PCs. It replaces the old openbox kiosk with a lightweight
 LXDE desktop, ships **openMSX 22.0**, boots straight into a working session,
