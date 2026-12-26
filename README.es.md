@@ -37,7 +37,6 @@ pueden variar segun el uso de openMSX, LXDE y los servicios activos:
 
 | Uso | RAM minima | RAM recomendada | Disco |
 | --- | --- | --- | --- |
-| Sin escritorio (consola) | 512 MiB | 1 GiB | 4 GiB |
 | Con escritorio (LXDE + openMSX) | 1 GiB | 2 GiB | 10 GiB |
 
 - **CPU**: procesador x86_64 (amd64/Intel 64) de 64 bits; Debian 13 recomienda
