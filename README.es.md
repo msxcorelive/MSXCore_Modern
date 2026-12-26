@@ -10,6 +10,24 @@ sencillo, comparticion Samba y un gestor web local para los archivos de
 No incluye ROMs propietarias de MSX: las maquinas integradas y la extension
 de disco usan firmware libre (zerobas, C-BIOS y C-BIOS Disk).
 
+## Otras variantes de MSXCore
+
+MSXCore tiene tres variantes segun la arquitectura y el tipo de equipo:
+
+- **MSXCore amd64** ([msxcorelive/MSXCore](https://github.com/msxcorelive/MSXCore)):
+  kiosco minimalista de 64 bits basado en Debian 13 con **openMSX 19.1**, pensado
+  para PC de 64 bits a partir de 2012 y compatible con equipos sin OpenGL 2 (Mesa
+  llvmpipe). Es un sistema live sin escritorio; su instalador integrado en modo
+  texto del menu de arranque graba la imagen en una memoria USB o un disco
+  interno. Arranca en BIOS legacy y UEFI x64.
+- **MSXCore x86** ([msxcorelive/MSXCore_x86](https://github.com/msxcorelive/MSXCore_x86)):
+  kiosco minimalista de 32 bits basado en Debian 12 con **openMSX 19.1**, pensado
+  para hardware muy antiguo (desde Socket 478 / Pentium 4) y compatible con
+  equipos sin OpenGL 2 (Mesa llvmpipe). Es un sistema live sin escritorio; su
+  instalador integrado en modo texto del menu de arranque graba la imagen en una
+  memoria USB o un disco interno. Arranca en BIOS legacy y UEFI de 32 bits
+  (IA32).
+
 ## Caracteristicas principales
 
 | Componente | Que aporta |
@@ -73,7 +91,8 @@ abajo.
   arranca desde ella y elige *Install MSXCore Modern (Calamares)* en el menu
   de arranque (o usa el lanzador del escritorio/panel, o ejecuta
   `sudo calamares`). El instalador borra el disco seleccionado e instala
-  MSXCore Modern en el.
+  MSXCore Modern en el (ver
+  [Instalador integrado (Calamares)](#instalador-integrado-calamares)).
 - **Sesion live:** arranca la `.iso` o la `.img` y espera al escritorio LXDE.
   Al iniciar sesion solo arranca openMSX 22 a pantalla completa
   (F11/Alt+Enter lo alterna); pulsa F8 para el menu de MSXCore. El acceso
@@ -281,14 +300,26 @@ local de confianza y cambia la contrasena del sistema con `passwd` si hace
 falta (en la imagen live, usa un drop-in de systemd para `MSXWEB_PASSWORD` en
 `msxweb.service`).
 
-## Instalador (Calamares)
+## Instalador integrado (Calamares)
 
-Ejecuta *Install MSXCore* desde el escritorio o el panel (el lanzador
-`/usr/local/bin/msxcore-installer` ejecuta Calamares como root con `sudo -n`,
-sin peticion de polkit; LXPolkit tambien se inicia en la sesion), elige
-*Install MSXCore Modern (Calamares)* en el menu de arranque GRUB/syslinux, o
-ejecuta `sudo calamares` en la consola tty2. El instalador es
-intencionadamente corto:
+MSXCore Modern incluye **Calamares** como instalador integrado. A diferencia de
+las variantes kiosco minimalistas (MSXCore amd64 y MSXCore x86), que copian la
+imagen live con un script en modo texto desde el menu de arranque, Calamares
+instala un sistema MSXCore Modern completo en un disco interno, con la cuenta de
+usuario, el escritorio, Samba y el gestor web configurados.
+
+### Como iniciarlo
+
+- Desde el escritorio o el panel inferior: pulsa *Install MSXCore* (el lanzador
+  `/usr/local/bin/msxcore-installer` ejecuta Calamares como root con `sudo -n`,
+  sin peticion de polkit; LXPolkit tambien se inicia en la sesion).
+- Desde el menu de arranque: elige *Install MSXCore Modern (Calamares)* en el
+  menu GRUB/syslinux de la ISO.
+- Desde la consola tty2 (`Ctrl+Alt+F2`): ejecuta `sudo calamares`.
+
+### Pasos
+
+El instalador es intencionadamente corto:
 
 1. **Bienvenida**
 2. **Idioma** y **teclado**
@@ -299,11 +330,17 @@ intencionadamente corto:
    fortaleza). El nombre de usuario `msx` esta reservado para la cuenta
    live/servicios y el instalador lo rechaza; elige otro nombre.
 5. **Resumen**
-6. Instalacion: copia el sistema live, configura GRUB, quita los paquetes
+6. **Instalacion**: copia el sistema live, configura GRUB, quita los paquetes
    live/Calamares y ejecuta `/usr/local/bin/msxcore-postinstall.sh`
 7. **Fin** (reiniciar).
 
-El instalador borra el disco seleccionado. En el sistema instalado:
+> **AVISO — destructivo:** el instalador borra el disco seleccionado e instala
+> MSXCore Modern en el. Haz copia de seguridad de los datos de ese disco antes;
+> usa un disco interno solo cuando todo el disco sea prescindible.
+
+### Sistema instalado
+
+En el sistema instalado:
 
 - El usuario creado en el paso 4 tiene `sudo` y entra automaticamente en LXDE
   mediante LightDM. La cuenta live `msx` queda con la contrasena bloqueada,
