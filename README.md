@@ -35,7 +35,6 @@ LXDE and active services:
 
 | Use | Minimum RAM | Recommended RAM | Disk |
 | --- | --- | --- | --- |
-| No desktop (console) | 512 MiB | 1 GiB | 4 GiB |
 | With desktop (LXDE + openMSX) | 1 GiB | 2 GiB | 10 GiB |
 
 - **CPU**: 64-bit x86_64 (amd64/Intel 64) processor; Debian 13 recommends a
