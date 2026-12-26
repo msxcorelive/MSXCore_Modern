@@ -28,6 +28,31 @@ MSXCore has three variants depending on the architecture and the type of compute
   text-mode installer in the boot menu writes the image to a USB stick or an
   internal disk. Boots on legacy BIOS and 32-bit UEFI (IA32).
 
+## Hardware requirements
+
+Guideline figures based on Debian 13 (amd64); actual needs vary with openMSX,
+LXDE and active services:
+
+| Use | Minimum RAM | Recommended RAM | Disk |
+| --- | --- | --- | --- |
+| No desktop (console) | 512 MiB | 1 GiB | 4 GiB |
+| With desktop (LXDE + openMSX) | 1 GiB | 2 GiB | 10 GiB |
+
+- **CPU**: 64-bit x86_64 (amd64/Intel 64) processor; Debian 13 recommends a
+  Pentium 4 at 1 GHz as the minimum for a desktop system.
+- **Graphics**: Xorg/VGA-compatible adapter; OpenGL 2 is recommended for
+  openMSX 22 (software rendering is used when GLX is not functional). 4:3 and
+  widescreen monitors are supported.
+- **Boot**: legacy BIOS or x64 UEFI (Secure Boot must be disabled).
+- **Storage**: 10 GiB to install the desktop system; the live USB image needs a
+  stick of at least 4 GB (ISO plus the 1,024 MiB `MSXMEDIA` partition by
+  default). To use `msxpersistence` efficiently, prefer a USB 3 or higher
+  device; without persistence any USB device works.
+- **Input and sound**: PS/2 or USB keyboard and mouse; ALSA-compatible sound
+  card.
+- **Network** (optional): Ethernet or Wi-Fi adapter for Samba, the web manager
+  and Synaptic/Firefox; not required for basic openMSX use.
+
 ## Main features
 
 | Component | What it provides |
