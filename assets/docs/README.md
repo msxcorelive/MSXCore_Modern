@@ -6,8 +6,8 @@ straight into a ready-to-use session and includes **openMSX 22.0**, the
 **Calamares** installer, Samba sharing and a local web manager for the
 `MSXMEDIA` files.
 
-It does not include proprietary MSX ROMs: the built-in machines and the disk
-extension use free firmware (zerobas, C-BIOS and C-BIOS Disk).
+It does not include proprietary MSX ROMs: the built-in machines and the
+extensions use free C-BIOS 0.38 firmware.
 
 ## Other MSXCore variants
 
@@ -80,10 +80,16 @@ LXDE and active services:
 
 - Official openMSX 22.0 Linux x86_64 binary in `/opt/openmsx22`, launched
   through `/usr/bin/openmsx`.
-- Built-in machines: `MSX1_MSXCore` (zerobas + C-BIOS logo and sub-ROM) and
-  `MSX2_MSXCore` (C-BIOS 0.29, V9938, 512 KiB).
-- The `C-BIOS_Disk` extension adds a WD2793 disk controller with the C-BIOS
-  disk ROM for `.dsk`, `.dmk` and `.fdi` images.
+- Built-in machines (C-BIOS 0.38, official 60 Hz international variants):
+  `C-BIOS_MSX1` (default), `C-BIOS_MSX2`, `C-BIOS_MSX2+` (MSX-MUSIC and Kanji
+  ROM) and `C-BIOS_MSXturboR` (R800, PCM, MSX-MUSIC, MSX-MIDI, Kanji ROM,
+  WD2793 with MSX-DOS 2 / Disk BASIC 2, BASIC 4.0).
+- Installed C-BIOS 0.38 extensions: `C-BIOS_Disk` and `C-BIOS_Disk_2drives`
+  (WD2793 disk controller with one or two drives), `C-BIOS_MSX-DOS2` (MSX-DOS
+  2 cartridge for machines with a disk drive and at least 128 kB RAM) and
+  `C-BIOS_MSX-MUSIC` (FM-PAC compatible MSX-MUSIC cartridge). `C-BIOS_Disk`
+  handles `.dsk`, `.dmk` and `.fdi` images; the turbo R already includes the
+  disk drive, MSX-DOS 2 and MSX-MUSIC.
 - Clicking the `MSXMEDIA` icon opens only the folder in PCManFM and does not
   launch openMSX. The `openMSX 22` icon (or the session autostart) launches
   openMSX 22 in full screen. Opening a compatible MSX file from PCManFM also
@@ -91,18 +97,19 @@ LXDE and active services:
 - openMSX 22 starts without any unfolded panel: the *Quick Setup Editor*
   window is disabled in the initial `imgui.ini` and the top menu bar fades
   out by itself, leaving the MSX screen clean.
-- **F8** opens the MSXCore menu: *MSX1 zerobas*, *MSX2 C-BIOS*, *More
-  machines* and *More extensions* (when extra entries exist), *Default: ...*
-  (default-machine selector), *Reset MSX* and *Close menu*. The active default
-  is marked `[default]`. There is no *General Menu* entry; the Windows/Start
-  key keeps its normal desktop function. The standard openMSX OSD menu
-  remains available.
+- **F8** opens the MSXCore menu: *MSX1*, *MSX2*, *MSX2+*, *MSX turbo R*,
+  *More machines* and *More extensions* (when extra entries exist),
+  *Default: ...* (default-machine selector), *Reset MSX* and *Close menu*. The
+  active default is marked `[default]`. There is no *General Menu* entry; the
+  Windows/Start key keeps its normal desktop function. The standard openMSX
+  OSD menu remains available.
 - *Default: ...* opens the *Default machine* submenu with every machine shown
-  in F8 (the built-in MSX1/MSX2 and the SYSBIOS machines) and the current one
-  marked `[default]`. Selecting one saves `MSXMEDIA/SYSBIOS/default-machine.txt`
-  and updates the marks; *MSX1 zerobas* there restores `MSX1_MSXCore`. The
-  choice is used on the next openMSX start. On a volatile live system the menu
-  shows `Default: <id> (session)` and *Default machine (not persistent)*.
+  in F8 (the built-in MSX1, MSX2, MSX2+ and MSX turbo R, plus the SYSBIOS
+  machines) and the current one marked `[default]`. Selecting one saves
+  `MSXMEDIA/SYSBIOS/default-machine.txt` and updates the marks; *MSX1* there
+  restores `C-BIOS_MSX1`. The choice is used on the next openMSX start. On a
+  volatile live system the menu shows `Default: <id> (session)` and *Default
+  machine (not persistent)*.
   The file holds one machine ID (for example `RainBIOS_MSX1`); see
   `SYSBIOS/README.TXT` for its format, fallback and persistence rules.
 
@@ -110,7 +117,7 @@ LXDE and active services:
 
 | Extensions | Behaviour |
 | --- | --- |
-| `.rom`, `.mx1`, `.mx2`, `.ri` | Cartridge (`-cart`); `.mx2` uses `MSX2_MSXCore` |
+| `.rom`, `.mx1`, `.mx2`, `.ri` | Cartridge (`-cart`); `.mx2` uses `C-BIOS_MSX2` |
 | `.cas`, `.tsx` | Cassette (`-cassetteplayer`) |
 | `.dsk`, `.dmk`, `.fdi` | Disk image with `C-BIOS_Disk` (`-diska`) |
 | `.hda`, `.hdd` | Hard disk (`-hda`) |
@@ -136,8 +143,8 @@ named after its label. The RainBIOS MSX1 example is included in
 `SYSBIOS/machines` and `SYSBIOS/systemroms`. `SYSBIOS/default-machine.txt`
 (one line such as `RainBIOS_MSX1`, written by the F8 *Default: ...* submenu)
 selects the machine started automatically; an invalid or unavailable choice
-is logged and falls back to `MSX1_MSXCore`, then to `C-BIOS_MSX1` if it fails
-to start. On a volatile live system the selection is marked `(session)`.
+is logged and falls back to `C-BIOS_MSX1`. On a volatile live system the
+selection is marked `(session)`.
 
 - **Samba:** `\\MSXCORE\MSXMEDIA` or `smb://msxcore.local/MSXMEDIA`. On the
   live system it allows guest read/write (local network). On the installed
@@ -214,9 +221,10 @@ files you store in `MSXMEDIA`: the live root filesystem is volatile.
 ## Notes and licenses
 
 MSXCore Modern does not redistribute proprietary MSX BIOS/ROM files. See
-`SYSBIOS/README.TXT` and the license files included in the image (zerobas
-BSD 2-Clause, C-BIOS 0.29, C-BIOS Disk 0.34, RainBIOS example BSD 3-Clause;
-openMSX 22.0 is distributed under the GNU GPL; Debian packages and firmware
-keep their own licenses). On the live system the Samba share and web manager
+`SYSBIOS/README.TXT` and the license files included in the image (C-BIOS 0.38
+BSD 2-Clause for the machines, extensions and ROMs, including Kanji font data:
+Shinonome 0.9.11 public domain plus own glyphs under BSD 2-Clause; RainBIOS
+example BSD 3-Clause; openMSX 22.0 is distributed under the GNU GPL; Debian
+packages and firmware keep their own licenses). On the live system the Samba share and web manager
 use simple default credentials and are intended for trusted local networks
 only; on the installed system they use the user created during installation.

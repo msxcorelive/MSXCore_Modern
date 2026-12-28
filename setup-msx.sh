@@ -535,7 +535,7 @@ done
 # se instala en /usr/local/bin/start-openmsx.sh y lo usan el autostart y los
 # accesos directos openMSX.
 
-# openMSX: perfiles de maquina, ROMs libres, menu F8, extension C-BIOS_Disk y
+# openMSX: perfiles de maquina, ROMs libres, menu F8, extensiones C-BIOS y
 # licencias. Se borran los destinos para no arrastrar ficheros de builds
 # anteriores (p. ej. FMPAC.ROM o las antiguas ROMs propietarias).
 rm -rf "$INC"/home/msx/.openMSX

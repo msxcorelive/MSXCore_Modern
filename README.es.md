@@ -9,8 +9,8 @@ directamente en una sesion lista para usar y anade un instalador Calamares
 sencillo, comparticion Samba y un gestor web local para los archivos de
 `MSXMEDIA`.
 
-No incluye ROMs propietarias de MSX: las maquinas integradas y la extension
-de disco usan firmware libre (zerobas, C-BIOS y C-BIOS Disk).
+No incluye ROMs propietarias de MSX: las maquinas integradas y las
+extensiones usan firmware libre C-BIOS 0.38.
 
 ## Otras variantes de MSXCore
 
@@ -61,8 +61,8 @@ pueden variar segun el uso de openMSX, LXDE y los servicios activos:
 | --- | --- |
 | Sistema base | Imagen live Debian 13 `trixie` amd64, arranque BIOS y UEFI, `systemd` |
 | Emulador | Binario oficial Linux x86_64 de openMSX **22.0** en `/opt/openmsx22` con envoltorio `/usr/bin/openmsx` |
-| Maquinas integradas | `MSX1_MSXCore` (zerobas + logo/sub de C-BIOS) y `MSX2_MSXCore` (C-BIOS 0.29, V9938, 512 KiB) |
-| Soporte de disco | Extension `C-BIOS_Disk` con ROM de disco C-BIOS (`cbios_disk_034.rom`) para `.dsk`, `.dmk`, `.fdi` |
+| Maquinas integradas | `C-BIOS_MSX1` (por defecto), `C-BIOS_MSX2`, `C-BIOS_MSX2+` y `C-BIOS_MSXturboR` (C-BIOS 0.38, 60 Hz) |
+| Soporte de disco y ampliaciones | Extensiones C-BIOS 0.38 `C-BIOS_Disk`, `C-BIOS_Disk_2drives`, `C-BIOS_MSX-DOS2` y `C-BIOS_MSX-MUSIC`; `.dsk`, `.dmk` y `.fdi` se abren con `C-BIOS_Disk` |
 | Escritorio | LXDE + autologin de LightDM, LXPanel (tema del sistema), PCManFM, LXTerminal, Mousepad, LXPolkit |
 | Fondo | Fondo de MSXCore estirado para llenar toda la pantalla |
 | Explorador | El acceso directo `MSXMEDIA` abre la carpeta MSXMEDIA en PCManFM; al iniciar sesion solo arranca openMSX 22 a pantalla completa |
@@ -201,22 +201,22 @@ pantalla y el escritorio incluye:
   dialogo de confirmacion): sube el volumen ALSA al 100%
   (openMSX mantiene luego su propio nivel), sincroniza `MSXMEDIA/SYSBIOS` y
   arranca la maquina predeterminada de `MSXMEDIA/SYSBIOS/default-machine.txt`
-  (o `MSX1_MSXCore` si no hay una eleccion valida) con el menu F8, pasando
+  (o `C-BIOS_MSX1` si no hay una eleccion valida) con el menu F8, pasando
   automaticamente a pantalla completa a los 5 s (F11/Alt+Enter lo alterna).
-  Si esa maquina falla al arrancar, cae a `MSX1_MSXCore` y luego a
-  `C-BIOS_MSX1`. Usa GL por software si el equipo no tiene GLX funcional.
+  Si esa maquina falla al arrancar, cae a `C-BIOS_MSX1`. Usa GL por software
+  si el equipo no tiene GLX funcional.
 - Al abrir `MSXMEDIA` (desde el icono del escritorio/panel) se abre la carpeta
   en PCManFM y no se lanza openMSX; usa el acceso `openMSX 22` o el autostart
   de la sesion para el emulador.
-- **Solo F8** abre el menu de MSXCore (sin entrada *General Menu*): *MSX1
-  zerobas*, *MSX2 C-BIOS*, *More machines* y *More extensions* si
+- **Solo F8** abre el menu de MSXCore (sin entrada *General Menu*): *MSX1*,
+  *MSX2*, *MSX2+*, *MSX turbo R*, *More machines* y *More extensions* si
   `MSXMEDIA/SYSBIOS` tiene entradas extra, *Default: ...* (selector de
   maquina predeterminada), *Reset MSX* y *Close menu*. La maquina
   predeterminada activa aparece marcada como `[default]`. *Default: ...* abre
   el submenu *Default machine* con todas las maquinas listadas en F8 y la
   actual marcada `[default]`; al elegir una se guarda
   `MSXMEDIA/SYSBIOS/default-machine.txt` (se usa en el siguiente arranque) y
-  se actualizan las marcas. Elegir *MSX1 zerobas* ahi restaura `MSX1_MSXCore`.
+  se actualizan las marcas. Elegir *MSX1* ahi restaura `C-BIOS_MSX1`.
   En un live volatil el menu muestra `Default: <id> (session)` y *Default
   machine (not persistent)* porque los cambios se perderan al reiniciar. La
   tecla Windows/Inicio conserva su funcion normal del escritorio.
@@ -230,7 +230,7 @@ pantalla y el escritorio incluye:
 
 | Extensiones | Tipo MIME | Accion por defecto |
 | --- | --- | --- |
-| `.rom`, `.mx1`, `.mx2`, `.ri` | `application/x-msx-rom` | `-cart` con `MSX1_MSXCore` (`.mx2` usa `MSX2_MSXCore`) |
+| `.rom`, `.mx1`, `.mx2`, `.ri` | `application/x-msx-rom` | `-cart` con `C-BIOS_MSX1` (`.mx2` usa `C-BIOS_MSX2`) |
 | `.cas`, `.tsx` | `application/x-msx-cas` | `-cassetteplayer` |
 | `.dsk`, `.dmk`, `.fdi` | `application/x-msx-disk` | `-ext C-BIOS_Disk -diska` |
 | `.hda`, `.hdd` | `application/x-msx-hdd` | `-hda` |
@@ -239,8 +239,8 @@ Tambien puedes ejecutar `/usr/local/bin/msx-open /ruta/archivo` a mano;
 acepta `.hd`, `.gam`, `.bin` y otras extensiones de openMSX mediante
 deteccion automatica. Al abrir un archivo openMSX tambien pasa
 automaticamente a pantalla completa a los 5 s. El tipo de disco funciona
-gracias a `C-BIOS_Disk`, que anade un controlador WD2793 con ROM de disco
-C-BIOS sobre `MSX1_MSXCore`.
+gracias a `C-BIOS_Disk`, que anade un controlador WD2793 con la ROM de disco
+de C-BIOS 0.38 sobre `C-BIOS_MSX1`.
 
 ### MSXMEDIA y SYSBIOS
 
@@ -265,13 +265,12 @@ La particion FAT32 `MSXMEDIA` (o, en un sistema instalado, la carpeta
 - `SYSBIOS/default-machine.txt` guarda la maquina predeterminada opcional: una
   linea con su ID exacto, por ejemplo `RainBIOS_MSX1` (sufijo `.xml`
   opcional, se ignoran lineas vacias y comentarios `#`; maximo 64 caracteres,
-  letras y digitos ASCII, `_`, `.` y `-`, nunca una ruta ni codigo). Se lee
+  letras y digitos ASCII, `+`, `_`, `.` y `-`, nunca una ruta ni codigo). Se lee
   primero el fichero local y `USB-MSXMEDIA/SYSBIOS/default-machine.txt` es el
   respaldo del sistema instalado. Si falta, es invalido o la maquina no esta
-  disponible se anota en el log y se usa `MSX1_MSXCore`; si la maquina
-  predeterminada falla al arrancar, openMSX prueba `MSX1_MSXCore` y luego
-  mantiene `C-BIOS_MSX1`. El submenu F8 *Default: ...* crea o reemplaza este
-  fichero. En instalado es persistente; en live solo lo es con persistencia
+  disponible se anota en el log y se usa `C-BIOS_MSX1`; si la maquina
+  predeterminada elegida falla al arrancar, openMSX cae a `C-BIOS_MSX1`. El
+  submenu F8 *Default: ...* crea o reemplaza este fichero. En instalado es persistente; en live solo lo es con persistencia
   de live-boot o con la particion USB `MSXMEDIA` escribible (si no, el menu lo
   marca como `(session)`).
 - `LOCALDISK/` - particiones de discos HDD/SSD locales (SATA, NVMe, virtio...)
@@ -511,10 +510,12 @@ assets/
   docs/                      guia de la carpeta Docs del escritorio (README.md / README.es.md)
   icons/                     icono MSXCore Live (juego completo + variante menu LXPanel)
   calamares/                 ajustes, branding y modulos de Calamares
-  extensions/                C-BIOS_Disk.xml
+  extensions/                C-BIOS_Disk.xml, C-BIOS_Disk_2drives.xml,
+                             C-BIOS_MSX-DOS2.xml, C-BIOS_MSX-MUSIC.xml
   licenses/                  licencias y procedencia del firmware
   lxde/                      LXPanel, PCManFM, LXSession (autostart + tema de cursores), marcadores
-  machines/                  MSX1_MSXCore.xml, MSX2_MSXCore.xml
+  machines/                  C-BIOS_MSX1.xml, C-BIOS_MSX2.xml,
+                             C-BIOS_MSX2+.xml, C-BIOS_MSXturboR.xml
   msxmedia/                  README.TXT y LEEME.TXT superiores de MSXMEDIA
   samba/                     smb.conf
   scripts/                   msx-open.sh, msx-sysbios.sh, msx-open-media.sh,
@@ -522,7 +523,7 @@ assets/
                              msx-mirror-displays.sh, msxcore-postinstall.sh,
                              msxcore-installer.sh, msx_menu.tcl
   sysbios/                   README de SYSBIOS (bilingue) y ejemplo RainBIOS MSX1
-  systemroms/                ROMs libres (zerobas, C-BIOS, C-BIOS Disk)
+  systemroms/                ROMs libres (C-BIOS 0.38)
   udev/                      reglas de montaje automatico de USB y discos HDD/SSD locales
   usb/                       utilidades de montaje/desmontaje/limpieza USB y locales
   web/                       msxweb.py
@@ -543,7 +544,7 @@ tools/                       generador de imagenes, verificador, pruebas QEMU, r
 | Comparticion SMB | `\\MSXCORE\MSXMEDIA`, invitado lectura/escritura, `force user = msx` |
 | Carpeta de medios | `/home/msx/msx-media` |
 | Datos de usuario openMSX | `/home/msx/.openMSX/share` |
-| Perfiles openMSX | `MSX1_MSXCore`, `MSX2_MSXCore` |
+| Perfiles openMSX | `C-BIOS_MSX1`, `C-BIOS_MSX2`, `C-BIOS_MSX2+`, `C-BIOS_MSXturboR` |
 | Menus de arranque | syslinux (BIOS) y GRUB (UEFI), espera de 5 s |
 
 En un sistema instalado el escritorio, la consola, el gestor web y Samba usan
@@ -554,8 +555,9 @@ el usuario creado en Calamares y su contrasena, y la carpeta de medios es
 
 MSXCore Modern no incluye archivos BIOS/ROM propietarios de MSX. Consulta
 `assets/licenses/README.txt` para los hashes SHA-1 exactos y los archivos de
-licencia: zerobas (BSD 2-Clause) para el perfil MSX1, C-BIOS 0.29 para el
-perfil MSX2, ROM de disco C-BIOS 0.34 para `C-BIOS_Disk` y RainBIOS
+licencia: C-BIOS 0.38 (BSD 2-Clause) para los perfiles de maquina, las
+extensiones y las ROMs, incluidos los datos de fuente Kanji (Shinonome 0.9.11
+de dominio publico y glifos propios bajo BSD 2-Clause), y RainBIOS
 (BSD 3-Clause) como ejemplo de `SYSBIOS`. openMSX 22.0 se distribuye bajo la
 GNU GPL (ver la distribucion de openMSX y `/opt/openmsx22` en la imagen);
 Debian y sus paquetes de firmware mantienen sus propias licencias.

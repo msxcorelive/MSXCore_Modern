@@ -22,11 +22,11 @@ esac
 EXT="${FILE##*.}"
 EXT="${EXT,,}"
 
-MACHINE="MSX1_MSXCore"
+MACHINE="C-BIOS_MSX1"
 ARGS=()
 case "$EXT" in
     mx2)
-        MACHINE="MSX2_MSXCore"
+        MACHINE="C-BIOS_MSX2"
         ARGS=(-cart "$FILE")
         ;;
     mx1|rom|ri|gam|bin)
@@ -36,7 +36,7 @@ case "$EXT" in
         ARGS=(-cassetteplayer "$FILE")
         ;;
     dsk|dmk|fdi)
-        # C-BIOS Disk 0.34 (libre) aporta controladora WD2793 sobre MSX1_MSXCore
+        # C-BIOS Disk 0.38 (libre) aporta controladora WD2793 sobre C-BIOS_MSX1
         ARGS=(-ext C-BIOS_Disk -diska "$FILE")
         ;;
     hda|hdd|hd)

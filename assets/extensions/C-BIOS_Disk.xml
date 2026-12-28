@@ -19,8 +19,8 @@
           <connectionstyle>National</connectionstyle>
           <drives>1</drives>
           <rom>
-            <sha1>5411945c63aa253782ec2e690bdc698a396034cb</sha1>
-            <filename>cbios_disk_034.rom</filename>
+            <sha1>0fe3b5501bc8fff1fee7d5135f7eeaaaed188618</sha1>
+            <filename>cbios_disk.rom</filename>
           </rom>
         </WD2793>
       </secondary>

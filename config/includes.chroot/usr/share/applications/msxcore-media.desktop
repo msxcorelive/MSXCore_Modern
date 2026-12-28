@@ -2,9 +2,9 @@
 Type=Application
 Version=1.0
 Name=MSXMEDIA
-GenericName=Carpeta de archivos MSX
-Comment=Abre MSXMEDIA (ROM, CAS, DSK, UTILES, SYSBIOS)
-Exec=pcmanfm /home/msx/msx-media
+GenericName=MSX files folder
+Comment=Open the MSXMEDIA folder (ROM, CAS, DSK, UTILES, SYSBIOS) in PCManFM
+Exec=/usr/local/bin/msx-open-media
 Icon=folder
 Terminal=false
 Categories=FileManager;

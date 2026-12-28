@@ -96,7 +96,7 @@ read_marker_file() {
         *) return 1 ;;
     esac
     case "$id" in
-        *[!A-Za-z0-9_.-]*) return 1 ;;
+        *[!A-Za-z0-9_.+-]*) return 1 ;;
     esac
     printf '%s\n' "$id"
     return 0
@@ -109,7 +109,7 @@ if is_persistent_dir "$CHECK_DIR"; then
     PERSISTENT=1
 fi
 
-DEFAULT_MACHINE="MSX1_MSXCore"
+DEFAULT_MACHINE="C-BIOS_MSX1"
 MARKER_SOURCE=""
 for sysdir in "$MEDIA/SYSBIOS" "$MEDIA"/USB-MSXMEDIA*/SYSBIOS; do
     [ -d "$sysdir" ] || continue
@@ -122,16 +122,16 @@ for sysdir in "$MEDIA/SYSBIOS" "$MEDIA"/USB-MSXMEDIA*/SYSBIOS; do
                 DEFAULT_MACHINE="$id"
                 say "default-machine: $DEFAULT_MACHINE (desde $f)"
             else
-                say "default-machine: maquina '$id' no disponible ($f); usando MSX1_MSXCore"
+                say "default-machine: maquina '$id' no disponible ($f); usando C-BIOS_MSX1"
             fi
         else
-            say "default-machine: contenido invalido en $f; usando MSX1_MSXCore"
+            say "default-machine: contenido invalido en $f; usando C-BIOS_MSX1"
         fi
         break
     fi
 done
 if [ -z "$MARKER_SOURCE" ]; then
-    say "default-machine: no existe; usando MSX1_MSXCore"
+    say "default-machine: no existe; usando C-BIOS_MSX1"
 fi
 if [ "$PERSISTENT" -eq 1 ]; then
     say "persistencia: si (instalado, live-boot o MSXMEDIA montado)"
@@ -162,13 +162,8 @@ say "=== $(date '+%F %T') arrancando openMSX 22 (DISPLAY=${DISPLAY:-?}) ==="
 say "Maquina por defecto: $DEFAULT_MACHINE"
 run_om -machine "$DEFAULT_MACHINE" -command "$CMD"
 RC=$?
-if [ "$RC" -ne 0 ] && [ "$DEFAULT_MACHINE" != "MSX1_MSXCore" ]; then
-    say "La maquina predeterminada $DEFAULT_MACHINE fallo (codigo $RC); usando MSX1_MSXCore"
-    run_om -machine MSX1_MSXCore -command "$CMD"
-    RC=$?
-fi
-if [ "$RC" -ne 0 ]; then
-    say "MSX1_MSXCore termino con codigo $RC; probando C-BIOS_MSX1"
+if [ "$RC" -ne 0 ] && [ "$DEFAULT_MACHINE" != "C-BIOS_MSX1" ]; then
+    say "La maquina predeterminada $DEFAULT_MACHINE fallo (codigo $RC); usando C-BIOS_MSX1"
     run_om -machine C-BIOS_MSX1 -command "$CMD"
     RC=$?
 fi
