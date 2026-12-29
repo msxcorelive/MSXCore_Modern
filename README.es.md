@@ -484,13 +484,15 @@ publica el Release. Otros dos workflows mantienen este repositorio alineado
 con los repositorios clasicos de MSXCore:
 
 - `.github/workflows/sync-winstaller.yml` se ejecuta a diario a las 05:00 UTC y
-  copia `MSXCore-WinStaller-modern-amd64.exe`, su `.sha256` y
-  `BUILD-INFO-modern-amd64.txt` desde los releases publicos correspondientes de
-  `msxcorelive/MSXCoreInstalers` al Release `modern-*` indicado en esa info de
-  build, solo si el asset no existe ya.
+  copia `MSXCore-WinStaller-modern-amd64.exe` y su `.sha256` desde los releases
+  publicos correspondientes de `msxcorelive/MSXCoreInstalers` al Release
+  `modern-*` resuelto desde los metadatos del release, solo si el asset no
+  existe ya.
 - `.github/workflows/sync-linuxstaller.yml` se ejecuta a diario a las 05:15 UTC
-  y copia `MSXCore-LinuxStaller-modern-amd64.AppImage`, su `.AppImage.sha256` y
-  `BUILD-INFO-linuxstaller-modern-amd64.txt` de la misma forma.
+  y copia `MSXCore-LinuxStaller-modern-amd64.AppImage` y su `.AppImage.sha256`
+  de la misma forma.
+
+Los archivos `BUILD-INFO-*.txt` no se publican ni se sincronizan.
 
 Ambos se pueden lanzar a mano desde la pestana Actions y usan solo el
 `GITHUB_TOKEN` de este repositorio (no hace falta PAT).
