@@ -35,7 +35,7 @@ LXDE and active services:
 
 | Use | Minimum RAM | Recommended RAM | Disk |
 | --- | --- | --- | --- |
-| With desktop (LXDE + openMSX) | 1 GiB | 2 GiB | 10 GiB |
+| With desktop (LXDE + openMSX) | 2 GiB | 4 GiB | 10 GiB |
 
 - **CPU**: 64-bit x86_64 (amd64/Intel 64) processor; Debian 13 recommends a
   Pentium 4 at 1 GHz as the minimum for a desktop system.
